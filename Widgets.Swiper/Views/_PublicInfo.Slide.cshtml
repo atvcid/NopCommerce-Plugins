@@ -1,0 +1,53 @@
+@model PublicSlideModel
+
+@{
+    // Fermatigo: na mobilu (do 640 px) obrázek pro mobil, snímek jen pro jedno zařízení na druhém nic nestahuje
+    const string Empty = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    const string Mobile = "(max-width: 640px)";
+    const string Desktop = "(min-width: 641px)";
+    var hasMobile = !string.IsNullOrEmpty(Model.MobilePictureUrl);
+    var device = Model.Device == 1 ? "desktop" : Model.Device == 2 ? "mobile" : "all";
+    var mainSrc = Model.Device == 2 && hasMobile ? Model.MobilePictureUrl : Model.PictureUrl;
+    var lazy = Model.LazyLoading && !Model.IsFirst;
+
+    void slideImage()
+    {
+        <picture>
+            @if (Model.Device == 1)
+            {
+                <source media="@Mobile" srcset="@Empty" />
+            }
+            else if (Model.Device == 2)
+            {
+                <source media="@Desktop" srcset="@Empty" />
+            }
+            else if (hasMobile)
+            {
+                <source media="@Mobile" srcset="@Model.MobilePictureUrl" />
+            }
+            <img class="slider-img" src="@mainSrc" alt="@Model.AltText" title="@Model.TitleText"
+                 @(lazy ? "loading=lazy" : string.Empty) @(Model.IsFirst ? "fetchpriority=high" : string.Empty) decoding="async" />
+        </picture>
+    }
+}
+
+@if (!string.IsNullOrEmpty(Model.PictureUrl))
+{
+    <div class="swiper-slide" data-fw-device="@device" @(hasMobile ? "data-fw-mobile=1" : string.Empty)>
+        @if (!string.IsNullOrEmpty(Model.LinkUrl))
+        {
+            <a href="@Model.LinkUrl" aria-label="@Model.AltText">
+                @{ slideImage(); }
+            </a>
+        }
+        else
+        {
+            slideImage();
+        }
+
+        @if (lazy)
+        {
+            <div class="swiper-lazy-preloader"></div>
+        }
+    </div>
+}

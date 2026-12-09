@@ -8,4 +8,5 @@
   <Project Path=".\Fermatigo.Withdrawal\Fermatigo.Withdrawal.csproj" />
   <Project Path=".\Misc.FreeShippingProgress\Nop.Plugin.Misc.FreeShippingProgress.csproj" />
   <Project Path=".\Misc.ThreePlusOne\Nop.Plugin.Misc.ThreePlusOne.csproj" />
+  <Project Path=".\Widgets.Swiper\Nop.Plugin.Widgets.Swiper.csproj" />
 </Solution>

@@ -1,0 +1,66 @@
+@model ConfigurationModel
+@* Fermatigo: mobilní verze existujícího snímku *@
+@{
+    var m = Model.MobileEditModel;
+}
+
+<div class="card card-default" id="fw-mobile-edit">
+    <div class="card-header">
+        Mobilní verze snímku
+    </div>
+    <div class="card-body">
+        <input type="hidden" name="PictureId" value="@m.PictureId" />
+        <div class="form-group row">
+            <div class="col-md-3"><label class="col-form-label">Snímek</label></div>
+            <div class="col-md-9">
+                @if (!string.IsNullOrEmpty(Model.MobileEditDesktopUrl))
+                {
+                    <img src="@Model.MobileEditDesktopUrl" alt="" style="max-width: 400px; width: 100%; border-radius: 6px;" />
+                }
+                <div class="text-muted" style="font-size: 12px; margin-top: 6px;">@m.AltText @(string.IsNullOrEmpty(m.LinkUrl) ? "" : "· " + m.LinkUrl)</div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="MobileEditModel.MobilePictureId" />
+            </div>
+            <div class="col-md-9">
+                @{
+                    // editor obrázku musí mít jméno MobilePictureId, aby se navázal na SlidePictureModel
+                    ViewData.TemplateInfo.HtmlFieldPrefix = string.Empty;
+                }
+                @Html.EditorFor(x => m.MobilePictureId, "Picture", "MobilePictureId")
+                <div class="text-muted" style="font-size: 12px; margin-top: 6px;">
+                    Na mobilu (šířka do 640 px) se místo hlavního obrázku zobrazí tento, ideálně čtverec 1080 × 1080 px
+                    (WebP, do 200 kB, text a tlačítko aspoň 80 px od okrajů). Odebráním obrázku bude mobil ukazovat hlavní obrázek.
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="MobileEditModel.Device" />
+            </div>
+            <div class="col-md-9">
+                <select name="Device" class="form-control" style="max-width: 320px;">
+                    @foreach (var (value, text) in new[] { (0, "Všude"), (1, "Jen počítač a tablet"), (2, "Jen mobil") })
+                    {
+                        if (m.Device == value)
+                        {
+                            <option value="@value" selected>@text</option>
+                        }
+                        else
+                        {
+                            <option value="@value">@text</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="offset-md-3 col-md-9">
+                <button type="submit" name="save-mobile" class="btn btn-primary">@T("Admin.Common.Save")</button>
+                <a class="btn btn-default" href="@Url.Action("Configure", "WidgetSwiper")">Zrušit</a>
+            </div>
+        </div>
+    </div>
+</div>

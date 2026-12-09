@@ -1,0 +1,78 @@
+@model SlidePictureModel
+
+<div class="card card-default">
+    <div class="card-header">
+        @T("Plugins.Widgets.Swiper.Slide")
+    </div>
+    <div class="card-body">
+        <div class="form-group row advanced-setting">
+            <div class="col-md-3">
+                <nop-label asp-for="PictureId" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="PictureId" />
+                <span asp-validation-for="PictureId"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="TitleText" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="TitleText" />
+                <span asp-validation-for="TitleText"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="AltText" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="AltText" />
+                <span asp-validation-for="AltText"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="LinkUrl" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="LinkUrl" />
+                <span asp-validation-for="LinkUrl"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="MobilePictureId" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="MobilePictureId" />
+                <div class="text-muted" style="font-size: 12px; margin-top: 6px;">
+                    Nepovinné. Na mobilu (šířka do 640 px) se místo hlavního obrázku zobrazí tento, ideálně čtverec 1080 × 1080 px
+                    (WebP, do 200 kB, text a tlačítko aspoň 80 px od okrajů). Nechte prázdné, pokud má mobil ukazovat hlavní obrázek.
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="Device" />
+            </div>
+            <div class="col-md-9">
+                <select asp-for="Device" class="form-control" style="max-width: 320px;">
+                    <option value="0">Všude</option>
+                    <option value="1">Jen počítač a tablet</option>
+                    <option value="2">Jen mobil</option>
+                </select>
+                <div class="text-muted" style="font-size: 12px; margin-top: 6px;">
+                    Pro samostatný mobilní carousel nastavte stávajícím snímkům „Jen počítač a tablet“
+                    a přidejte mobilní snímky s volbou „Jen mobil“.
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="offset-md-3 col-md-9">
+                <button type="submit" name="add-slide" class="btn btn-primary">@T("Plugins.Widgets.Swiper.Slide.Add")</button>
+            </div>
+        </div>
+    </div>
+</div>

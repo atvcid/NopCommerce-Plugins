@@ -1,0 +1,13 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Swiper widget",
+  "SystemName": "Widgets.Swiper",
+  "Version": "2.0.0",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "nopCommerce team, úpravy Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Widgets.Swiper.dll",
+  "Description": "Hero carousel na úvodní stránce (oficiální Swiper widget nopCommerce). Úprava Fermatigo: ke každému snímku obrázek pro mobil a volba, kde se snímek zobrazí (všude, jen počítač a tablet, jen mobil)."
+}
