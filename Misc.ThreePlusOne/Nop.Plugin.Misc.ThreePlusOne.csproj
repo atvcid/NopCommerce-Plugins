@@ -11,6 +11,9 @@
     <NopLibs Condition="'$(NopLibs)' == ''">$(MSBuildThisFileDirectory)../nop-libs/4.80/app</NopLibs>
     <Authors>Tom Tomčo</Authors>
     <Copyright>Copyright © Tom Tomčo</Copyright>
+    <!-- v DLL a PDB neutralni cesta /_/<projekt> misto cesty z disku, kde se sestavovalo -->
+    <PathMap>$(MSBuildProjectDirectory)=/_/Nop.Plugin.Misc.ThreePlusOne</PathMap>
+    <Deterministic>true</Deterministic>
     <OutputPath>out\</OutputPath>
     <OutDir>out\</OutDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
