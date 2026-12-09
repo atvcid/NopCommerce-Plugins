@@ -1,0 +1,471 @@
+@model Nop.Plugin.Misc.ThreePlusOne.Models.ThreePlusOneWidgetModel
+@inject Nop.Services.Localization.ILocalizationService tpoLocalization
+@inject Nop.Core.IWorkContext tpoWorkContext
+@{
+    // Veřejné texty jsou textové zdroje (Plugins.Misc.ThreePlusOne.Public.*), pro každý jazyk zvlášť.
+    // Jazyk bez zdroje dostane český text uvedený tady.
+    var tpoJazyk = (await tpoWorkContext.GetWorkingLanguageAsync()).Id;
+    async Task<string> Tpo(string klic, string cesky) =>
+        await tpoLocalization.GetResourceAsync("Plugins.Misc.ThreePlusOne.Public." + klic, tpoJazyk, false, cesky, true);
+    var tpoEnc = System.Text.Encodings.Web.HtmlEncoder.Default;
+    var tpoDopravaLabel = await Tpo("FreeShippingLabel", Model.FreeShippingLabel ?? string.Empty);
+}
+
+@* 2.2.0: kusy zdarma pro šablonu, která od PV bodů v košíku odečte PV produktu zdarma.
+   Jen když nějaké jsou: widget se vykresluje i v dalších zónách a prázdný výpis by hodnotu přepsal. *@
+@if (Model.PvFreeQuantities.Count > 0)
+{
+    <script>window.fmTpoPvZdarma = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PvFreeQuantities.ToDictionary(k => k.Key.ToString(), v => v.Value)));</script>
+}
+@* 2.11.0: řádky košíku s kusy zdarma (Id řádku → kusy) a text štítku. Šablona u řádku ukáže
+   „1 ks zdarma (nejlevnější)“. Prázdný objekt, když nic zdarma není, aby šablona štítky odebrala. *@
+@if (Model.FromCart)
+{
+    var tpoStitek = await Tpo("CartLineFree", "{0} ks zdarma (nejlevnější)");
+    <script>window.fmTpoZdarmaRadky = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.FreeCartItemQuantities.ToDictionary(k => k.Key.ToString(), v => v.Value))); window.fmTpoZdarmaStitek = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(tpoStitek));</script>
+}
+@* 2.6.0: částka a popisek slevy 3+1 pro šablonu. Když slevu v souhrnu vypíše jiný výpočet
+   jako slevu z celé objednávky („Sleva“), šablona řádek se stejnou částkou přejmenuje na popisek akce. *@
+@if (Model.HasDiscount && Model.DiscountAmountValue > 0)
+{
+    var tpoPopisek = await tpoLocalization.GetResourceAsync("ShoppingCart.Totals.SubTotalDiscount", tpoJazyk, false, "Sleva 3+1", true);
+    <script>window.fmTpoSleva = { castka: @Model.DiscountAmountValue.ToString(System.Globalization.CultureInfo.InvariantCulture), popisek: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(tpoPopisek)) };</script>
+}
+@if (!string.IsNullOrEmpty(Model.Diagnostics))
+{
+    @Html.Raw($"<!-- {Model.Diagnostics} -->")
+}
+@if (Model.Show)
+{
+    <div class="tpo-widget @(Model.Pulse ? "is-pulsing" : "")" role="status" aria-live="polite"
+         data-tpo-target="@Model.PlacementSelector" data-tpo-mode="@Model.PlacementMode"
+         data-tpo-shipping="@(Model.FreeShippingAchieved ? Model.ShippingRowSelector : string.Empty)"
+         data-tpo-shipping-label="@tpoDopravaLabel"
+         style="--tpo-accent:@Model.AccentColor; --tpo-ink:@Model.InkColor;">
+
+        <div class="tpo-text">
+            <span class="tpo-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                    <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+                    <line x1="12" y1="22" x2="12" y2="7"></line>
+                    <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"></path>
+                    <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"></path>
+                </svg>
+            </span>
+            <span>
+                @if (Model.HasDiscount && Model.ShowFreeProductName)
+                {
+                    @Html.Raw((await Tpo("FreeNow", "Nejlevnější kus máte zdarma: <strong>{0}</strong>")).Replace("{0}", tpoEnc.Encode(string.Join(", ", Model.FreeProductNames.Distinct()))))
+                }
+                else if (Model.HasDiscount)
+                {
+                    // 2.1.0: bez názvu produktu, obecný text podle nastavení (jeden kus / víc kusů)
+                    var tpoJeden = Model.FreeUnits == 1;
+                    var tpoText = Model.FreeTextVariant == 1
+                        ? (tpoJeden ? await Tpo("FreeWonOne", "Získali jste <strong>nejlevnější kus zdarma</strong>") : await Tpo("FreeWonMany", "Získali jste <strong>nejlevnější kusy zdarma ({0} ks)</strong>"))
+                        : (tpoJeden ? await Tpo("FreeNowOne", "<strong>Nejlevnější kus</strong> máte zdarma") : await Tpo("FreeNowMany", "<strong>Nejlevnější kusy ({0} ks)</strong> máte zdarma"));
+                    @Html.Raw(tpoText.Replace("{0}", Model.FreeUnits.ToString()))
+                }
+                else if (Model.UnitsToNextFree > 0)
+                {
+                    @Html.Raw((await Tpo("AddMore", "Přidejte ještě <strong>{0} ks</strong> a nejlevnější kus máte zdarma")).Replace("{0}", Model.UnitsToNextFree.ToString()))
+                }
+                else
+                {
+                    @Html.Raw((await Tpo("Buy", "Kupte {0} ks a nejlevnější kus máte zdarma")).Replace("{0}", (Model.BuyQuantity + Model.FreeQuantity).ToString()))
+                }
+            </span>
+        </div>
+
+        @{
+            var tpoKusZdarma = await Tpo("FreeSlot", "Kus zdarma");
+            var tpoVolneMisto = await Tpo("EmptySlot", "Volné místo");
+        }
+        @foreach (var row in Model.Rows)
+        {
+            <div class="tpo-steps">
+                @for (var i = 0; i < row.Count; i++)
+                {
+                    var slot = row[i];
+
+                    if (i > 0)
+                    {
+                        <span class="tpo-link @(slot.Filled ? "is-on" : "")" aria-hidden="true"></span>
+                    }
+
+                    <span class="tpo-step @(slot.Filled ? "is-on" : "") @(slot.IsFreeSlot ? "is-free" : "")"
+                          title="@(slot.Filled ? slot.ProductName : (slot.IsFreeSlot ? tpoKusZdarma : tpoVolneMisto))">
+                        @if (slot.IsFreeSlot)
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                                <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+                                <line x1="12" y1="22" x2="12" y2="7"></line>
+                                <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"></path>
+                                <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"></path>
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 8h10a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"></path>
+                                <path d="M8.5 8V4.5A1.5 1.5 0 0 1 10 3h4a1.5 1.5 0 0 1 1.5 1.5V8"></path>
+                                <line x1="9.5" y1="13" x2="14.5" y2="13"></line>
+                                <line x1="9.5" y1="16.5" x2="14.5" y2="16.5"></line>
+                            </svg>
+                        }
+                    </span>
+                }
+            </div>
+        }
+
+        @if (Model.HiddenGroups > 0)
+        {
+            <div class="tpo-more">@((await Tpo("More", "a další skupiny: {0}")).Replace("{0}", Model.HiddenGroups.ToString()))</div>
+        }
+    </div>
+
+    <style>
+        .tpo-widget {
+            background: #fff;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 0;
+            box-shadow: 0 4px 20px rgba(0, 27, 84, .06), 0 2px 4px rgba(0, 27, 84, .04);
+            font-family: Inter, system-ui, sans-serif;
+            font-size: 15px;
+            max-width: 100%;
+            box-sizing: border-box;
+            line-height: 21px;
+            color: #374151;
+        }
+
+        /* Upozornění, že akce je na dosah.
+           Vědomě NEpoužíváme transform ani vnější stín na kartě – obojí kreslí mimo
+           hranice prvku a v úzkém sidebaru to vytvářelo vodorovné přetečení stránky.
+           Vše zůstává uvnitř: overflow hidden, vnitřní prstenec, podbarvení a ikony. */
+        .tpo-widget.is-pulsing {
+            position: relative;
+            overflow: hidden;
+            animation: tpo-pulse 1.6s ease-in-out infinite;
+        }
+
+        @@keyframes tpo-pulse {
+            0%, 100% {
+                background: #fff;
+                box-shadow: 0 4px 20px rgba(0, 27, 84, .06), 0 2px 4px rgba(0, 27, 84, .04), inset 0 0 0 0 var(--tpo-accent);
+            }
+
+            50% {
+                background: color-mix(in srgb, var(--tpo-accent) 14%, #fff);
+                box-shadow: 0 6px 24px color-mix(in srgb, var(--tpo-accent) 22%, transparent), 0 2px 4px rgba(0, 27, 84, .04), inset 0 0 0 3px var(--tpo-accent);
+            }
+        }
+
+        /* světelný přejezd přes kartu – drží ho overflow: hidden na rodiči */
+        .tpo-widget.is-pulsing::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            pointer-events: none;
+            background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--tpo-accent) 26%, transparent), transparent);
+            animation: tpo-sheen 1.6s ease-in-out infinite;
+        }
+
+        @@keyframes tpo-sheen {
+            0% { transform: translateX(-130%); }
+            60%, 100% { transform: translateX(330%); }
+        }
+
+        .tpo-widget.is-pulsing .tpo-icon {
+            animation: tpo-pulse-icon 1.6s ease-in-out infinite;
+        }
+
+        @@keyframes tpo-pulse-icon {
+            0%, 100% {
+                background: #F0FDF4;
+                color: var(--tpo-ink);
+                transform: scale(1) rotate(0deg);
+            }
+
+            35% {
+                background: var(--tpo-accent);
+                color: #fff;
+                transform: scale(1.25) rotate(-7deg);
+            }
+
+            65% {
+                background: var(--tpo-accent);
+                color: #fff;
+                transform: scale(1.25) rotate(7deg);
+            }
+        }
+
+        /* prázdné pozice se rozsvěcují po sobě zleva doprava – oko jde na to, co chybí */
+        .tpo-widget.is-pulsing .tpo-step:not(.is-on) {
+            animation: tpo-pulse-step 1.6s ease-in-out infinite;
+        }
+
+        .tpo-widget.is-pulsing .tpo-steps .tpo-step:nth-child(3) { animation-delay: .1s; }
+        .tpo-widget.is-pulsing .tpo-steps .tpo-step:nth-child(5) { animation-delay: .2s; }
+        .tpo-widget.is-pulsing .tpo-steps .tpo-step:nth-child(7) { animation-delay: .3s; }
+
+        @@keyframes tpo-pulse-step {
+            0%, 100% {
+                opacity: .22;
+                color: var(--tpo-ink);
+            }
+
+            50% {
+                opacity: 1;
+                color: var(--tpo-accent);
+            }
+        }
+
+        /* dárek je odměna, ten smí zabrat nejvíc */
+        .tpo-widget.is-pulsing .tpo-step.is-free:not(.is-on) {
+            animation: tpo-pulse-gift 1.6s ease-in-out infinite;
+            animation-delay: .3s;
+        }
+
+        @@keyframes tpo-pulse-gift {
+            0%, 100% {
+                opacity: .22;
+                color: var(--tpo-ink);
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                color: var(--tpo-accent);
+                transform: scale(1.22);
+            }
+        }
+
+        /* uživatelé s omezenými animacemi nemají nic poskakovat */
+        @@media (prefers-reduced-motion: reduce) {
+            .tpo-widget.is-pulsing,
+            .tpo-widget.is-pulsing::after,
+            .tpo-widget.is-pulsing .tpo-icon,
+            .tpo-widget.is-pulsing .tpo-step:not(.is-on) {
+                animation: none;
+            }
+
+            .tpo-widget.is-pulsing::after {
+                display: none;
+            }
+        }
+
+        .tpo-text {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+
+        .tpo-text strong {
+            font-weight: 600;
+            color: var(--tpo-ink);
+        }
+
+        .tpo-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #F0FDF4;
+            color: var(--tpo-ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .tpo-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .tpo-steps {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .tpo-steps + .tpo-steps {
+            margin-top: 6px;
+        }
+
+        .tpo-step {
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            color: var(--tpo-ink);
+            opacity: .22;
+        }
+
+        .tpo-step svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tpo-step.is-on {
+            opacity: 1;
+        }
+
+        .tpo-step.is-free.is-on {
+            color: var(--tpo-accent);
+        }
+
+        .tpo-link {
+            height: 2px;
+            width: 14px;
+            border-radius: 99px;
+            background: #E5E7EB;
+            flex: 0 1 auto;
+        }
+
+        .tpo-link.is-on {
+            background: var(--tpo-accent);
+        }
+
+        .tpo-more {
+            margin-top: 6px;
+            font-size: 13px;
+            opacity: .6;
+        }
+    </style>
+
+    <script>
+        (function () {
+            //šablona si blok dopravy zdarma sama přesouvá do sidebaru až po načtení,
+            //takže cíl nemusí v první chvíli existovat – chvíli na něj počkáme
+            var tries = 0;
+
+            function attempt() {
+                var pending = document.querySelectorAll('.tpo-widget[data-tpo-target]');
+                if (!pending.length) return true;
+
+                var settled = true;
+
+                pending.forEach(function (el) {
+                    var sel = el.getAttribute('data-tpo-target');
+                    if (!sel) { el.removeAttribute('data-tpo-target'); return; }
+
+                    var candidates;
+                    try { candidates = document.querySelectorAll(sel); }
+                    catch (e) { el.removeAttribute('data-tpo-target'); return; }
+
+                    //stejný selektor často sedí na víc prvků (mobilní i desktopová varianta),
+                    //zajímá nás jen ten skutečně vykreslený
+                    var target = null;
+                    for (var i = 0; i < candidates.length; i++) {
+                        var c = candidates[i];
+                        if (c === el || el.contains(c)) continue;
+                        if (c.offsetParent !== null || c.getClientRects().length) { target = c; break; }
+                    }
+
+                    if (!target) { settled = false; return; }
+
+                    if (el.getAttribute('data-tpo-mode') === 'after') {
+                        target.after(el);
+                    } else {
+                        target.before(el);
+                    }
+                    el.removeAttribute('data-tpo-target');
+                });
+
+                return settled;
+            }
+
+            //šablona si obsah buňky s dopravou přepisuje sama, takže hodnotu držíme
+            //po celou dobu okna pokusů – jinak by nás její skript přepsal zpátky
+            function shipping() {
+                var host = document.querySelector('.tpo-widget[data-tpo-shipping]');
+                if (!host) return true;
+
+                var sel = host.getAttribute('data-tpo-shipping');
+                if (!sel) { host.removeAttribute('data-tpo-shipping'); return true; }
+
+                var cell;
+                try { cell = document.querySelector(sel); }
+                catch (e) { host.removeAttribute('data-tpo-shipping'); return true; }
+
+                if (cell) {
+                    var label = host.getAttribute('data-tpo-shipping-label') || 'Zdarma';
+                    if (cell.textContent.trim() !== label) {
+                        cell.innerHTML = '';
+                        var span = document.createElement('span');
+                        span.className = 'value-summary';
+                        span.textContent = label;
+                        cell.appendChild(span);
+                    }
+                }
+
+                return false;
+            }
+
+            function run() {
+                var moved = attempt();
+                var shipped = shipping();
+                if (moved && shipped) return;
+                if (++tries > 40) return;   //vzdáme to po ~4 s
+                setTimeout(run, 100);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', run);
+            } else {
+                run();
+            }
+            window.addEventListener('load', run);
+        })();
+    </script>
+    <script>
+        (function () {
+            //na detailu produktu se po vložení do košíku (AJAX) stav akce načte z téže stránky znovu,
+            //jinak by text zůstal stejný až do obnovení stránky
+            if (window.__tpoRefresh) return;
+            window.__tpoRefresh = true;
+
+            var running = false;
+
+            function refresh() {
+                var live = document.querySelector('.product-details-page .tpo-widget');
+                if (!live || running) return;
+                running = true;
+
+                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.text() : null; })
+                    .then(function (html) {
+                        if (!html) return;
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var fresh = doc.querySelector('.tpo-widget .tpo-text');
+                        var target = live.querySelector('.tpo-text');
+                        if (fresh && target) target.innerHTML = fresh.innerHTML;
+                    })
+                    .catch(function () { })
+                    .then(function () { running = false; });
+            }
+
+            function hook() {
+                if (!window.jQuery) return false;
+                window.jQuery(document).ajaxSuccess(function (e, xhr, settings) {
+                    if (settings && settings.url && /addproducttocart|updatecart|removefromcart/i.test(settings.url))
+                        setTimeout(refresh, 400);
+                });
+                return true;
+            }
+
+            if (!hook()) window.addEventListener('load', hook);
+            //návrat tlačítkem Zpět ukáže stránku z paměti prohlížeče se starým stavem
+            window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+        })();
+    </script>
+}

@@ -1,3 +1,11 @@
 <Solution>
   <Project Path=".\Fermatigo.EventTickets\Fermatigo.EventTickets.csproj" />
+  <Project Path=".\Fermatigo.DealsCarousel\Fermatigo.DealsCarousel.csproj" />
+  <Project Path=".\Fermatigo.EmailDesign\Fermatigo.EmailDesign.csproj" />
+  <Project Path=".\Fermatigo.FreeGift\Fermatigo.FreeGift.csproj" />
+  <Project Path=".\Fermatigo.HomeBanner\Fermatigo.HomeBanner.csproj" />
+  <Project Path=".\Fermatigo.ProductMarks\Fermatigo.ProductMarks.csproj" />
+  <Project Path=".\Fermatigo.Withdrawal\Fermatigo.Withdrawal.csproj" />
+  <Project Path=".\Misc.FreeShippingProgress\Nop.Plugin.Misc.FreeShippingProgress.csproj" />
+  <Project Path=".\Misc.ThreePlusOne\Nop.Plugin.Misc.ThreePlusOne.csproj" />
 </Solution>

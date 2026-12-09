@@ -1,0 +1,50 @@
+@model Fermatigo.Withdrawal.Models.ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+}
+<form asp-controller="FmWithdrawal" asp-action="Configure" method="post">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-body">
+                <p>
+                    <strong>Odstoupení od smlouvy.</strong> Zákazník odstoupí přes tlačítko „Odstoupit od smlouvy“ v patičce
+                    šablony Fermatigo. Stránka: <a href="@Model.PageUrl" target="_blank">@Model.PageUrl</a>.
+                    Odstoupení přijde e-mailem na adresu níže, zákazník dostane potvrzení o přijetí s kopií odstoupení
+                    a datem a časem odeslání. U nalezené objednávky se zapíše interní poznámka.
+                    <strong>Storno objednávky:</strong> u nezaplacené objednávky má zákazník v Moje objednávky (seznam i detail)
+                    tlačítko Stornovat objednávku. Storno proběhne stejně jako Zrušit objednávku v administraci a e-shopu přijde e-mail
+                    na stejnou adresu jako odstoupení.
+                    Texty stránky jsou v Konfigurace → Jazyky → Textové zdroje, klíče začínají <code>Plugins.Fermatigo.Withdrawal.</code>
+                </p>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Enabled" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="CancelEnabled" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="CancelEnabled" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="RecipientEmail" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="RecipientEmail" />
+                        <div class="text-muted mt-2" style="font-size:12px">Prázdné pole: @Model.DefaultRecipient (výchozí e-mailový účet).</div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="ComplaintUrl" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="ComplaintUrl" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="WithdrawalDays" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="WithdrawalDays" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-9 offset-md-3">
+                        <button type="submit" name="save" class="btn btn-primary">Uložit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

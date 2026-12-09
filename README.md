@@ -1,13 +1,23 @@
 # NopCommerce-Plugins
 
-Pluginy pro nopCommerce 4.80, autor Tom Tomčo.
+Pluginy a šablona pro nopCommerce 4.80, autor Tom Tomčo.
+
+Všechno kromě vstupenek je zatím **předprodukční**: otestované na testovací instanci, na produkčním e-shopu ještě nenasazené.
 
 | Plugin | Verze | Popis | Zdrojový kód | Instalační ZIP |
 |---|---|---|---|---|
 | Fermatigo vstupenky s QR kódem | 1.11.0 | Vstupenky na akce s QR kódem: PDF v e-mailu, odbavení mobilem u vstupu, VIP vstupenky, záloha a obnova z Google Tabulky | [Fermatigo.EventTickets](Fermatigo.EventTickets/) | [ZIP](instalace/Fermatigo.EventTickets-4.80-1.11.0.zip) |
+| Akce 3+1 zdarma | 2.11.2 | Kupte 3 kusy z vybraných kategorií, nejlevnější kus je zdarma; box na produktu a v košíku, minimální doplatek při platbě PV body | [Misc.ThreePlusOne](Misc.ThreePlusOne/) | [ZIP](instalace/Misc.ThreePlusOne-4.80-2.11.2.zip) |
+| Doprava zdarma: ukazatel | 2.1.2 | Ukazatel, kolik zbývá do dopravy zdarma, hranice podle země a měny | [Misc.FreeShippingProgress](Misc.FreeShippingProgress/) | [ZIP](instalace/Misc.FreeShippingProgress-4.80-2.1.2.zip) |
+| Dárek zdarma | 2.3.1 | Dárek do košíku podle výše objednávky, úrovně podle jazyka a měny | [Fermatigo.FreeGift](Fermatigo.FreeGift/) | [ZIP](instalace/Fermatigo.FreeGift-4.80-2.3.1.zip) |
+| Zrovna v akci | 2.1.0 | Sekce akčních produktů na úvodní stránce (velká dlaždice a mřížka) | [Fermatigo.DealsCarousel](Fermatigo.DealsCarousel/) | [ZIP](instalace/Fermatigo.DealsCarousel-4.80-2.1.0.zip) |
+| Úvodní banner | 1.0.0 | Banner se snímky na úvodní stránce, ukazatele a šipky, nastavení v administraci | [Fermatigo.HomeBanner](Fermatigo.HomeBanner/) | [ZIP](instalace/Fermatigo.HomeBanner-4.80-1.0.0.zip) |
+| Piktogramy a štítky | 2.0.0 | Piktogramy (bez lepku, veganské…) a štítky (novinka, akce) u produktů, podnázev na kartě | [Fermatigo.ProductMarks](Fermatigo.ProductMarks/) | [ZIP](instalace/Fermatigo.ProductMarks-4.80-2.0.0.zip) |
+| Vzhled e-mailů | 2.2.3 | Jednotný vzhled e-mailů nopCommerce ve 12 jazycích, výdejní místo a PV body v e-mailu objednávky | [Fermatigo.EmailDesign](Fermatigo.EmailDesign/) | [ZIP](instalace/Fermatigo.EmailDesign-4.80-2.2.3.zip) |
+| Odstoupení od smlouvy | 2.1.1 | Formulář pro odstoupení od smlouvy a storno nezaplacené objednávky s potvrzením e-mailem | [Fermatigo.Withdrawal](Fermatigo.Withdrawal/) | [ZIP](instalace/Fermatigo.Withdrawal-4.80-2.1.1.zip) |
+| Šablona FW - pre-production | 1.0.90 | Šablona (motiv) e-shopu Fermatigo World pro nopCommerce 4.80, 12 jazyků, tmavý režim | [FW-pre-production](FW-pre-production/) | [ZIP](instalace/FW-pre-production-1-0-90-4.80.zip) |
 
-Úplný popis, nastavení a changelog každého pluginu jsou v jeho vlastním README
-([vstupenky](Fermatigo.EventTickets/README.md)).
+Úplný popis, nastavení, poznámky k datům a changelog každého pluginu jsou v README v jeho složce.
 
 ## Uspořádání repozitáře
 
@@ -17,6 +27,7 @@ Pluginy pro nopCommerce 4.80, autor Tom Tomčo.
   Název ZIPu je `<SystémovýNázev>-<verze nopCommerce>-<verze pluginu>.zip`.
 - **Tabulka nahoře** je přehled všech pluginů s aktuální verzí a odkazy.
 - **Verze** se značí tagem `<SystémovýNázev>-v<verze>` (první vydání vstupenek má ještě tag `v1.11.0`).
+- **Šablona** je ve složce `FW-pre-production/` (stejné soubory jako ZIP), tag `FW-pre-production-v<verze>`.
 
 ## Instalace hotového pluginu
 
@@ -24,8 +35,9 @@ Ve složce [instalace](instalace/) jsou hotové ZIPy aktuálních verzí, sestav
 
 1. V administraci Konfigurace → Místní pluginy → Nahrát plugin nebo motiv, vybrat ZIP.
 2. U pluginu kliknout na Instalovat (při aktualizaci tento krok odpadá) a restartovat aplikaci.
+3. Šablonu po nahrání vybrat v Konfigurace → Nastavení → Obecná nastavení a restartovat aplikaci.
 
-Aktualizace vstupenky ani nastavení nemaže.
+Aktualizace pluginů nemaže data ani nastavení.
 
 ## Sestavení
 
@@ -49,4 +61,5 @@ sestavovacího nástroje autora).
 
 ## Changelog repozitáře
 
+- 2026-12-09: přidány pluginy Akce 3+1 zdarma 2.11.2, Doprava zdarma 2.1.2, Dárek zdarma 2.3.1, Zrovna v akci 2.1.0, Úvodní banner 1.0.0, Piktogramy a štítky 2.0.0, Vzhled e-mailů 2.2.3, Odstoupení od smlouvy 2.1.1 a šablona FW - pre-production 1.0.90 (předprodukční)
 - 2026-11-20: Fermatigo.EventTickets 1.11.0, přidán instalační ZIP, popsáno uspořádání repozitáře

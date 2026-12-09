@@ -1,0 +1,13 @@
+{
+  "Group": "Fermatigo",
+  "FriendlyName": "Fermatigo piktogramy a štítky",
+  "SystemName": "Fermatigo.ProductMarks",
+  "Version": "2.0.0",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.ProductMarks.dll",
+  "Description": "Piktogramy (Bez GMO, Rostlinná receptura a další) na detailu produktu s vysvětlivkou po najetí myší a štítky 3+1, Novinka, Top a Výhodné balení v rohu fotky na kartách produktů a v detailu. Nastavují se u produktu ve Specifikaci produktu."
+}

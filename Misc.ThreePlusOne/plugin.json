@@ -1,0 +1,13 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "3+1 zdarma (nejlevnější kus zdarma)",
+  "SystemName": "Misc.ThreePlusOne",
+  "Version": "2.11.2",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.ThreePlusOne.dll",
+  "Description": "Akce 3+1 zdarma nad vybranými kategoriemi. Zdarma je vždy nejlevnější kus, přičemž pořadí se určuje podle ceny PŘED slevovým kuponem, takže kupon logiku akce nenaruší."
+}

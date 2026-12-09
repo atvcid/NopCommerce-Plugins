@@ -1,0 +1,13 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Free Shipping Progress Bar",
+  "SystemName": "Misc.FreeShippingProgress",
+  "Version": "2.1.2",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.FreeShippingProgress.dll",
+  "Description": "Zobrazuje progress bar s informací, kolik zbývá do dopravy zdarma. Hranice dopravy zdarma podle země zákazníka, každá ve své měně; další země lze přidat."
+}

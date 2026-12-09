@@ -1,0 +1,61 @@
+@model BadgesModel
+
+@{
+    /* styly štítků jen jednou na stránku, karet bývá na stránce i 48 */
+    var first = Context.Items["fm-stitky-css"] == null;
+    Context.Items["fm-stitky-css"] = true;
+}
+@if (first)
+{
+<style>
+/* štítky se kotví ke kartě .product-item, která se při najetí myší posouvá (transform),
+   proto má position:relative vždy a štítky drží na fotce pevně na místě */
+.product-item:has(.fm-stitky--box){position:relative}
+.fm-stitky{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.fm-stitky--box{position:absolute;top:10px;right:10px;z-index:4}
+.fm-stitky--detail{position:absolute;top:16px;right:16px;z-index:6}
+.picture-gallery .picture:has(.fm-stitky--detail){position:relative}
+.fm-stitek{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#001B54;color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 12px rgba(0,27,84,.18)}
+.fm-stitek--3-1{padding:5px 12px;background:#001B54;color:#A6CE38;font-size:13px;letter-spacing:.02em}
+.fm-stitek--novinka{background:#A6CE38;color:#001B54}
+.fm-stitek--top{background:#fff;color:#001B54;box-shadow:0 0 0 1.5px #001B54,0 4px 12px rgba(0,27,84,.14)}
+.fm-stitek--vyhodne-baleni{background:#EEF6D8;color:#001B54;box-shadow:0 0 0 1.5px #A6CE38,0 4px 12px rgba(0,27,84,.14)}
+.fm-stitek--top::before{content:"\2605";color:#A6CE38;font-size:12px;letter-spacing:0}
+.fm-stitky--detail .fm-stitek{padding:7px 14px;font-size:13px}
+.fm-stitky--detail .fm-stitek--3-1{font-size:16px}
+@@media (max-width:640px){
+.fm-stitky--box{top:6px;right:6px;gap:3px}
+.fm-stitek{gap:3px;padding:3px 7px;font-size:9px;letter-spacing:.03em}
+.fm-stitek--3-1{padding:3px 8px;font-size:10px}
+.fm-stitek--top::before{font-size:10px}
+.fm-stitky--detail{top:10px;right:10px;gap:4px}
+.fm-stitky--detail .fm-stitek{padding:5px 10px;font-size:11px}
+.fm-stitky--detail .fm-stitek--3-1{font-size:13px}
+}
+</style>
+}
+@if (Model.Items.Any())
+{
+<div class="fm-stitky fm-stitky--@Model.Place">
+    @foreach (var item in Model.Items)
+    {
+        <span class="fm-stitek fm-stitek--@item.Slug">@item.Name</span>
+    }
+</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+{
+    @* podnázev na kartě: šablona ho přesune pod název produktu (bez šablony zůstává skrytý) *@
+    <span class="fm-podnazev-data" hidden>@Model.Subtitle</span>
+}
+@if (Model.Place == "detail")
+{
+<script>
+/* Zóna nopCommerce je před hlavní fotkou v galerii (vedle náhledů), štítky patří do rohu hlavní fotky. */
+(function () {
+    var badges = document.querySelector('.fm-stitky--detail');
+    var picture = badges && badges.closest('.picture-gallery') && badges.closest('.picture-gallery').querySelector('.picture');
+    if (picture) picture.appendChild(badges);
+})();
+</script>
+}

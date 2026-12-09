@@ -1,0 +1,415 @@
+@model Fermatigo.DealsCarousel.Models.PublicInfoModel
+@inject Nop.Services.Localization.ILocalizationService fmdLocalization
+@inject Nop.Core.IWorkContext fmdWorkContext
+@{
+    // Veřejné texty jsou textové zdroje (Plugins.Fermatigo.DealsCarousel.Public.*), pro každý jazyk zvlášť.
+    // Jazyk bez zdroje dostane nadpis z nastavení pluginu a české popisky.
+    var fmdJazyk = (await fmdWorkContext.GetWorkingLanguageAsync()).Id;
+    async Task<string> Fmd(string klic, string cesky) =>
+        await fmdLocalization.GetResourceAsync("Plugins.Fermatigo.DealsCarousel.Public." + klic, fmdJazyk, false, cesky, true);
+    var fmdTitul = await Fmd("Title", Model.Title ?? string.Empty);
+    var fmdVse = await Fmd("ShowAll", "Zobrazit všechny");
+    var fmdPredchozi = await Fmd("Previous", "Předchozí");
+    var fmdDalsi = await Fmd("Next", "Další");
+}
+
+<style>
+.fm-deals{position:relative;width:100%;max-width:1400px;margin:32px auto 8px;padding:0 12px;box-sizing:border-box}
+.fm-deals__title{margin:0 0 20px;text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:40px;line-height:1.2;font-weight:700;color:#001B54}
+.fm-deals__title::after{content:"";display:block;width:48px;height:3px;margin:14px auto 0;border-radius:2px;background:#A6CE38}
+/* odsazení řádku, aby stín, zaoblení a zvednutí krajních karet při hoveru nebyly oříznuté */
+.fm-deals__row{display:flex;gap:16px;margin:-8px -20px -22px;padding:12px 20px 36px;scroll-padding-inline:20px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fm-deals__row::-webkit-scrollbar{display:none}
+.fm-deals__row .item-box{flex:0 0 236px!important;width:236px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;float:none!important;scroll-snap-align:start}
+.fm-deals__row .item-box .product-item{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;box-sizing:border-box}
+.fm-deals__row .item-box .picture{position:relative!important;flex:0 0 auto!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;margin:0!important;background:#fff!important}
+.fm-deals__row .item-box .picture a{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important}
+.fm-deals__row .item-box .picture a img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:4px!important;box-sizing:border-box!important;object-fit:contain!important}
+.fm-deals__row .item-box .details{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;padding:8px 10px 14px!important;overflow:visible!important}
+.fm-deals__row .item-box .product-title{min-height:36px!important;height:auto!important;margin:0 0 6px!important;padding:0!important;font-size:14px!important;line-height:18px!important}
+.fm-deals__row .item-box .product-title a{display:-webkit-box!important;overflow:hidden!important;font-family:Inter,system-ui,sans-serif!important;font-size:14px!important;line-height:18px!important;font-weight:600!important;white-space:normal!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+.fm-deals__row .item-box .prices .old-price{display:none!important}
+.fm-deals__row .item-box .prices .actual-price{font-size:17px!important;line-height:1.25!important}
+.fm-deals__row .item-box .add-info{width:100%!important;margin-top:auto!important}
+.fm-deals__row .item-box .buttons{padding:8px 0 0!important;margin:0!important}
+.fm-deals__row .item-box .fm-qty-buy-row{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important}
+.fm-deals__row .item-box .fm-qty-inline-wrap{flex:0 0 68px!important;width:68px!important;min-width:0!important;height:34px!important;padding:0 2px!important;margin:0!important;box-sizing:border-box!important}
+.fm-deals__row .item-box .fm-qty-inline-btn{flex:0 0 20px!important;width:20px!important;min-width:0!important;height:30px!important;padding:0!important}
+.fm-deals__row .item-box .fm-qty-inline{flex:1 1 0!important;width:20px!important;min-width:0!important;padding:0!important;text-align:center!important;font-size:13px!important}
+.fm-deals__row .item-box .product-box-add-to-cart-button{flex:1 1 0!important;width:auto!important;min-width:0!important;height:36px!important;margin:0!important;padding:0 6px!important;font-size:12px!important;letter-spacing:.03em!important}
+.fm-deals__nav{position:absolute;top:50%;z-index:5;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#fff;color:#001B54;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,27,84,.18)}
+.fm-deals__nav--prev{left:0}
+.fm-deals__nav--next{right:0}
+@@media (max-width:640px){
+.home-page .page-body>.fm-deals{order:5!important}
+.fm-deals{margin-top:20px;padding:0 0 0 16px}
+.fm-deals__title{padding-right:16px;font-size:26px}
+.fm-deals__row{gap:10px;margin:-8px 0 -22px -16px;padding:12px 16px 36px;scroll-padding-inline:16px}
+.fm-deals__row .item-box{flex-basis:164px!important;width:164px!important}
+.fm-deals__row .item-box .product-title{min-height:34px!important;font-size:13px!important;line-height:17px!important}
+.fm-deals__row .item-box .product-title a{font-size:13px!important;line-height:17px!important}
+.fm-deals__row .item-box .prices .actual-price{font-size:15px!important}
+.fm-deals__nav{display:none}
+}
+/* ===== 3D karusel (vzhled coverflow), stejná matematika jako CarouselOne v katalogu fermatigo.world ===== */
+.fm-deals--cf .fm-deals__row{display:none}
+.fm-cf{position:relative;width:100%;margin:0 auto;perspective:1500px;outline:none;touch-action:pan-y}
+.fm-cf__track{position:absolute;inset:0;transform-style:preserve-3d}
+.fm-cf .item-box{position:absolute!important;left:50%!important;top:50%!important;width:var(--fm-cf-w,260px)!important;max-width:none!important;margin:0!important;float:none!important;border-radius:16px;background:#fff;will-change:transform,opacity;transform-origin:50% 50%;backface-visibility:hidden;transition:box-shadow .2s}
+.fm-cf .item-box .product-item{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;border-radius:16px!important;overflow:hidden!important;box-sizing:border-box;box-shadow:none!important}
+.fm-cf .item-box .picture{position:relative!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;margin:0!important;background:#fff!important}
+.fm-cf .item-box .picture a{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important}
+.fm-cf .item-box .picture a img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:8px!important;box-sizing:border-box!important;object-fit:contain!important}
+.fm-cf .item-box .details{display:flex!important;flex-direction:column!important;padding:8px 14px 16px!important;overflow:visible!important;text-align:center}
+.fm-cf .item-box .product-title{min-height:40px!important;height:auto!important;margin:0 0 6px!important;padding:0!important}
+.fm-cf .item-box .product-title a{display:-webkit-box!important;overflow:hidden!important;font-family:'Playfair Display',Georgia,serif!important;font-size:17px!important;line-height:20px!important;font-weight:700!important;color:#001B54!important;white-space:normal!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+.fm-cf .item-box .prices{justify-content:center!important;text-align:center!important}
+.fm-cf .item-box .prices .old-price{display:none!important}
+.fm-cf .item-box .prices .actual-price{font-size:18px!important;line-height:1.25!important}
+.fm-cf .item-box .add-info{width:100%!important}
+.fm-cf .item-box .buttons{padding:8px 0 0!important;margin:0!important}
+.fm-cf .item-box .fm-qty-buy-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important}
+.fm-cf .item-box .fm-qty-inline-wrap{flex:0 0 72px!important;width:72px!important;height:36px!important;margin:0!important;box-sizing:border-box!important}
+.fm-cf .item-box .product-box-add-to-cart-button{flex:1 1 0!important;width:auto!important;min-width:0!important;height:38px!important;margin:0!important;padding:0 8px!important;font-size:12px!important}
+.fm-deals--cf .fm-deals__nav{top:auto;bottom:50%;transform:translateY(50%)}
+.fm-deals--cf .fm-deals__nav--prev{left:12px}
+.fm-deals--cf .fm-deals__nav--next{right:12px}
+@@media (max-width:640px){
+.fm-deals.fm-deals--cf{padding:0}
+.fm-deals--cf .fm-deals__title{padding:0 16px}
+.fm-cf{perspective:1000px}
+.fm-cf .item-box .product-title a{font-size:15px!important;line-height:18px!important}
+.fm-cf .item-box .details{padding:6px 10px 12px!important}
+.fm-cf .item-box .prices .actual-price{font-size:16px!important}
+.fm-deals--cf .fm-deals__nav{display:none}
+}
+/* ===== Bento dlaždice: první produkt velký, ostatní menší, poslední dlaždice vede do kategorie ===== */
+.fm-bento__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fm-bento .item-box.fm-bento__tile{position:relative;display:flex!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;float:none!important;padding:12px;border-radius:20px;background:#F3F8E6;box-sizing:border-box;transition:box-shadow .25s ease,transform .25s ease}
+.fm-bento .fm-bento__tile:nth-child(4n+2){background:#EEF2F8}
+.fm-bento .fm-bento__tile:nth-child(4n+3){background:#F7F4EC}
+.fm-bento .fm-bento__tile:nth-child(4n){background:#EEF6F3}
+.fm-bento .fm-bento__tile:hover{box-shadow:0 14px 30px rgba(0,27,84,.12);transform:translateY(-3px)}
+.fm-bento .fm-bento__tile .product-item{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important}
+.fm-bento .fm-bento__tile .picture{position:relative!important;flex:0 0 auto!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;margin:0!important;border-radius:14px!important;background:#fff!important;overflow:hidden!important}
+.fm-bento .fm-bento__tile .picture a{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important}
+.fm-bento .fm-bento__tile .picture a img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;transition:transform .35s ease}
+.fm-bento .fm-bento__tile:hover .picture a img{transform:scale(1.04)}
+.fm-bento .fm-bento__tile .details{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:12px 4px 2px!important;overflow:visible!important;background:transparent!important;text-align:center!important}
+.fm-bento .fm-bento__tile .details::after{display:none!important}
+/* ve všech dlaždicích jsou název, popis a cena vycentrované (text-align:center u .details a .product-title) */
+.fm-bento .fm-bento__tile .product-title a{margin:0 auto!important}
+.fm-bento .fm-bento__tile .product-title{min-height:40px!important;height:auto!important;margin:0 0 6px!important;padding:0!important;text-align:center!important}
+.fm-bento .fm-bento__tile .product-title{width:100%!important}
+.fm-bento .fm-bento__tile .product-title a{display:-webkit-box!important;overflow:hidden!important;font-family:'Playfair Display',Georgia,serif!important;font-size:17px!important;line-height:20px!important;font-weight:700!important;color:#001B54!important;white-space:normal!important;text-align:center!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+.fm-bento .fm-bento__tile .product-rating-box,.fm-bento .fm-bento__tile .description{display:none!important}
+.fm-bento .fm-bento__tile .prices{justify-content:center!important;text-align:center!important;margin:0!important}
+.fm-bento .fm-bento__tile .prices .old-price{display:none!important}
+.fm-bento .fm-bento__tile .prices .actual-price{font-size:18px!important;line-height:1.25!important;color:#001B54!important}
+.fm-bento .fm-bento__tile .add-info{width:100%!important;margin-top:auto!important}
+.fm-bento .fm-bento__tile .buttons{padding:10px 0 0!important;margin:0!important}
+.fm-bento .fm-bento__tile .fm-qty-buy-row{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important}
+.fm-bento .fm-bento__tile .fm-qty-inline-wrap{flex:0 0 72px!important;width:72px!important;min-width:0!important;height:36px!important;margin:0!important;background:#fff!important;box-sizing:border-box!important}
+.fm-bento .fm-bento__tile .fm-qty-inline-btn{flex:0 0 20px!important;width:20px!important;min-width:0!important;padding:0!important}
+.fm-bento .fm-bento__tile .fm-qty-inline{flex:1 1 0!important;width:20px!important;min-width:0!important;padding:0!important;text-align:center!important}
+.fm-bento .fm-bento__tile .product-box-add-to-cart-button{flex:1 1 0!important;width:auto!important;min-width:0!important;height:38px!important;margin:0!important;padding:0 8px!important;font-size:12px!important}
+/* hlavní dlaždice */
+/* hlavní dlaždice: dva sloupce, jeden řádek, čtvercová fotka vlevo a texty vpravo, aby se blok vešel na obrazovku */
+.fm-bento .item-box.fm-bento__tile--hlavni{grid-column:span 2;grid-row:span 1;padding:20px;background:#001B54!important}
+.fm-bento .fm-bento__tile--hlavni .product-item{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.fm-bento .fm-bento__tile--hlavni .picture{align-self:stretch!important;aspect-ratio:auto!important;min-height:320px}
+.fm-bento .fm-bento__tile--hlavni .details{flex:0 0 auto!important;align-self:center!important;justify-content:center!important;padding:6px 6px 2px!important}
+.fm-bento .fm-bento__tile--hlavni .product-title{min-height:0!important}
+.fm-bento .fm-bento__tile--hlavni .product-title a{font-size:30px!important;line-height:1.15!important;color:#fff!important;-webkit-line-clamp:3!important}
+.fm-bento .fm-bento__tile--hlavni .description{display:-webkit-box!important;overflow:hidden!important;margin:0 0 12px!important;font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#C9D3E6!important;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.fm-bento .fm-bento__tile--hlavni .prices .actual-price{font-size:28px!important;color:#A6CE38!important}
+.fm-bento .fm-bento__tile--hlavni .product-box-add-to-cart-button{height:44px!important;font-size:14px!important}
+.fm-bento .fm-bento__tile--hlavni .fm-qty-inline-wrap{height:44px!important}
+/* dlaždice do kategorie, vyplní zbytek posledního řádku */
+/* „Zobrazit všechny“ je nízký pruh přes celou šířku pod dlaždicemi */
+.fm-bento__vse{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:0;padding:16px 24px;border-radius:20px;background:#A6CE38;color:#001B54!important;text-decoration:none!important;transition:box-shadow .25s ease,transform .25s ease}
+.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-d{display:none!important}
+.fm-bento__vse:hover{box-shadow:0 14px 30px rgba(0,27,84,.16);transform:translateY(-3px)}
+.fm-bento__vse-text{display:flex;flex-direction:column;gap:4px}
+.fm-bento__vse-nadpis{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;line-height:1.2}
+.fm-bento__vse-popis{font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:600}
+.fm-bento__vse-sipka{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#001B54;color:#A6CE38;font-size:21px;transition:transform .25s ease}
+.fm-bento__vse:hover .fm-bento__vse-sipka{transform:translateX(4px)}
+@@media (max-width:1000px){
+.fm-bento__grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-d{display:flex!important}
+.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-t{display:none!important}
+}
+@@media (max-width:640px){
+.fm-deals.fm-bento{padding:0 12px}
+.fm-bento__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fm-bento .item-box.fm-bento__tile{padding:8px;border-radius:16px}
+.fm-bento .fm-bento__tile .details{padding:8px 2px 0!important}
+.fm-bento .fm-bento__tile .product-title{min-height:34px!important}
+.fm-bento .fm-bento__tile .product-title a{font-size:14px!important;line-height:17px!important}
+.fm-bento .fm-bento__tile .prices .actual-price{font-size:15px!important}
+.fm-bento .fm-bento__tile .fm-qty-buy-row{gap:4px!important}
+.fm-bento .fm-bento__tile .fm-qty-inline-wrap{flex-basis:60px!important;width:60px!important;height:34px!important}
+.fm-bento .fm-bento__tile .product-box-add-to-cart-button{height:34px!important;padding:0 4px!important;font-size:11px!important}
+.fm-bento .item-box.fm-bento__tile--hlavni{grid-column:span 2;grid-row:span 1;padding:12px}
+.fm-bento .fm-bento__tile--hlavni .product-item{display:grid!important;grid-template-columns:44% minmax(0,1fr);gap:12px}
+.fm-bento .fm-bento__tile--hlavni .product-item{align-items:start}
+.fm-bento .fm-bento__tile--hlavni .picture{align-self:start!important;aspect-ratio:1/1!important;min-height:0}
+.fm-bento .fm-bento__tile--hlavni .details{align-self:start!important;padding:4px 0 0!important}
+.fm-bento .fm-bento__tile--hlavni .product-title a{font-size:20px!important}
+.fm-bento .fm-bento__tile--hlavni .description{display:none!important}
+.fm-bento .fm-bento__tile--hlavni .prices .actual-price{font-size:20px!important}
+.fm-bento .fm-bento__tile--hlavni .fm-qty-buy-row{flex-wrap:wrap!important}
+.fm-bento .fm-bento__tile--hlavni .fm-qty-inline-wrap{flex-basis:100%!important;width:100%!important;height:36px!important}
+.fm-bento .fm-bento__tile--hlavni .product-box-add-to-cart-button{flex-basis:100%!important;height:40px!important}
+.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-d,.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-t{display:flex!important}
+.fm-bento .item-box.fm-bento__tile.fm-bento__tile--navic-m{display:none!important}
+.fm-bento__vse{padding:12px 16px}
+.fm-bento__vse-nadpis{font-size:18px}
+.fm-bento__vse-sipka{width:36px;height:36px;font-size:18px}
+}
+@@media (prefers-reduced-motion:reduce){
+.fm-bento .fm-bento__tile,.fm-bento__vse,.fm-bento .fm-bento__tile .picture a img,.fm-bento__vse-sipka{transition:none}
+}
+/* Zrovna v akci: bez volby počtu kusů, jen tlačítko Koupit přes celou šířku (1 ks) */
+.fm-deals .item-box .fm-qty-inline-wrap{display:none!important}
+.fm-deals .item-box .fm-qty-buy-row{justify-content:stretch!important}
+.fm-deals .item-box .product-box-add-to-cart-button{flex:1 1 100%!important;width:100%!important;max-width:none!important;height:44px!important;font-size:13px!important}
+@@media (max-width:640px){
+/* na mobilu jen velká dlaždice a 4 menší (2 řádky), zbytek v kategorii přes pruh Zobrazit všechny */
+.fm-bento .item-box.fm-bento__tile:nth-child(n+6){display:none!important}
+}
+/* štítky z pluginu piktogramů ve velké dlaždici: levý horní roh fotky (fotka je vlevo),
+   jinak by v pravém rohu dlaždice překrývaly název produktu */
+.fm-bento .item-box.fm-bento__tile--hlavni .fm-stitky--box{left:10px!important;right:auto!important;align-items:flex-start!important}
+</style>
+
+@{
+    var useBento = Model.Layout == Fermatigo.DealsCarousel.DealsCarouselDefaults.LayoutBento
+        && Model.Products.Count >= Fermatigo.DealsCarousel.DealsCarouselDefaults.BentoMinProducts;
+    /* Pod dlaždicemi je nízký pruh „Zobrazit všechny“ přes celou šířku. Aby v posledním
+       řádku nezůstaly díry, schováme menší dlaždice, které by řádek nedoplnily (zbytek
+       najde zákazník v kategorii): počítač 4 sloupce (velká dlaždice přes 2, vedle ní 2 menší),
+       tablet 3 sloupce (vedle velké 1 menší), mobil 2 sloupce (velká přes celou šířku). */
+    var small = Model.Products.Count - 1;
+    var hasLink = !string.IsNullOrEmpty(Model.CategoryUrl);
+    int Rest(int count, int cols) => hasLink && count > 0 ? count % cols : 0;
+    var restD = Rest(small - 2, 4);
+    var restT = Rest(small - 1, 3);
+    var restM = Rest(small, 2);
+    string Extra(int i)
+    {
+        if (i == 0) return string.Empty;
+        var css = string.Empty;
+        if (i > small - restD) css += " fm-bento__tile--navic-d";
+        if (i > small - restT) css += " fm-bento__tile--navic-t";
+        if (i > small - restM) css += " fm-bento__tile--navic-m";
+        return css;
+    }
+    var layout = Model.Layout == Fermatigo.DealsCarousel.DealsCarouselDefaults.LayoutBento
+        ? Fermatigo.DealsCarousel.DealsCarouselDefaults.LayoutCoverflow
+        : Model.Layout;
+}
+@if (useBento)
+{
+    <section class="fm-deals fm-bento@(Model.ShowPv ? string.Empty : " fm-deals--bez-pv")" aria-label="@fmdTitul">
+        <h2 class="fm-deals__title">@fmdTitul</h2>
+        <div class="fm-bento__grid">
+            @for (var i = 0; i < Model.Products.Count; i++)
+            {
+                <div class="item-box fm-bento__tile@(i == 0 ? " fm-bento__tile--hlavni" : string.Empty)@Extra(i)">
+                    @await Html.PartialAsync("_ProductBox", Model.Products[i])
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.CategoryUrl))
+            {
+                <a class="fm-bento__vse" href="@Model.CategoryUrl">
+                    <span class="fm-bento__vse-text">
+                        <span class="fm-bento__vse-nadpis">@fmdVse</span>
+                        <span class="fm-bento__vse-popis">@fmdTitul</span>
+                    </span>
+                    <span class="fm-bento__vse-sipka" aria-hidden="true">&#8594;</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+else
+{
+<section class="fm-deals@(Model.ShowPv ? string.Empty : " fm-deals--bez-pv")" aria-label="@fmdTitul" data-layout="@layout">
+    <h2 class="fm-deals__title">@fmdTitul</h2>
+    <button type="button" class="fm-deals__nav fm-deals__nav--prev" aria-label="@fmdPredchozi">&#8249;</button>
+    <div class="fm-deals__row">
+        @foreach (var product in Model.Products)
+        {
+            <div class="item-box">
+                @await Html.PartialAsync("_ProductBox", product)
+            </div>
+        }
+    </div>
+    <button type="button" class="fm-deals__nav fm-deals__nav--next" aria-label="@fmdDalsi">&#8250;</button>
+</section>
+}
+
+<script>
+/* 2.1.0: vypnuté PV body. Plugin s PV body vypisuje do karty dvojici
+   <span class="label">Hodnota PV bodů:</span> <span class="value">22 PV</span> (popisek podle jazyka).
+   Hodnotu poznáme podle „číslo PV“, schováme ji, popisek před ní a obal, ve kterém nic jiného není. */
+(function () {
+    function bezPv(root) {
+        root.querySelectorAll('.item-box span.value, .item-box .value').forEach(function (v) {
+            if (!/^\s*\d[\d\s\u00a0.,]*\s*PV\s*$/i.test(v.textContent) || v.closest('.prices')) return;
+            var schovat = [v];
+            var l = v.previousElementSibling;
+            if (l && l.classList.contains('label')) schovat.push(l);
+            var obal = v.parentElement;
+            if (obal && !obal.matches('.details, .product-item, .item-box, .add-info, .prices')) {
+                var zbytek = obal.textContent;
+                schovat.forEach(function (x) { zbytek = zbytek.replace(x.textContent, ''); });
+                if (!zbytek.trim()) schovat.push(obal);
+            }
+            schovat.forEach(function (x) { x.style.display = 'none'; x.classList.add('fm-deals__pv-skryto'); });
+        });
+    }
+    function spustit() { document.querySelectorAll('.fm-deals--bez-pv').forEach(bezPv); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spustit); else spustit();
+    window.addEventListener('load', spustit);
+})();
+</script>
+<script>
+/* nopCommerce přesouvá skripty na konec stránky, blok proto hledáme podle třídy. */
+(function () {
+    function initCoverflow(root) {
+        var row = root.querySelector('.fm-deals__row');
+        var boxes = row ? Array.prototype.slice.call(row.querySelectorAll(':scope > .item-box')) : [];
+        var total = boxes.length;
+        if (total < 3) return false;
+        root.classList.add('fm-deals--cf');
+        var stage = document.createElement('div');
+        stage.className = 'fm-cf';
+        stage.tabIndex = 0;
+        stage.setAttribute('role', 'region');
+        stage.setAttribute('aria-roledescription', 'karusel');
+        var track = document.createElement('div');
+        track.className = 'fm-cf__track';
+        stage.appendChild(track);
+        boxes.forEach(function (b) { track.appendChild(b); });
+        row.parentNode.insertBefore(stage, row);
+
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var state = { active: 0, target: null, hover: null, focus: false, last: null, amt: boxes.map(function () { return 0; }) };
+        var P = {};
+
+        function params() {
+            var mobile = window.innerWidth <= 640;
+            P.cardW = mobile ? 200 : 260;
+            P.slideW = mobile ? 150 : 250;
+            P.depth = mobile ? 300 : 420;
+            P.rotate = 15;
+            P.maxVisible = mobile ? 2 : 3;
+            P.hoverScale = mobile ? 0 : 0.08;
+            P.speed = 1 / 9000;
+            stage.style.setProperty('--fm-cf-w', P.cardW + 'px');
+            var h = 0;
+            boxes.forEach(function (b) { h = Math.max(h, b.offsetHeight); });
+            stage.style.height = Math.round(h * (1 + P.hoverScale) + 60) + 'px';
+        }
+
+        function wrap(v) { return ((v % total) + total) % total; }
+        function cur() { return state.target !== null ? state.target : state.active; }
+
+        function render() {
+            var halfW = (stage.clientWidth || 1200) / 2;
+            var fs = halfW * 0.70, fe = halfW * 0.97;
+            var os = P.maxVisible - 0.4, oe = P.maxVisible + 1.6;
+            boxes.forEach(function (el, i) {
+                var off = i - state.active;
+                if (off > total / 2) off -= total;
+                if (off < -total / 2) off += total;
+                var abs = Math.abs(off);
+                var x = off * P.slideW, z = -P.depth * abs, rY = -P.rotate * off;
+                var a = state.amt[i], sc = 1 + a * P.hoverScale;
+                var ax = Math.abs(x), t1, t2, u;
+                if (ax >= fe) t1 = 0; else if (ax <= fs) t1 = 1; else { u = (ax - fs) / (fe - fs); t1 = 1 - u * u * (3 - 2 * u); }
+                if (abs >= oe) t2 = 0; else if (abs <= os) t2 = 1; else { u = (abs - os) / (oe - os); t2 = 1 - u * u * (3 - 2 * u); }
+                var op = Math.min(t1, t2);
+                el.style.transform = 'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + rY.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+                el.style.zIndex = a > 0.1 ? 200 : Math.max(0, Math.round(100 - abs * 10));
+                el.style.opacity = op.toFixed(3);
+                el.style.pointerEvents = op > 0.5 ? 'auto' : 'none';
+                el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+                el.style.boxShadow = '0 ' + (14 + a * 10).toFixed(1) + 'px ' + (36 + a * 20).toFixed(1) + 'px rgba(0,27,84,' + (0.16 + a * 0.08).toFixed(2) + ')';
+                el.setAttribute('aria-hidden', abs > P.maxVisible ? 'true' : 'false');
+            });
+        }
+
+        function tick(now) {
+            var dt = state.last ? Math.min(now - state.last, 64) : 0;
+            state.last = now;
+            if (state.target !== null) {
+                var d = state.target - state.active;
+                if (Math.abs(d) < 0.005) { state.active = wrap(state.target); state.target = null; }
+                else state.active += d * (1 - Math.exp(-dt * 0.009));
+            } else if (!reduced && !document.hidden && state.hover === null && !state.focus) {
+                state.active = wrap(state.active + P.speed * dt);
+            }
+            var k = 1 - Math.exp(-dt * 0.014);
+            for (var i = 0; i < total; i++) state.amt[i] += ((i === state.hover ? 1 : 0) - state.amt[i]) * k;
+            render();
+            requestAnimationFrame(tick);
+        }
+
+        function go(step) { state.target = Math.round(cur()) + step; }
+        var prev = root.querySelector('.fm-deals__nav--prev');
+        var next = root.querySelector('.fm-deals__nav--next');
+        if (prev) { prev.addEventListener('click', function () { go(-1); }); stage.parentNode.insertBefore(prev, stage); }
+        if (next) { next.addEventListener('click', function () { go(1); }); stage.parentNode.insertBefore(next, stage.nextSibling); }
+
+        boxes.forEach(function (b, i) {
+            b.addEventListener('mouseenter', function () { state.hover = i; });
+            b.addEventListener('mouseleave', function () { if (state.hover === i) state.hover = null; });
+        });
+        stage.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+            if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+        });
+        stage.addEventListener('focusin', function () { state.focus = true; });
+        stage.addEventListener('focusout', function () { state.focus = false; });
+        var sx = null, sy = null;
+        stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; state.focus = true; }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+            if (sx !== null) {
+                var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+            }
+            sx = null;
+            setTimeout(function () { state.focus = false; }, 3000);
+        });
+
+        params();
+        window.addEventListener('resize', params);
+        window.addEventListener('load', params);
+        boxes.forEach(function (b) { var img = b.querySelector('img'); if (img && !img.complete) img.addEventListener('load', params); });
+        requestAnimationFrame(tick);
+        return true;
+    }
+
+    function initRow(root) {
+        var row = root.querySelector('.fm-deals__row');
+        var prev = root.querySelector('.fm-deals__nav--prev');
+        var next = root.querySelector('.fm-deals__nav--next');
+        if (!row || !prev || !next) return;
+        function move(direction) {
+            row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: 'smooth' });
+        }
+        prev.addEventListener('click', function () { move(-1); });
+        next.addEventListener('click', function () { move(1); });
+    }
+
+    document.querySelectorAll('.fm-deals:not([data-ready])').forEach(function (root) {
+        root.setAttribute('data-ready', '1');
+        if (root.getAttribute('data-layout') === 'coverflow' && initCoverflow(root)) return;
+        initRow(root);
+    });
+})();
+</script>

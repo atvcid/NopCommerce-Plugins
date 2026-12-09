@@ -1,0 +1,67 @@
+@model PictogramsModel
+
+<style>
+/* galerie šablony je flexbox (náhledy a hlavní fotka vedle sebe), piktogramy zalomíme pod ni */
+.picture-gallery:has(.fm-pikto){flex-wrap:wrap}
+.fm-pikto{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:14px;width:100%;margin:22px 0 6px;padding:0;list-style:none;box-sizing:border-box;order:99}
+.fm-pikto__item{position:relative;display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:0;padding:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #EEF1F6,0 6px 16px rgba(0,27,84,.10);cursor:help;outline:none;transition:transform .2s ease,box-shadow .2s ease}
+.fm-pikto__item img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.fm-pikto__item:hover,.fm-pikto__item:focus-visible,.fm-pikto__item.is-open{transform:translateY(-2px);box-shadow:0 0 0 2px #A6CE38,0 10px 22px rgba(0,27,84,.16)}
+.fm-pikto__tip{position:absolute;bottom:calc(100% + 12px);left:50%;z-index:30;width:max-content;max-width:220px;padding:9px 13px;border-radius:10px;background:#001B54;color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1.35;text-align:center;white-space:normal;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .18s ease,transform .18s ease,visibility .18s;pointer-events:none;box-shadow:0 8px 20px rgba(0,27,84,.22)}
+.fm-pikto__tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#001B54}
+.fm-pikto__item:first-child .fm-pikto__tip{left:0;transform:translate(0,4px)}
+.fm-pikto__item:first-child .fm-pikto__tip::after{left:34px}
+.fm-pikto__item:hover .fm-pikto__tip,.fm-pikto__item:focus-visible .fm-pikto__tip,.fm-pikto__item.is-open .fm-pikto__tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.fm-pikto__item:first-child:hover .fm-pikto__tip,.fm-pikto__item:first-child:focus-visible .fm-pikto__tip,.fm-pikto__item:first-child.is-open .fm-pikto__tip{transform:translate(0,0)}
+@@media (max-width:640px){
+.fm-pikto{gap:10px;justify-content:center;margin:16px 0 4px}
+.fm-pikto__item{width:56px;height:56px}
+.fm-pikto__tip{font-size:12px;max-width:180px}
+}
+@@media (prefers-reduced-motion:reduce){
+.fm-pikto__item,.fm-pikto__tip{transition:none}
+}
+</style>
+
+<ul class="fm-pikto" aria-label="@Model.Label">
+    @foreach (var item in Model.Items)
+    {
+        <li class="fm-pikto__item fm-pikto__item--@item.Slug" tabindex="0" role="img" aria-label="@item.Name">
+            <img src="@item.IconUrl" alt="" width="68" height="68" loading="lazy" />
+            <span class="fm-pikto__tip" aria-hidden="true">@item.Name</span>
+        </li>
+    }
+</ul>
+
+<script>
+/* Na dotykovém displeji není najetí myší: klepnutí vysvětlivku otevře, další klepnutí
+   nebo klepnutí jinam ji zavře. nopCommerce přesouvá skripty na konec stránky. */
+(function () {
+    if (window.fmPiktoReady) return;
+    window.fmPiktoReady = true;
+    document.addEventListener('click', function (e) {
+        var item = e.target.closest ? e.target.closest('.fm-pikto__item') : null;
+        document.querySelectorAll('.fm-pikto__item.is-open').forEach(function (open) {
+            if (open !== item) open.classList.remove('is-open');
+        });
+        if (item) item.classList.toggle('is-open');
+    });
+    /* zarovnat řadu ikon s levým okrajem hlavní fotky, když jsou náhledy vedle ní */
+    function align() {
+        document.querySelectorAll('.fm-pikto').forEach(function (list) {
+            var gallery = list.closest('.picture-gallery');
+            var picture = gallery && gallery.querySelector('.picture');
+            list.style.paddingLeft = '';
+            if (!picture || window.innerWidth <= 640) return;
+            var offset = picture.getBoundingClientRect().left - gallery.getBoundingClientRect().left;
+            if (offset > 0 && offset < gallery.clientWidth / 2) list.style.paddingLeft = offset + 'px';
+        });
+    }
+    align();
+    window.addEventListener('load', align);
+    window.addEventListener('resize', align);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') document.querySelectorAll('.fm-pikto__item.is-open').forEach(function (open) { open.classList.remove('is-open'); });
+    });
+})();
+</script>

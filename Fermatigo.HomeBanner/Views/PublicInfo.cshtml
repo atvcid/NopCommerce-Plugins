@@ -1,0 +1,83 @@
+@model PublicInfoModel
+@{
+    Layout = "";
+    // prázdný obrázek: banner pro jiné zařízení se na tomto nestahuje
+    const string Empty = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    var bp = Model.MobileBreakpoint;
+    var mobileMq = $"(max-width: {bp}px)";
+    var desktopMq = $"(min-width: {bp + 1}px)";
+    var id = "fw-home-banner-" + Guid.NewGuid().ToString("N")[..8];
+
+    void SlidePicture(PublicSlideModel slide)
+    {
+        var eager = slide.FirstDesktop || slide.FirstMobile;
+        <picture>
+            @if (slide.Device == "desktop")
+            {
+                <source media="@mobileMq" srcset="@Empty" />
+            }
+            else if (slide.Device == "mobile")
+            {
+                <source media="@desktopMq" srcset="@Empty" />
+            }
+            else if (!string.IsNullOrEmpty(slide.MobilePictureUrl))
+            {
+                <source media="@mobileMq" srcset="@slide.MobilePictureUrl" />
+            }
+            @if (eager)
+            {
+                <img src="@slide.PictureUrl" alt="@slide.AltText" decoding="async" fetchpriority="high" />
+            }
+            else
+            {
+                <img src="@slide.PictureUrl" alt="@slide.AltText" decoding="async" loading="lazy" />
+            }
+        </picture>
+    }
+}
+
+@* bez ?v=…: nopCommerce slučuje styly a skripty do balíčku a soubor s parametrem by vynechal *@
+<link rel="stylesheet" href="~/Plugins/Fermatigo.HomeBanner/Content/home-banner.css" />
+<style>
+    @@media @Html.Raw(mobileMq) {
+        #@id .fw-slide[data-device="desktop"] { display: none; }
+        #@id:not(.fw-ready) .fw-slide.fw-first-m { position: relative; transform: none; }
+    }
+    @@media @Html.Raw(desktopMq) {
+        #@id .fw-slide[data-device="mobile"] { display: none; }
+        #@id:not(.fw-ready) .fw-slide.fw-first-d { position: relative; transform: none; }
+    }
+</style>
+
+<div class="fw-home-banner@(Model.ShowLabels ? "" : " fw-no-labels")" id="@id" role="region" aria-roledescription="carousel"
+     aria-label="@T("Plugins.Fermatigo.HomeBanner.Region")"
+     style="--fw-accent: @Model.AccentColor;"
+     data-interval="@Model.IntervalMs" data-transition="@Model.TransitionMs" data-mobile="@bp"
+     data-pause="@(Model.PauseOnHover ? "1" : "0")"
+     data-prev="@T("Plugins.Fermatigo.HomeBanner.Previous")" data-next="@T("Plugins.Fermatigo.HomeBanner.Next")">
+    @foreach (var slide in Model.Slides)
+    {
+        var label = string.IsNullOrWhiteSpace(slide.Title) ? slide.AltText : slide.Title;
+        var cls = "fw-slide" + (slide.FirstDesktop ? " fw-first-d" : "") + (slide.FirstMobile ? " fw-first-m" : "");
+        if (string.IsNullOrEmpty(slide.LinkUrl))
+        {
+            <div class="@cls" data-device="@slide.Device" data-label="@label">
+                @{ SlidePicture(slide); }
+            </div>
+        }
+        else if (slide.OpenInNewWindow)
+        {
+            <a class="@cls" data-device="@slide.Device" data-label="@label" href="@slide.LinkUrl" target="_blank" rel="noopener">
+                @{ SlidePicture(slide); }
+            </a>
+        }
+        else
+        {
+            <a class="@cls" data-device="@slide.Device" data-label="@label" href="@slide.LinkUrl">
+                @{ SlidePicture(slide); }
+            </a>
+        }
+    }
+</div>
+
+<script src="~/Plugins/Fermatigo.HomeBanner/Content/home-banner.js" asp-location="Footer"></script>

@@ -1,0 +1,13 @@
+{
+  "Group": "Fermatigo",
+  "FriendlyName": "Fermatigo vzhled e-mailů",
+  "SystemName": "Fermatigo.EmailDesign",
+  "Version": "2.2.3",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.EmailDesign.dll",
+  "Description": "E-maily pro zákazníky (objednávka, platba, zásilka, účet, novinky a další) ve vzhledu e-shopu Fermatigo World v 11 jazycích. Instalace zapíše šablony a tabulku položek v barvách e-shopu, odinstalace vrátí původní šablony."
+}

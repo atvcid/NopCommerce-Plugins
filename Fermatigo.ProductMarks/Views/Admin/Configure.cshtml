@@ -1,0 +1,101 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<form asp-controller="FmMarks" asp-action="Configure" method="post">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-header">Jak to funguje</div>
+            <div class="card-body">
+                <p>
+                    Piktogramy a štítky se u produktu nastavují v <strong>Katalog → Produkty → úprava produktu → Specifikace produktu</strong>.
+                    Přidejte atribut <strong>@ProductMarksDefaults.PictogramAttributeName</strong> nebo <strong>@ProductMarksDefaults.BadgeAttributeName</strong>
+                    a vyberte možnost. U obou doporučujeme zrušit zaškrtnutí <em>Zobrazit na stránce produktu</em>,
+                    aby se položky neopakovaly v tabulce specifikací. Pro plugin to nastavení nehraje roli.
+                </p>
+                <p>
+                    Nové piktogramy a štítky přidáte jako novou možnost atributu v
+                    <strong>Katalog → Atributy → Atributy specifikace</strong>.
+                    @if (Model.PictogramAttributeId > 0)
+                    {
+                        <a href="@Url.Content("~/Admin/SpecificationAttribute/EditSpecificationAttribute/" + Model.PictogramAttributeId)">Upravit piktogramy</a>
+                    }
+                    @if (Model.BadgeAttributeId > 0)
+                    {
+                        <span> · </span><a href="@Url.Content("~/Admin/SpecificationAttribute/EditSpecificationAttribute/" + Model.BadgeAttributeId)">Upravit štítky</a>
+                    }
+                </p>
+                <ul>
+                    <li><strong>Piktogramy</strong> se zobrazí jen na detailu produktu pod fotkou. Po najetí myší nebo klepnutí na mobilu ukážou svůj název.</li>
+                    <li><strong>Štítky</strong> se zobrazí v levém horním rohu fotky na kartách produktů (kategorie, úvodní stránka, vyhledávání, související produkty) a volitelně i na detailu.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-header">Štítky</div>
+            <div class="card-body">
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="NewBadgeFromMarkAsNew" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="NewBadgeFromMarkAsNew" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="BadgesOnProductDetail" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="BadgesOnProductDetail" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label class="col-form-label">Dostupné štítky</label></div>
+                    <div class="col-md-9 col-form-label">
+                        @if (Model.Badges.Any())
+                        {
+                            @string.Join(", ", Model.Badges)
+                        }
+                        else
+                        {
+                            <em>Atribut Štítky zatím nemá žádné možnosti.</em>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-header">Ikony piktogramů</div>
+            <div class="card-body">
+                <p>Ke každému piktogramu můžete nahrát vlastní ikonu (ideálně čtverec, alespoň 160 × 160 px). Bez nahrané ikony se použije výchozí ikona pluginu.</p>
+                <p>Názvy piktogramů a štítků se překládají podle jazyka návštěvníka. Překlad upravíte v Katalog → Atributy → Atributy specifikace u dané možnosti na jazykových záložkách. Bez překladu plugin použije vestavěný překlad, pro neznámý jazyk angličtinu.</p>
+                @if (!Model.Pictograms.Any())
+                {
+                    <p><em>Atribut Piktogramy zatím nemá žádné možnosti.</em></p>
+                }
+                @for (var i = 0; i < Model.Pictograms.Count; i++)
+                {
+                    <div class="form-group row" style="align-items:center">
+                        <div class="col-md-3">
+                            <input type="hidden" asp-for="Pictograms[i].OptionId" />
+                            <div style="display:flex;align-items:center;gap:12px">
+                                <img src="@Model.Pictograms[i].CurrentIconUrl" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:0 2px 8px rgba(0,27,84,.15)" />
+                                <strong>@Model.Pictograms[i].Name</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <nop-editor asp-for="Pictograms[i].PictureId" />
+                            @if (Model.Pictograms[i].PictureId == 0)
+                            {
+                                <small class="text-muted">@(Model.Pictograms[i].HasDefaultIcon ? "Používá se výchozí ikona pluginu." : "Používá se obecná ikona, nahrajte vlastní.")</small>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-body">
+                <button type="submit" name="save" class="btn btn-primary">Uložit</button>
+            </div>
+        </div>
+    </div>
+</form>

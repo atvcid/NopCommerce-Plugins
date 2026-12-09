@@ -1,0 +1,13 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Fermatigo Úvodní banner",
+  "SystemName": "Fermatigo.HomeBanner",
+  "Version": "1.0.0",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.HomeBanner.dll",
+  "Description": "Bannerový slider na úvodní stránce (posun do strany, ukazatel průběhu s popisky, šipky). Obrázky se nahrávají v administraci (JPG, PNG i WebP), ke každému banneru jde přidat zvláštní obrázek pro mobil s jiným rozměrem, omezit ho na počítač nebo mobil a na jazyk."
+}

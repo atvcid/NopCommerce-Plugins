@@ -1,0 +1,12 @@
+@model ProductDetailsModel
+@* Videa produktu (administrace: produkt, Multimédia, Videa). Šablona je nevkládá jako iframe,
+   aby se YouTube nenačítal dřív, než zákazník klepne na Přehrát video. Adresy jen předá skriptu. *@
+@if (Model.VideoModels.Any())
+{
+    <div class="fw-video-data" hidden>
+        @foreach (var video in Model.VideoModels)
+        {
+            <span data-fw-video="@video.VideoUrl"></span>
+        }
+    </div>
+}

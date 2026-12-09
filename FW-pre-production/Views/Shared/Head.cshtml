@@ -1,0 +1,2911 @@
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Helpers
+
+@inject CatalogSettings catalogSettings
+@inject IThemeContext themeContext
+@inject Nop.Services.Localization.ILocalizationService fmLocalization
+@inject Nop.Core.IWorkContext fmWorkContext
+@inject Nop.Core.IWorkContext fmWorkContext
+@inject Nop.Services.Common.IAddressService fmAddressService
+@inject Nop.Services.Directory.ICountryService fmCountryService
+@inject Nop.Services.Localization.ILocalizationService fmLocalizationService
+@inject Nop.Services.Localization.ILanguageService fmLanguageService
+@inject Nop.Core.Infrastructure.INopFileProvider fmFileProvider
+@inject Nop.Core.Domain.Common.DisplayDefaultMenuItemSettings fmMenuItemSettings
+@inject Nop.Core.Domain.Blogs.BlogSettings fmBlogSettings
+@inject Nop.Services.Orders.IShoppingCartService fmCartService
+@inject Nop.Core.IStoreContext fmStoreContext
+@inject Nop.Services.Configuration.ISettingService fmSettingService
+@inject Nop.Services.Common.IGenericAttributeService fmGenericAttributeService
+@inject Nop.Services.Orders.IOrderService fmOrderService
+
+@{
+    Layout = "";
+    var themeName = await themeContext.GetWorkingThemeNameAsync();
+    var fmAccountTexts = new Dictionary<string, string>();
+    var fmAccountCs = new Dictionary<string, string>();
+    var fmAccountDefaults = new[]
+    {
+        new[] { "myAccount", "MyAccount", "Můj účet", "My account" },
+        new[] { "orders", "Orders", "Moje objednávky", "My orders" },
+        new[] { "wallet", "Wallet", "Stav peněženky", "Wallet balance" },
+        new[] { "addresses", "Addresses", "Adresy", "Addresses" },
+        new[] { "changePassword", "ChangePassword", "Změna hesla", "Change password" },
+        new[] { "logout", "Logout", "Odhlásit", "Log out" },
+        new[] { "login", "Login", "Přihlásit", "Log in" },
+        new[] { "register", "Register", "Registrace", "Register" },
+        new[] { "partnerZone", "PartnerZone", "Zóna pro partnery", "Partner zone" },
+    };
+    try
+    {
+        var fmLanguage = await fmWorkContext.GetWorkingLanguageAsync();
+        var fmCzech = (fmLanguage.LanguageCulture ?? "").StartsWith("cs", StringComparison.OrdinalIgnoreCase);
+        foreach (var fmA in fmAccountDefaults)
+        {
+            var fmValue = await fmLocalization.GetResourceAsync("Fermatigo.Account." + fmA[1], fmLanguage.Id, false, "", true);
+            if (string.IsNullOrEmpty(fmValue))
+            {
+                fmValue = fmCzech ? fmA[2] : fmA[3];
+                if (!fmCzech)
+                    fmAccountCs[fmA[0]] = fmA[2];
+            }
+            fmAccountTexts[fmA[0]] = fmValue;
+        }
+    }
+    catch
+    {
+        foreach (var fmA in fmAccountDefaults)
+            fmAccountTexts[fmA[0]] = fmA[2];
+    }
+
+    // Země zákazníka (doručovací, jinak fakturační adresa) a volitelné vlastní texty o doručení a vrácení.
+    // Skript šablony podle nich ukazuje dodací lhůtu: Česko 1–3 pracovní dny, ostatní země 3–5.
+    var fmZeme = "";
+    var fmTextDoma = "";
+    var fmTextCizina = "";
+    var fmTextVraceni = "";
+    // zkušební počet PV bodů pro kolečko u názvu produktu, dokud není nainstalovaný plugin s PV body
+    var fmPvDemo = "";
+    // 1.0.50: akce 3+1 2.5.0 „Používat zkušební (demo) PV body“; vypnuto = PV jen z pluginu od IT (bez pluginu 3+1 zapnuto)
+    var fmPvDemoZap = true;
+    // 1.0.35: součet zkušebních PV produktů v košíku (kusy × Fermatigo.Pv.Demo.<Id produktu>), null = počítat podle ceny
+    int? fmPvKosik = null;
+    // 1.0.36: zkušební PV jednoho kusu podle produktu v košíku (pro odečet kusů zdarma z akce 3+1)
+    var fmPvProdukty = new Dictionary<string, int>();
+    // 1.0.61: štítek PV na fotce v katalogu (akce 3+1 2.8.0 „Štítek PV na fotce v katalogu“) a zkušební PV všech produktů pro karty
+    var fmPvStitek = false;
+    var fmPvKatalog = new Dictionary<string, string>();
+    // 1.0.63: PV body z pluginu Hierix od IT (GenericAttribute): produkt PV.Points, košík zákazníka PV.Total (od 1.0.64 bez odečtu PV.Free).
+    // Mají přednost před zkušebními PV i před výpočtem v prohlížeči.
+    string fmPvProduktIt = null;
+    decimal? fmPvIt = null;
+    // 1.0.65: PV body hotové objednávky (Moje objednávky → detail, tisk): PV.Total objednávky od Hierixu
+    decimal? fmPvObjednavka = null;
+    // Jazyk stránky pro slovník šablony (Content/js/i18n/<kód>.js) a výchozí měna každého jazyka:
+    // při přepnutí jazyka se přepne i měna (čeština Kč, polština zł, ostatní jazyky podle nastavení jazyka).
+    var fmKod = "cs";
+    var fmSlovniky = new[] { "sk", "pl", "de", "ru", "ro", "hu", "fr", "it", "es", "en", "lt" };
+    var fmMenaJazyka = new Dictionary<string, int>();
+    // kurz zvolené měny vůči hlavní měně obchodu: PV body v košíku se počítají z částky v hlavní měně
+    var fmKurz = 1m;
+    // verze slovníku do adresy, aby si prohlížeč po aktualizaci šablony nenechal starý soubor
+    var fmVerzeSlovniku = "1";
+    // 1.0.81: doprava z poslední objednávky přihlášeného zákazníka, pokladna ji předvybere
+    var fmMinulaDoprava = "";
+    try
+    {
+        var fmZakaznik = await fmWorkContext.GetCurrentCustomerAsync();
+        var fmAdresaId = fmZakaznik?.ShippingAddressId ?? fmZakaznik?.BillingAddressId;
+        if (fmAdresaId.HasValue)
+        {
+            var fmAdresa = await fmAddressService.GetAddressByIdAsync(fmAdresaId.Value);
+            if (fmAdresa?.CountryId != null)
+                fmZeme = (await fmCountryService.GetCountryByIdAsync(fmAdresa.CountryId.Value))?.TwoLetterIsoCode ?? "";
+        }
+        var fmJazyk = await fmWorkContext.GetWorkingLanguageAsync();
+        var fmJazykId = fmJazyk.Id;
+        fmKod = (fmJazyk.UniqueSeoCode ?? "cs").ToLowerInvariant();
+        fmVerzeSlovniku = fmFileProvider.GetLastWriteTimeUtc(fmFileProvider.MapPath($"~/Themes/{themeName}/Content/js/i18n/{fmKod}.js")).Ticks.ToString();
+        var fmMena = await fmWorkContext.GetWorkingCurrencyAsync();
+        if (fmMena != null && fmMena.Rate > 0)
+            fmKurz = fmMena.Rate;
+        foreach (var fmL in await fmLanguageService.GetAllLanguagesAsync())
+            if (fmL.DefaultCurrencyId > 0)
+                fmMenaJazyka[fmL.Id.ToString()] = fmL.DefaultCurrencyId;
+        fmTextDoma = await fmLocalizationService.GetResourceAsync("Fermatigo.Delivery.Domestic", fmJazykId, false, "", true);
+        fmTextCizina = await fmLocalizationService.GetResourceAsync("Fermatigo.Delivery.Abroad", fmJazykId, false, "", true);
+        fmTextVraceni = await fmLocalizationService.GetResourceAsync("Fermatigo.Returns.Short", fmJazykId, false, "", true);
+        fmPvDemoZap = await fmSettingService.GetSettingByKeyAsync<bool>("threeplusonesettings.usedemopv", true);
+        if (fmPvDemoZap)
+            fmPvDemo = await fmLocalizationService.GetResourceAsync("Fermatigo.Pv.Demo", fmJazykId, false, "", true);
+        // 1.0.34: zkušební PV body pro jeden produkt (Fermatigo.Pv.Demo.<Id produktu>) mají přednost před společnou hodnotou
+        if (fmPvDemoZap && ViewContext.RouteData.Values.TryGetValue("productId", out var fmPvProdukt) && fmPvProdukt != null)
+        {
+            var fmPvJeden = await fmLocalizationService.GetResourceAsync("Fermatigo.Pv.Demo." + fmPvProdukt, fmJazykId, false, "", true);
+            if (!string.IsNullOrWhiteSpace(fmPvJeden))
+                fmPvDemo = fmPvJeden;
+        }
+        static decimal? fmCislo(string t) => !string.IsNullOrWhiteSpace(t) && decimal.TryParse(t.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+        if (ViewContext.RouteData.Values.TryGetValue("productId", out var fmPvIdIt) && int.TryParse(fmPvIdIt?.ToString(), out var fmPvIdItInt))
+        {
+            var fmPvAttr = (await fmGenericAttributeService.GetAttributesForEntityAsync(fmPvIdItInt, "Product"))
+                .FirstOrDefault(a => string.Equals(a.Key, "PV.Points", StringComparison.OrdinalIgnoreCase));
+            var fmPvBodyIt = fmCislo(fmPvAttr?.Value);
+            if (fmPvBodyIt > 0)
+                fmPvProduktIt = fmPvBodyIt.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        }
+        var fmCtrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        if (string.Equals(fmCtrl, "Checkout", StringComparison.OrdinalIgnoreCase) && fmZakaznik != null && !string.IsNullOrEmpty(fmZakaznik.Email))
+        {
+            var fmObchodMd = await fmStoreContext.GetCurrentStoreAsync();
+            var fmPosledni = (await fmOrderService.SearchOrdersAsync(storeId: fmObchodMd.Id, customerId: fmZakaznik.Id, pageIndex: 0, pageSize: 1)).FirstOrDefault();
+            if (fmPosledni != null && !string.IsNullOrWhiteSpace(fmPosledni.ShippingMethod))
+            {
+                // výdejní místo zapisují pluginy dopravců od IT do poznámky objednávky:
+                // GLS „Výdejní místo: Název (kód)“, Zásilkovna „Výdejní místo: Název, adresa“ (bez kódu)
+                string fmMistoNazev = "", fmMistoKod = "";
+                foreach (var fmPozn in await fmOrderService.GetOrderNotesByOrderIdAsync(fmPosledni.Id))
+                {
+                    var fmM = System.Text.RegularExpressions.Regex.Match(System.Net.WebUtility.HtmlDecode(fmPozn.Note ?? ""), "^\\s*Výdejní místo:\\s*(.+?)\\s*$");
+                    if (!fmM.Success) continue;
+                    var fmMisto = fmM.Groups[1].Value;
+                    var fmK = System.Text.RegularExpressions.Regex.Match(fmMisto, "^(.+?)\\s*\\(([^()]+)\\)$");
+                    fmMistoNazev = fmK.Success ? fmK.Groups[1].Value : fmMisto;
+                    fmMistoKod = fmK.Success ? fmK.Groups[2].Value : "";
+                    break;
+                }
+                fmMinulaDoprava = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    nazev = fmPosledni.ShippingMethod,
+                    sys = fmPosledni.ShippingRateComputationMethodSystemName ?? "",
+                    misto = fmMistoNazev,
+                    kod = fmMistoKod
+                });
+            }
+        }
+        if (string.Equals(fmCtrl, "ShoppingCart", StringComparison.OrdinalIgnoreCase) || string.Equals(fmCtrl, "Checkout", StringComparison.OrdinalIgnoreCase))
+        {
+            var fmObchodIt = await fmStoreContext.GetCurrentStoreAsync();
+            async Task<decimal?> fmPvZakaznik(string klic)
+            {
+                var v = fmCislo(await fmGenericAttributeService.GetAttributeAsync<string>(fmZakaznik, klic, fmObchodIt.Id));
+                return v ?? fmCislo(await fmGenericAttributeService.GetAttributeAsync<string>(fmZakaznik, klic, 0));
+            }
+            // 1.0.64: PV.Total je u Hierixu už po odečtu kusů zdarma (PV.Free se znovu neodečítá)
+            fmPvIt = await fmPvZakaznik("PV.Total");
+        }
+        if (string.Equals(fmCtrl, "Order", StringComparison.OrdinalIgnoreCase)
+            && ViewContext.RouteData.Values.TryGetValue("orderId", out var fmObjId) && int.TryParse(fmObjId?.ToString(), out var fmObjIdInt))
+        {
+            var fmObj = await fmOrderService.GetOrderByIdAsync(fmObjIdInt);
+            // jen vlastní objednávka přihlášeného zákazníka
+            // 1.0.68: PV.Total od Hierixu nezapočítává produkty mimo akci 3+1, PV spočítá plugin (/plugins/tpo/pv-objednavka)
+            if (fmObj != null && !fmObj.Deleted && fmObj.CustomerId == fmZakaznik.Id)
+                fmPvObjednavka = null;
+        }
+        fmPvStitek = await fmSettingService.GetSettingByKeyAsync<bool>("threeplusonesettings.showpvbadgeincatalog", false);
+        if (fmPvStitek && fmPvDemoZap)
+        {
+            const string fmPvPrefix = "fermatigo.pv.demo.";
+            foreach (var fmZdroj in await fmLocalizationService.GetAllResourceValuesAsync(fmJazykId, null))
+            {
+                if (!fmZdroj.Key.StartsWith(fmPvPrefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var fmPvId = fmZdroj.Key.Substring(fmPvPrefix.Length);
+                var fmPvHodnota = (fmZdroj.Value.Value ?? "").Trim();
+                if (int.TryParse(fmPvId, out _) && int.TryParse(fmPvHodnota, out _))
+                    fmPvKatalog[fmPvId] = fmPvHodnota;
+            }
+        }
+        /* 1.170.0: PV košíku i v pokladně (Checkout), řádek „PV body objednávky“ v souhrnu */
+        /* 1.0.87: závorky, dřív se v pokladně počítaly zkušební PV i při vypnutém demu */
+        if (fmPvDemoZap && (string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ShoppingCart", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Checkout", StringComparison.OrdinalIgnoreCase)))
+        {
+            var fmObchod = await fmStoreContext.GetCurrentStoreAsync();
+            var fmKosik = await fmCartService.GetShoppingCartAsync(fmZakaznik, Nop.Core.Domain.Orders.ShoppingCartType.ShoppingCart, fmObchod.Id);
+            foreach (var fmPolozka in fmKosik)
+            {
+                // 1.0.55: za dárek z pluginu Dárek zdarma (řádek se značkou FmFreeGift) PV body nenáleží
+                if (await fmGenericAttributeService.GetAttributeAsync<bool>(fmPolozka, "FmFreeGift", 0)
+                    || (fmPolozka.StoreId > 0 && await fmGenericAttributeService.GetAttributeAsync<bool>(fmPolozka, "FmFreeGift", fmPolozka.StoreId)))
+                    continue;
+                var fmPvText = await fmLocalizationService.GetResourceAsync("Fermatigo.Pv.Demo." + fmPolozka.ProductId, fmJazykId, false, "", true);
+                if (int.TryParse((fmPvText ?? "").Trim(), out var fmPvKus))
+                {
+                    fmPvKosik = (fmPvKosik ?? 0) + fmPvKus * fmPolozka.Quantity;
+                    fmPvProdukty[fmPolozka.ProductId.ToString()] = fmPvKus;
+                }
+            }
+        }
+    }
+    catch
+    {
+        // bez země a vlastních textů se použijí vestavěné texty podle jazyka stránky
+    }
+
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/footer-490-base.css");
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/menu-490-base.css");
+    NopHtml.AppendCssFileParts("~/Themes/DefaultClean/Content/css/styles.css");
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/styles.css");
+
+
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+    NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-accordion.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-related.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-freegift.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-minicart.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-cta.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-blog.js");
+    // Odkaz Blog v hlavním menu: řídí se volbou Konfigurace → Nastavení → Obecná nastavení → „Zobrazit položku Blog“
+    // (displaydefaultmenuitemsettings.displayblogmenuitem) a vypnutým blogem. Blog sám funguje dál i bez odkazu v menu.
+    if (fmBlogSettings.Enabled && fmMenuItemSettings.DisplayBlogMenuItem) NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-blog-menu.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-checkout-480.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-home-480.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-header-480.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-qr-480.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/fermatigo-share-480.js");
+}
+@* Překlad textů šablony: fwT('český text') vrátí text v jazyce stránky, bez překladu český.
+   Obě značky jdou přes Html.Raw: značky script zapsané přímo nopCommerce přesouvá na konec stránky
+   (soubory do společného balíku, vložené skripty až za něj), funkce a slovník ale musí existovat dřív,
+   než se spustí skripty šablony v balíku. *@
+@* Šablona nemá tmavý vzhled. Bez této značky ji prohlížeče s vynuceným tmavým režimem
+   (Edge, Chrome, Samsung Internet) přebarví samy a logo, ikony a průhledné obrázky splynou s pozadím. *@
+<meta name="color-scheme" content="only light">
+@Html.Raw("<script>window.fwTheme=\"/Themes/" + themeName + "\";</script>")
+@if (!string.IsNullOrEmpty(fmMinulaDoprava))
+{
+    @Html.Raw("<script>window.fwMinulaDoprava=" + fmMinulaDoprava + ";</script>")
+}
+@Html.Raw("<script>window.fwT=function(s){var d=window.fwI18n;return (d&&d[s])||s;};window.fwTM=function(o){var r={},k;for(k in o)r[k]=window.fwT(o[k]);return r;};</script>")
+@if (fmSlovniky.Contains(fmKod))
+{
+    @Html.Raw("<script src=\"" + Url.Content($"~/Themes/{themeName}/Content/js/i18n/{fmKod}.js") + "?v=" + fmVerzeSlovniku + "\"></script>")
+    @* nadpis souhrnu objednávky v košíku vkládá CSS (content), přeložený text dostane přes proměnnou *@
+    @Html.Raw("<script>document.documentElement.style.setProperty('--fw-t-souhrn','\"'+window.fwT('Souhrn objednávky').replace(/[\"\\\\]/g,'')+'\"');</script>")
+}
+<script>
+window.fmMenaJazyka = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmMenaJazyka));
+window.fmKurz = @Html.Raw(fmKurz.ToString(System.Globalization.CultureInfo.InvariantCulture));
+/* Přepnutí jazyka přepne i měnu: odkaz na změnu jazyka vede přes změnu měny zpět na stránku. */
+(function () {
+    function cil(url) {
+        var m = /\/changelanguage\/(\d+)(?:\?returnUrl=([^&#]*))?/i.exec(url || '');
+        if (!m) return null;
+        var mena = window.fmMenaJazyka[m[1]];
+        if (!mena || /changecurrency/i.test(url)) return null;
+        var zpet = m[2] ? decodeURIComponent(m[2]) : (location.pathname + location.search);
+        return '/changelanguage/' + m[1] + '?returnUrl=' + encodeURIComponent('/changecurrency/' + mena + '?returnUrl=' + encodeURIComponent(zpet));
+    }
+    function uprav() {
+        document.querySelectorAll('.language-selector option, .language-list option').forEach(function (o) {
+            var n = cil(o.value); if (n) o.value = n;
+        });
+        document.querySelectorAll('a[href*="/changelanguage/"]').forEach(function (a) {
+            var n = cil(a.getAttribute('href')); if (n) a.setAttribute('href', n);
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', uprav); else uprav();
+})();
+</script>
+<script>
+window.fmPvDemoZap = @(fmPvDemoZap ? "true" : "false");
+window.fmPvDemo = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmPvDemo ?? ""));
+window.fmPvKosik = @Html.Raw(fmPvKosik.HasValue ? fmPvKosik.Value.ToString() : "null");
+window.fmPvProdukty = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmPvProdukty));
+window.fmPvStitek = @(fmPvStitek ? "true" : "false");
+window.fmPvProduktIt = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmPvProduktIt));
+window.fmPvObjednavka = @Html.Raw(fmPvObjednavka.HasValue ? fmPvObjednavka.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "null");
+window.fmPvIt = @Html.Raw(fmPvIt.HasValue ? fmPvIt.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "null");
+window.fmPvKatalog = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmPvKatalog));
+window.fmZeme = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmZeme ?? ""));
+window.fmTexty = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { doma = fmTextDoma ?? "", cizina = fmTextCizina ?? "", vraceni = fmTextVraceni ?? "" }));
+</script>
+<script>
+window.fmThemeName=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(themeName));
+var fmT=window.fmAccountTexts=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmAccountTexts));
+(function(c){for(var k in c){var p=window.fwT?window.fwT(c[k]):c[k];if(p&&p!==c[k])fmT[k]=p;}})(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(fmAccountCs)));
+(function(){"use strict";
+var CMAP={"Czech Koruna":"CZK","Česká koruna":"CZK","Euro":"EUR","US Dollar":"USD","Polish Zloty":"PLN"};
+var LMAP={"Čeština":"CS","English":"EN","Slovenský":"SK","Slovenčina":"SK","Deutsch":"DE","Polski":"PL"};
+function abbr(map,sel){if(!sel||sel.dataset.fmA)return;sel.dataset.fmA="1";Array.from(sel.options).forEach(function(o){var t=o.textContent.trim();if(map[t])o.textContent=map[t];});}
+function shrink(){abbr(CMAP,document.querySelector(".currency-selector select"));abbr(LMAP,document.querySelector(".language-selector select, .language-list select"));}
+function hideWish(){var h=document.querySelector(".header-lower .header-links");if(!h)return;h.querySelectorAll("li").forEach(function(li){var a=li.querySelector("a");var t=li.textContent.toLowerCase();if((a&&(a.href.indexOf("wishlist")>=0||a.classList.contains("ico-wishlist")))||t.indexOf("seznam pr")>=0){li.style.display="none";}});}
+function addAcc(){
+var menu=document.querySelector(".header-menu .menu");
+if(!menu||menu.dataset.fmAcc)return;
+menu.dataset.fmAcc="1";
+var hL=document.querySelector(".header-links");
+var L=!!(hL&&(hL.querySelector(".ico-logout")||hL.querySelector("a[href*=\u0027/logout\u0027]")));
+var items=L?[{l:fmT.myAccount,h:"/customer/info"},{l:fmT.orders,h:"/order/history"},{l:fmT.wallet,h:"/rewardpoints/history",w:1},{l:fmT.addresses,h:"/customer/addresses"},{l:fmT.changePassword,h:"/customer/changepassword"},{l:fmT.partnerZone,h:"https://partner.fermatigo.world/login"},{l:fmT.logout,h:"/logout"}]:[{l:fmT.login,h:"/login"},{l:fmT.register,h:"/register"},{l:fmT.partnerZone,h:"https://partner.fermatigo.world/login"},{l:fmT.myAccount,h:"/customer/info"}];
+var li=document.createElement("div");
+li.className="menu__item menu-dropdown fm-account-menu";
+li.innerHTML="<div class=\u0022menu__item-toggle\u0022><a class=\u0022menu__link\u0022 href=\u0022"+items[0].h+"\u0022>"+fmT.myAccount+" ▾</a><div class=\u0022menu__list-view\u0022>"+items.map(function(it){return "<div class=\u0022menu__item\u0022><a class=\u0022menu__link\u0022 href=\u0022"+it.h+"\u0022"+(it.w?" data-fw-penezenka=\u00221\u0022":"")+">"+(window.fwT?window.fwT(it.l):it.l)+"</a></div>";}).join("")+"</div></div>";
+menu.appendChild(li);
+}
+function moveSelectorsToMenu(){
+var menu=document.querySelector(".header-menu .menu");
+if(!menu||menu.dataset.fmSel)return;
+var curr=document.querySelector(".currency-selector");
+var lang=document.querySelector(".language-selector, .language-list");
+if(!curr&&!lang)return;
+menu.dataset.fmSel="1";
+var wrap=document.createElement("div");
+wrap.className="fm-menu-selectors";
+if(lang)wrap.appendChild(lang);
+if(curr)wrap.appendChild(curr);
+menu.appendChild(wrap);
+}
+function addCartIcon(){
+var lower=document.querySelector(".header-lower");
+if(!lower||lower.dataset.fmCart)return;
+lower.dataset.fmCart="1";
+var searchBox=lower.querySelector(".search-box");
+var existingCart=document.querySelector(".header-links .ico-cart, .flyout-cart");
+var count=0;
+if(existingCart){var q=existingCart.textContent.match(/\((\d+)\)/);if(q)count=parseInt(q[1],10);}
+var a=document.createElement("a");
+a.className="fm-cart-icon";
+a.href="/cart";
+a.innerHTML="<svg viewBox=\u00220 0 24 24\u0022 width=\u002222\u0022 height=\u002222\u0022 fill=\u0022none\u0022 stroke=\u0022currentColor\u0022 stroke-width=\u00221.8\u0022 stroke-linecap=\u0022round\u0022 stroke-linejoin=\u0022round\u0022><circle cx=\u00229\u0022 cy=\u002221\u0022 r=\u00221\u0022/><circle cx=\u002220\u0022 cy=\u002221\u0022 r=\u00221\u0022/><path d=\u0022M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6\u0022/></svg><span class=\u0022fm-cart-count\u0022>"+count+"</span>";
+if(searchBox&&searchBox.parentNode===lower){lower.insertBefore(a,searchBox.nextSibling);}else{lower.appendChild(a);}
+}
+function findRowByLabelText(page,texts){
+var labels=page.querySelectorAll("label");
+for(var i=0;i<labels.length;i++){
+var t=labels[i].textContent.trim().toLowerCase().replace(/[:* ]/g,"");
+for(var j=0;j<texts.length;j++){
+var n=texts[j].toLowerCase().replace(/[:* ]/g,"");
+if(t.indexOf(n)===0){return labels[i].closest(".inputs")||labels[i].parentElement;}
+}
+}
+return null;
+}
+function findFieldsetByTitle(page,keyword){
+var fs=page.querySelectorAll(".fieldset, fieldset.fieldset");
+keyword=keyword.toLowerCase();
+for(var i=0;i<fs.length;i++){
+var tEl=fs[i].querySelector(".title, legend");
+var t=tEl?tEl.textContent.toLowerCase():"";
+if(t.indexOf(keyword)>=0)return fs[i];
+}
+return null;
+}
+function moveToRegistration(){
+var page=document.querySelector(".registration-page");
+if(!page||page.dataset.fmEmail)return;
+var regFs=findFieldsetByTitle(page,"registr");
+if(!regFs)return;
+var ff=regFs.querySelector(".form-fields")||regFs;
+var emailInput=page.querySelector("#Email,input[name=\u0027Email\u0027]");
+if(emailInput){var r=emailInput.closest(".inputs")||emailInput.parentElement;if(r&&r.parentElement!==ff)ff.appendChild(r);}
+var phoneInput=page.querySelector("#Phone,input[name=\u0027Phone\u0027]");
+if(phoneInput){var r=phoneInput.closest(".inputs")||phoneInput.parentElement;if(r&&r.parentElement!==ff)ff.appendChild(r);}
+page.dataset.fmEmail="1";
+}
+function replaceTexts(){
+var page=document.querySelector(".registration-page, .customer-info-page");
+if(!page||page.dataset.fmTxt)return;
+page.querySelectorAll(".fieldset .title, .fieldset legend").forEach(function(t){
+var s=t.textContent.toLowerCase();
+var fsN=t.closest(".fieldset");if(s.indexOf("buletin")>=0||s.indexOf("bulletin")>=0||(fsN&&fsN.querySelector("input[id*=ewsletter]"))){
+var inner=t.querySelector("strong");
+if(inner)inner.textContent=fwT("Přihlásit se k odběru novinek");
+else t.textContent=fwT("Přihlásit se k odběru novinek");
+}
+});
+page.querySelectorAll("label").forEach(function(l){
+var s=l.textContent.trim();
+if(/^newsletter\s*:?$/i.test(s)||l.getAttribute("for")==="Newsletter"){
+Array.from(l.childNodes).forEach(function(n){
+if(n.nodeType===3&&n.textContent.trim()){n.textContent=fwT("Souhlasím se zasíláním novinek a akcí")+(/:\s*$/.test(n.textContent)?":":"");}
+});
+}
+});
+page.querySelectorAll("button, input.button-1, button.button-1, .button-1").forEach(function(btn){
+var v=btn.tagName==="INPUT"?(btn.value||""):btn.textContent.trim();
+if(/^registrovat\s*$/i.test(v)||btn.id==="register-button"){
+if(btn.tagName==="INPUT")btn.value=fwT("Vytvořit zákaznický účet");
+else btn.textContent=fwT("Vytvořit zákaznický účet");
+}
+});
+page.dataset.fmTxt="1";
+}
+function replaceVatNote(){
+var page=document.querySelector(".registration-page, .customer-info-page");
+if(!page||page.dataset.fmVatNote)return;
+var v=page.querySelector("#VatNumber,input[name=\u0027VatNumber\u0027]");
+if(!v)return;
+var row=v.closest(".inputs");
+if(!row)return;
+var note=row.querySelector(".vat-note");
+if(note){
+note.innerHTML="<span class=\u0022fm-vat-hint\u0022>(IČ DPH, VAT number, Tax ID)</span>";
+note.classList.add("fm-vat-replaced");
+}
+page.dataset.fmVatNote="1";
+}
+/* Můj účet → Informace o zákazníkovi: IČO (vlastní atribut zákazníka) nopCommerce kreslí až na konec
+   formuláře za newsletter. Přesuneme ho do sekce Nákup na firmu mezi Název firmy a DIČ. */
+function moveIcoToCompany(){
+var page=document.querySelector(".customer-info-page");
+if(!page||page.dataset.fmIco)return;
+var co=page.querySelector("#Company,input[name=\u0027Company\u0027]");
+var vat=page.querySelector("#VatNumber,input[name=\u0027VatNumber\u0027]");
+var anchorInp=co||vat;if(!anchorInp)return;
+var fs=anchorInp.closest(".fieldset");var icoRow=findRowByLabelText(page,["IČO","ICO","IČ"]);
+if(!fs||!icoRow||fs.contains(icoRow))return;
+var coRow=co?(co.closest(".inputs")||co.parentElement):null;
+var vatRow=vat?(vat.closest(".inputs")||vat.parentElement):null;
+if(coRow&&coRow.nextSibling)coRow.parentNode.insertBefore(icoRow,coRow.nextSibling);
+else if(vatRow)vatRow.parentNode.insertBefore(icoRow,vatRow);
+else (fs.querySelector(".form-fields")||fs).appendChild(icoRow);
+page.dataset.fmIco="1";
+}
+function initCompanyToggle(){
+var page=document.querySelector(".registration-page");
+if(!page)return;
+var companyInput=page.querySelector("#Company,input[name=\u0027Company\u0027]");
+if(!companyInput)return;
+var companyRow=companyInput.closest(".inputs")||companyInput.parentElement;
+if(!companyRow||companyRow.dataset.fmCo)return;
+companyRow.dataset.fmCo="1";
+var fields=[];
+["Company","VatNumber"].forEach(function(n){
+var inp=page.querySelector("#"+n+",input[name=\u0027"+n+"\u0027]");
+if(inp){var row=inp.closest(".inputs")||inp.parentElement;if(row&&fields.findIndex(function(f){return f.row===row;})===-1)fields.push({row:row,inp:inp,name:n});}
+});
+var icoRow=findRowByLabelText(page,["IČO","ICO","IČ"]);
+if(icoRow&&fields.findIndex(function(f){return f.row===icoRow;})===-1){
+fields.push({row:icoRow,inp:icoRow.querySelector("input,select"),name:"ICO"});
+}
+/* DIČ jako vlastní atribut zákazníka. Porovnává se od začátku popisku, takže
+   "DIČ" se s "IČ" neplete. Nativní pole VatNumber řešíme výše zvlášť. */
+var dicRow=findRowByLabelText(page,["DIČ","DIC"]);
+if(dicRow&&fields.findIndex(function(f){return f.row===dicRow;})===-1){
+fields.push({row:dicRow,inp:dicRow.querySelector("input,select"),name:"DIC"});
+}
+if(fields.length===0)return;
+fields.sort(function(a,b){var o=["Company","ICO","DIC","VatNumber"];return o.indexOf(a.name)-o.indexOf(b.name);});
+var wrap=document.createElement("div");
+wrap.className="fm-company-fields";
+fields[0].row.parentNode.insertBefore(wrap,fields[0].row);
+fields.forEach(function(f){wrap.appendChild(f.row);});
+var toggle=document.createElement("label");
+toggle.className="fm-company-toggle";
+toggle.innerHTML="<input type=\u0022checkbox\u0022 id=\u0022fm-company-cb\u0022><span class=\u0022fm-company-label\u0022>Nakupuji na firmu</span>";
+wrap.parentNode.insertBefore(toggle,wrap);
+var cb=toggle.querySelector("input");
+function snapReq(){fields.forEach(function(f){var ins=f.row.querySelectorAll("input,select,textarea");ins.forEach(function(el){if(el.required)el.dataset.fmReq="1";var dvr=el.getAttribute("data-val-required");if(dvr)el.dataset.fmDvr=dvr;});});}
+function setReq(req){fields.forEach(function(f){var ins=f.row.querySelectorAll("input,select,textarea");ins.forEach(function(el){if(req&&el.dataset.fmReq==="1"){el.required=true;el.setAttribute("aria-required","true");if(el.dataset.fmDvr)el.setAttribute("data-val-required",el.dataset.fmDvr);}else{el.required=false;el.removeAttribute("required");el.removeAttribute("aria-required");el.removeAttribute("data-val-required");}});var lab=f.row.querySelector("label .required");if(lab)lab.style.display=req?"":"none";});}
+function clearVals(){fields.forEach(function(f){var ins=f.row.querySelectorAll("input,select,textarea");ins.forEach(function(el){if(el.type==="checkbox"||el.type==="radio")el.checked=false;else el.value="";});});}
+snapReq();setReq(false);
+cb.addEventListener("change",function(){if(cb.checked){wrap.classList.add("fm-company-show");setReq(true);}else{wrap.classList.remove("fm-company-show");clearVals();setReq(false);}});
+var form=page.querySelector("form");
+if(form){form.addEventListener("submit",function(){if(!cb.checked)clearVals();});}
+}
+function moveRequiredAsterisk(){
+var pages=document.querySelectorAll(".registration-page, .customer-info-page, .customer-addresses-page");
+pages.forEach(function(page){
+page.querySelectorAll(".inputs").forEach(function(row){
+if(row.dataset.fmReqMv)return;
+var req=row.querySelector(":scope > .required");
+var lab=row.querySelector(":scope > label");
+if(req&&lab&&!lab.contains(req)){
+lab.appendChild(document.createTextNode(" "));
+lab.appendChild(req);
+row.dataset.fmReqMv="1";
+}
+});
+});
+}
+function hideEmptyFieldsets(){
+var page=document.querySelector(".registration-page");
+if(!page)return;
+page.querySelectorAll(".fieldset, fieldset.fieldset").forEach(function(f){
+var ff=f.querySelector(".form-fields");
+var t=((f.querySelector(".title, legend")||{}).textContent||"").toLowerCase();
+if(f.querySelector("#Newsletter")||t.indexOf("možnost")>=0||t.indexOf("moznost")>=0||t.trim()==="options"){if(f.querySelector("#Newsletter")){var tt=f.querySelector(".title strong")||f.querySelector(".title");if(tt&&tt.textContent!==fwT("Přihlásit se k odběru novinek"))tt.textContent=fwT("Přihlásit se k odběru novinek");var nl=f.querySelector("label[for=Newsletter]");if(nl&&nl.textContent!==fwT("Souhlasím se zasíláním novinek a akcí"))nl.textContent=fwT("Souhlasím se zasíláním novinek a akcí");}else{f.style.display="none";return;}}
+if(ff&&ff.children.length===0){f.style.display="none";}
+});
+}
+function reorderFieldsets(){
+var page=document.querySelector(".registration-page");
+if(!page)return;
+var form=page.querySelector("form")||page;
+var fs=Array.from(form.querySelectorAll(".fieldset, fieldset.fieldset"));
+if(fs.length===0)return;
+var order=["registr","kontakt","adres","firmu","heslo","buletin","newsletter","odběru","pravidl"];
+/* 1.0.38: sekce se poznají podle polí uvnitř, ne podle nadpisu. Nadpisy jsou v jazyce stránky,
+   takže v EN, PL, FR, IT apod. se české klíčové slovo nenašlo a newsletter skočil doprostřed. */
+var podlePoli=[["#fm-sponsor-id,input[name=SponsorID i]",-1],["#FirstName,#LastName,#Email,input[name=Gender]",0],["#Phone,#Fax",1],["#StreetAddress,#City,#CountryId,#ZipPostalCode",2],["#Company,#VatNumber,.fm-company-fields",3],["#Password,#ConfirmPassword",4],["input[id*=ewsletter]",6],["#AcceptPrivacyPolicy,.accept-privacy-policy,input[id*=ccept]",8]];
+function score(f){for(var j=0;j<podlePoli.length;j++){if(f.querySelector(podlePoli[j][0])||f.matches(podlePoli[j][0]))return podlePoli[j][1];}var t=((f.querySelector(".title, legend")||{}).textContent||"").toLowerCase();for(var i=0;i<order.length;i++){if(t.indexOf(order[i])>=0)return i;}return 99;}
+fs.sort(function(a,b){return score(a)-score(b);});
+var parent=fs[0].parentNode;
+var btns=parent.querySelector(".buttons");
+fs.forEach(function(f){parent.insertBefore(f,btns||null);});
+}
+function initBestsellersCarousel(){
+if(typeof Swiper==="undefined"){setTimeout(initBestsellersCarousel,300);return;}
+var grid=document.querySelector(".product-grid.home-page-product-grid");
+if(!grid||grid.dataset.fmCar)return;
+var items=grid.querySelector(".item-grid");
+if(!items)return;
+var boxes=Array.from(items.children);
+if(boxes.length<2)return;
+grid.dataset.fmCar="1";
+var sw=document.createElement("div");
+sw.className="swiper fm-bestsellers-swiper";
+var wrapper=document.createElement("div");
+wrapper.className="swiper-wrapper";
+boxes.forEach(function(b){var slide=document.createElement("div");slide.className="swiper-slide";slide.appendChild(b);wrapper.appendChild(slide);});
+sw.appendChild(wrapper);
+var prev=document.createElement("div");prev.className="swiper-button-prev fm-bsc-prev";sw.appendChild(prev);
+var next=document.createElement("div");next.className="swiper-button-next fm-bsc-next";sw.appendChild(next);
+var pag=document.createElement("div");pag.className="swiper-pagination fm-bsc-pag";sw.appendChild(pag);
+items.parentNode.replaceChild(sw,items);
+try{new Swiper(".fm-bestsellers-swiper",{slidesPerView:1,spaceBetween:20,navigation:{nextEl:".fm-bsc-next",prevEl:".fm-bsc-prev"},pagination:{el:".fm-bsc-pag",type:"progressbar"},loop:false,touchEventsTarget:"container",allowTouchMove:true,grabCursor:true,touchRatio:1,touchAngle:45,longSwipes:true,longSwipesRatio:0.3,shortSwipes:true,simulateTouch:true,touchStartPreventDefault:false,threshold:5,autoplay:{delay:5000,disableOnInteraction:false,pauseOnMouseEnter:true,reverseDirection:false},breakpoints:{600:{slidesPerView:2},900:{slidesPerView:3},1200:{slidesPerView:4}},on:{reachEnd:function(){var s=this;setTimeout(function(){s.params.autoplay.reverseDirection=true;s.autoplay.start();},100);},reachBeginning:function(){var s=this;if(s.realIndex===0&&s.params.autoplay.reverseDirection){setTimeout(function(){s.params.autoplay.reverseDirection=false;s.autoplay.start();},100);}}}});}catch(e){console.error("Swiper init err:",e);}
+}
+function initStickyCta(){var d=document.querySelector(".product-details-page");if(!d)return;var pn=d.querySelector(".product-name h1");var ab=d.querySelector(".add-to-cart-button");var ap=d.querySelector(".add-to-cart-panel");if(!pn||!ab||!ap)return;var bar=document.createElement("div");bar.className="fm-sticky-cta";bar.innerHTML="<div class=\u0022fm-sticky-cta-inner\u0022><span class=\u0022fm-sticky-cta-title\u0022></span><button type=\u0022button\u0022 class=\u0022fm-sticky-cta-btn\u0022><span>Koupit</span><svg viewBox=\u00220 0 16 16\u0022 fill=\u0022none\u0022 stroke=\u0022currentColor\u0022 stroke-width=\u00222\u0022 stroke-linecap=\u0022round\u0022 stroke-linejoin=\u0022round\u0022><path d=\u0022M3 8h10M9 4l4 4-4 4\u0022/></svg></button></div>";bar.querySelector(".fm-sticky-cta-title").textContent=pn.textContent.trim();document.body.appendChild(bar);bar.querySelector(".fm-sticky-cta-btn").addEventListener("click",function(){ap.scrollIntoView({behavior:"smooth",block:"center"});});var t=false;function ck(){t=false;var r=ap.getBoundingClientRect();if(r.bottom<0){bar.classList.add("fm-sticky-cta-visible");}else{bar.classList.remove("fm-sticky-cta-visible");}}window.addEventListener("scroll",function(){if(!t){requestAnimationFrame(ck);t=true;}},{passive:true});window.addEventListener("resize",function(){if(!t){requestAnimationFrame(ck);t=true;}},{passive:true});ck();}
+function init(){
+shrink();
+hideWish();
+addAcc();
+moveSelectorsToMenu();
+addCartIcon();
+moveToRegistration();
+replaceTexts();
+replaceVatNote();
+initCompanyToggle();
+moveIcoToCompany();
+moveRequiredAsterisk();
+hideEmptyFieldsets();
+reorderFieldsets();
+initBestsellersCarousel();
+initStickyCta();
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init);}else{init();}
+window.addEventListener("load",initBestsellersCarousel);
+})();
+</script>
+<script>(function(){function init(){var toggle=document.querySelector(".menu__toggle");var menu=document.querySelector(".header-menu .menu, .menu-container .menu");if(!toggle||!menu||toggle.dataset.fmMb)return;toggle.dataset.fmMb="1";toggle.addEventListener("click",function(e){e.preventDefault();menu.classList.toggle("opened");toggle.classList.toggle("active");});}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init);}else{init();}window.addEventListener("load",init);})();</script>
+<script>
+(function(){
+function init(){
+  document.querySelectorAll(".header-menu .menu__item.menu-dropdown, .menu-container .menu__item.menu-dropdown").forEach(function(item){
+    if(item.dataset.fmSub)return;
+    item.dataset.fmSub="1";
+    var toggle=item.querySelector(":scope > .menu__item-toggle > .menu__link, :scope > .menu__link");
+    if(!toggle)return;
+    toggle.addEventListener("click",function(e){
+      if(window.innerWidth>760)return;
+      var hasSubmenu=item.querySelector(".menu__list-view");
+      if(!hasSubmenu)return;
+      e.preventDefault();
+      e.stopPropagation();
+      item.classList.toggle("opened");
+    });
+  });
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init);}else{init();}
+window.addEventListener("load",init);
+})();
+</script>
+<script>
+(function(){
+function updateCartCount(){
+    var native = document.querySelector(".header-links .cart-qty, .flyout-cart .cart-qty, #topcartlink .cart-qty");
+    var custom = document.querySelector(".fm-cart-icon .fm-cart-count");
+    if (!custom) return;
+    var val = 0;
+    if (native) {
+        var m = native.textContent.match(/\d+/);
+        if (m) val = parseInt(m[0], 10);
+    } else {
+        var linksArea = document.querySelector(".header-links");
+        if (linksArea) {
+            var texts = linksArea.textContent;
+            var m1 = texts.match(/(\d+)/g);
+            if (m1 && m1.length > 0) val = parseInt(m1[m1.length - 1], 10);
+        }
+    }
+    custom.textContent = val;
+}
+function onCartUpdate(){
+    setTimeout(function(){updateCartCount();}, 300);
+    setTimeout(function(){updateCartCount();}, 1000);
+    setTimeout(function(){updateCartCount();}, 2000);
+}
+document.addEventListener("click", function(e){
+    var b = e.target.closest('.product-box-add-to-cart-button, .add-to-cart-button, [onclick*="addproducttocart"]');
+    if (b) onCartUpdate();
+});
+if (window.jQuery) {
+    jQuery(document).ajaxComplete(function(evt, xhr, settings){
+        if (settings.url && (settings.url.indexOf("addproducttocart") >= 0 || settings.url.indexOf("shoppingcart") >= 0)) {
+            onCartUpdate();
+        }
+    });
+}
+var linksArea = document.querySelector(".header-links");
+if (linksArea && typeof MutationObserver !== "undefined") {
+    new MutationObserver(function(){updateCartCount();})
+        .observe(linksArea, {childList: true, subtree: true, characterData: true});
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateCartCount);
+} else {
+    updateCartCount();
+}
+window.addEventListener("load", function(){updateCartCount();});
+})();
+</script>
+<script>
+(function(){
+function initQtySpinner(){
+    var inputs = document.querySelectorAll('.product-details-page .qty-input, .add-to-cart-panel .qty-input, input.qty-input[id*="EnteredQuantity"]');
+    inputs.forEach(function(input){
+        if (input.dataset.fmSpin) return;
+        input.dataset.fmSpin = "1";
+        var wrap = document.createElement("div");
+        wrap.className = "fm-qty-spinner";
+        input.parentNode.insertBefore(wrap, input);
+        var minus = document.createElement("button");
+        minus.type = "button";
+        minus.className = "fm-qty-btn fm-qty-minus";
+        minus.setAttribute("aria-label", fwT("Méně"));
+        minus.textContent = "−";
+        var plus = document.createElement("button");
+        plus.type = "button";
+        plus.className = "fm-qty-btn fm-qty-plus";
+        plus.setAttribute("aria-label", fwT("Více"));
+        plus.textContent = "+";
+        wrap.appendChild(minus);
+        wrap.appendChild(input);
+        wrap.appendChild(plus);
+        function step(d){
+            var v = parseInt(input.value, 10);
+            if (isNaN(v)) v = 1;
+            v = Math.max(1, v + d);
+            input.value = v;
+            input.dispatchEvent(new Event("change", {bubbles: true}));
+        }
+        minus.addEventListener("click", function(e){e.preventDefault(); step(-1);});
+        plus.addEventListener("click", function(e){e.preventDefault(); step(1);});
+    });
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initQtySpinner);
+} else {
+    initQtySpinner();
+}
+window.addEventListener("load", initQtySpinner);
+})();
+</script>
+<style>
+.fm-qty-spinner {
+    display: inline-flex !important;
+    align-items: center;
+    background: var(--fm-bg-white);
+    border: 1.5px solid var(--fm-border);
+    border-radius: var(--fm-radius-pill);
+    padding: 4px;
+    box-shadow: var(--fm-shadow-sm);
+    gap: 2px;
+    margin-right: 12px;
+    height: 48px;
+}
+.fm-qty-spinner .qty-input {
+    width: 48px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 4px !important;
+    font: 700 15px var(--fm-font-sans) !important;
+    text-align: center !important;
+    color: var(--fm-text) !important;
+    border-radius: 0 !important;
+    -moz-appearance: textfield;
+    outline: none;
+    height: 100%;
+}
+.fm-qty-spinner .qty-input::-webkit-outer-spin-button,
+.fm-qty-spinner .qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.fm-qty-spinner .fm-qty-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--fm-bg-muted);
+    color: var(--fm-brand-blue);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font: 700 18px/1 var(--fm-font-sans);
+    padding: 0;
+    transition: background .2s, color .2s, transform .15s;
+}
+.fm-qty-spinner .fm-qty-btn:hover {
+    background: var(--fm-brand-blue);
+    color: var(--fm-text-light);
+    transform: scale(1.05);
+}
+.fm-qty-spinner .fm-qty-btn:active {
+    transform: scale(0.95);
+}
+</style>
+
+
+
+<script>
+(function(){
+var fspTimer = null;
+var fspInFlight = false;
+function applyFillWidths(){
+    document.querySelectorAll('.fsp-fill').forEach(function(fill){
+        var pct = parseFloat(fill.getAttribute('data-pct'));
+        if (isNaN(pct)) return;
+        var current = parseFloat(fill.style.width) || 0;
+        if (Math.abs(current - pct) < 0.5) return; // Already at target, skip re-anim
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+        void fill.offsetWidth;
+        fill.style.transition = 'width .6s ease';
+        fill.style.width = pct + '%';
+    });
+}
+function refreshFSP(){
+    if (fspInFlight) return;
+    var widgets = document.querySelectorAll('.fsp-widget');
+    if (widgets.length === 0) return;
+    fspInFlight = true;
+    var url = window.location.pathname + window.location.search;
+    fetch(url, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+        .then(function(r){ if (!r.ok) throw new Error('bad'); return r.text(); })
+        .then(function(html){
+            if (!html || html.indexOf('fsp-widget') < 0) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            widgets.forEach(function(w){
+                var fresh = null;
+                if (w.id) fresh = doc.querySelector('#' + w.id);
+                if (!fresh) {
+                    var list = doc.querySelectorAll('.fsp-widget');
+                    if (list.length > 0) fresh = list[0];
+                }
+                if (fresh && fresh.innerHTML && fresh.innerHTML.trim().length > 0) {
+                    w.innerHTML = fresh.innerHTML;
+                }
+            });
+            setTimeout(function(){applyFillWidths();if(typeof window.fmUpgradeFspIcons==="function")window.fmUpgradeFspIcons();}, 50);
+        })
+        .catch(function(){})
+        .then(function(){ fspInFlight = false; });
+}
+function scheduleRefresh(){
+    if (fspTimer) clearTimeout(fspTimer);
+    fspTimer = setTimeout(function(){ refreshFSP(); fspTimer = null; }, 700);
+}
+document.addEventListener('click', function(e){
+    var b = e.target.closest('.product-box-add-to-cart-button, .add-to-cart-button, [onclick*="addproducttocart"], .remove-btn, .update-cart-button, .remove-from-cart');
+    if (b) scheduleRefresh();
+});
+if (window.jQuery) {
+    jQuery(document).ajaxComplete(function(evt, xhr, settings){
+        if (settings.url && (
+            settings.url.indexOf('addproducttocart') >= 0 ||
+            settings.url.indexOf('shoppingcart') >= 0 ||
+            settings.url.indexOf('updatecart') >= 0
+        )) {
+            scheduleRefresh();
+        }
+    });
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyFillWidths, 100); });
+} else {
+    setTimeout(applyFillWidths, 100);
+}
+})();
+</script>
+
+<style>
+.fsp-icon svg { width: 22px !important; height: 22px !important; stroke-width: 1.8 !important; }
+.fsp-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 8px; }
+</style>
+<script>
+(function(){
+var MODERN_TRUCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v11"/><path d="M15 9h4l3 4v4h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg>';
+var MODERN_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>';
+window.fmUpgradeFspIcons = function(){
+    document.querySelectorAll('.fsp-icon').forEach(function(icon){
+        var isOk = icon.classList.contains('fsp-icon--ok');
+        var expectedSig = isOk ? 'ok' : 'truck';
+        if (icon.dataset.fmSig === expectedSig) return;
+        icon.innerHTML = isOk ? MODERN_CHECK : MODERN_TRUCK;
+        icon.dataset.fmSig = expectedSig;
+    });
+};
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.fmUpgradeFspIcons);
+} else {
+    window.fmUpgradeFspIcons();
+}
+window.addEventListener('load', window.fmUpgradeFspIcons);
+})();
+</script>
+
+
+
+<script>
+/* Fermatigo — wrap cart qty input in [−][input][+] pill */
+(function(){
+    function wrapQty(){
+        document.querySelectorAll('.shopping-cart-page .cart .product-quantity').forEach(function(pq){
+            if (pq.dataset.fmQty) return;
+            var input = pq.querySelector('input[type="number"]');
+            if (!input) return;
+            pq.dataset.fmQty = '1';
+            var wrap = document.createElement('div');
+            wrap.className = 'fm-qty-pill';
+            var down = document.createElement('button');
+            down.type = 'button';
+            down.className = 'fm-qty-btn fm-qty-down';
+            down.textContent = '−';
+            down.setAttribute('aria-label','Decrease quantity');
+            var up = document.createElement('button');
+            up.type = 'button';
+            up.className = 'fm-qty-btn fm-qty-up';
+            up.textContent = '+';
+            up.setAttribute('aria-label','Increase quantity');
+            input.parentNode.insertBefore(wrap, input);
+            wrap.appendChild(down);
+            wrap.appendChild(input);
+            wrap.appendChild(up);
+            function step(delta){
+                var v = parseInt(input.value,10)||0;
+                var next = Math.max(0, v + delta);
+                if (next === v) return;
+                input.value = next;
+                input.dispatchEvent(new Event('change', {bubbles:true}));
+                input.dispatchEvent(new Event('input', {bubbles:true}));
+            }
+            down.addEventListener('click', function(){ step(-1); });
+            up.addEventListener('click', function(){ step(1); });
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wrapQty);
+    } else {
+        wrapQty();
+    }
+    window.addEventListener('load', wrapQty);
+    if (window.jQuery) {
+        jQuery(document).ajaxComplete(function(){ setTimeout(wrapQty, 100); });
+    }
+})();
+</script>
+
+
+
+<script>
+/* Fermatigo — put Continue shopping + Estimate shipping into one card banner in right column */
+(function(){
+    function moveActions(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        var form = page.querySelector('.order-summary-content > form');
+        var cont = page.querySelector('.continue-shopping-button');
+        var est = page.querySelector('.estimate-shipping-button');
+        if (!form) return;
+        var row = page.querySelector('.fm-continue-row');
+        if (!row) {
+            row = document.createElement('div');
+            row.className = 'fm-continue-row';
+            form.appendChild(row);
+        }
+        if (cont && !cont.dataset.fmMovedAct) {
+            row.appendChild(cont);
+            cont.dataset.fmMovedAct = '1';
+        }
+        if (est && !est.dataset.fmMovedAct) {
+            row.appendChild(est);
+            est.dataset.fmMovedAct = '1';
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', moveActions);
+    } else {
+        moveActions();
+    }
+    window.addEventListener('load', moveActions);
+})();
+</script>
+
+
+<script>
+/* Fermatigo — cart shipping row shows placeholder ("Vypočteno v dalším kroku") until address entered */
+(function(){
+    var PLACEHOLDER = '<span style="font-style:italic;color:#6B7280;font-weight:500;">' + fwT('Vypočteno v dalším kroku') + '</span>';
+    function stubShipping(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        page.querySelectorAll('.totals table tr').forEach(function(tr){
+            var label = tr.querySelector('.cart-total-left, td:first-child');
+            if (!label) return;
+            if (!tr.classList.contains('shipping-cost') && !/doprava|shipping/i.test(label.textContent || '')) return;
+            var val = tr.querySelector('.cart-total-right, td:last-child');
+            /* fmZdarma: doprava zdarma, řádek už ukazuje "Zdarma" (skript u souhrnu níže) */
+            if (!val || val.dataset.fmShipStub || val.dataset.fmZdarma) return;
+            /* 1.0.75: když je doprava vybraná a server poslal částku („(DPD) 99,00 Kč“), necháme ji,
+               je už započítaná v Celkem. Nulovou částku ukážeme jako Zdarma. Zástupný text jen bez částky. */
+            var txt = (val.textContent || '').replace(/[\s\u00a0]/g, '');
+            if (/\d/.test(txt)){
+                if (!/[1-9]/.test(txt)) val.innerHTML = '<span class="fm-doprava-zdarma">' + fwT('Zdarma') + '</span>';
+                val.dataset.fmShipStub = '1';
+                return;
+            }
+            val.innerHTML = PLACEHOLDER;
+            val.dataset.fmShipStub = '1';
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', stubShipping);
+    } else {
+        stubShipping();
+    }
+    window.addEventListener('load', stubShipping);
+    if (window.jQuery) {
+        jQuery(document).ajaxComplete(function(){ setTimeout(stubShipping, 200); });
+    }
+})();
+</script>
+
+<script>
+/* Fermatigo — replace trust badges with payment methods (Karta, QR, Apple Pay, Google Pay) */
+(function(){
+    var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    var CARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+    var QR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M17 20v1M20 14v3M14 20h3M20 17v4"/></svg>';
+    var APPLE = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17.05 12.04c-.02-2.25 1.84-3.33 1.92-3.38-1.05-1.53-2.68-1.74-3.26-1.77-1.39-.14-2.71.82-3.42.82-.71 0-1.79-.8-2.94-.78-1.51.02-2.9.88-3.68 2.23-1.57 2.72-.4 6.75 1.13 8.95.75 1.08 1.64 2.29 2.79 2.25 1.12-.04 1.55-.72 2.9-.72 1.36 0 1.74.72 2.94.7 1.21-.02 1.98-1.1 2.72-2.19.86-1.25 1.22-2.46 1.24-2.53-.03-.01-2.36-.9-2.38-3.58zm-2.24-6.58c.61-.75 1.03-1.78.92-2.81-.89.04-1.97.59-2.6 1.33-.57.66-1.07 1.72-.93 2.72.99.08 2.01-.5 2.61-1.24z"/></svg>';
+    var GPAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 5.5c1.75 0 3.32.61 4.55 1.79l3.35-3.35C17.83 1.94 15.14 1 12 1 7.36 1 3.35 3.64 1.4 7.5l3.9 3.02C6.24 7.74 8.87 5.5 12 5.5z" opacity=".9"/><path d="M23 12.23c0-.76-.07-1.5-.2-2.23H12v4.22h6.17c-.27 1.43-1.08 2.65-2.3 3.47l3.72 2.88c2.18-2.01 3.41-4.97 3.41-8.34z" opacity=".9"/><path d="M5.3 14.48l-3.9 3.02C3.35 20.36 7.36 23 12 23c3.14 0 5.83-1.04 7.78-2.82l-3.72-2.88c-1.02.69-2.34 1.09-4.06 1.09-3.13 0-5.76-2.24-6.7-5.02z" opacity=".9"/><path d="M1.4 7.5C.51 9.25 0 11.06 0 13c0 1.94.51 3.75 1.4 5.5l3.9-3.02c-.22-.75-.35-1.55-.35-2.48s.13-1.73.35-2.48L1.4 7.5z" opacity=".9"/></svg>';
+
+    var HTML = '<span>' + LOCK + fwT('Bezpečná platba') + '</span>' +
+        '<span class="sep">·</span>' +
+        '<span>' + CARD + fwT('Karta') + '</span>' +
+        '<span class="sep">·</span>' +
+        '<span>' + QR + 'QR</span>' +
+        '<span>' + APPLE + 'Apple Pay</span>' +
+        '<span>' + GPAY + 'Google Pay</span>';
+
+    function updateBadges(){
+        document.querySelectorAll('.shopping-cart-page .fm-trust-badges').forEach(function(t){
+            if (t.dataset.fmPaySig === 'v2') return;
+            t.innerHTML = HTML;
+            t.dataset.fmPaySig = 'v2';
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateBadges);
+    } else {
+        updateBadges();
+    }
+    window.addEventListener('load', updateBadges);
+    setTimeout(updateBadges, 300);
+    setTimeout(updateBadges, 1000);
+})();
+</script>
+
+<script>
+/* Fermatigo — wrap right-column items into single sidebar container so they stack tightly */
+(function(){
+    function wrapSidebar(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        var form = page.querySelector('.order-summary-content > form');
+        if (!form) return;
+        if (page.querySelector('.fm-sidebar')) return;
+        var cont = page.querySelector('.fm-continue-row');
+        var fsp = page.querySelector('.fsp-widget');
+        var totals = page.querySelector('.totals');
+        // Souhrn s tlačítkem do pokladny se přesouvá vždy. Ukazatel dopravy zdarma a řádek
+        // „Pokračovat v nákupu“ jen když na stránce jsou (plugin může být vypnutý).
+        if (!totals) return;
+        var sb = document.createElement('div');
+        sb.className = 'fm-sidebar';
+        if (cont) sb.appendChild(cont);
+        if (fsp) sb.appendChild(fsp);
+        sb.appendChild(totals);
+        form.appendChild(sb);
+        // prázdná pata košíku se na mobilu skrývá až teď, když v ní souhrn opravdu není
+        page.classList.add('fm-sidebar-ready');
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wrapSidebar);
+    } else {
+        wrapSidebar();
+    }
+    window.addEventListener('load', wrapSidebar);
+})();
+</script>
+<script>
+/* Fermatigo — fm-toast v5: content-change based, no false re-triggers */
+(function(){
+    if (window.__fmToastV5) return;
+    window.__fmToastV5 = true;
+    var prevText = '';
+    function ensureHost(){
+        var h = document.querySelector('.fm-toast-host');
+        if (!h) { h = document.createElement('div'); h.className='fm-toast-host'; document.body.appendChild(h); }
+        return h;
+    }
+    function emphasizeCart(html){
+        if (!html) return html;
+        return html.replace(/(košík[uůaeoíéáý]*)/gi, function(m, p1, off, full){
+            var b = full.slice(Math.max(0, off - 40), off);
+            if (/fm-cart-word/i.test(b)) return m;
+            return '<span class="fm-cart-word">' + p1 + '</span>';
+        });
+    }
+    function removeActive(){
+        document.querySelectorAll('.fm-toast-host .fm-toast').forEach(function(el){
+            if (el.parentNode) el.parentNode.removeChild(el);
+        });
+    }
+    function showToast(html, type){
+        removeActive();
+        var host = ensureHost();
+        var t = document.createElement('div');
+        t.className = 'fm-toast';
+        if (type === 'warning') t.classList.add('fm-warning');
+        else if (type === 'error') t.classList.add('fm-error');
+        t.innerHTML = emphasizeCart(html) + '<button type="button" class="fm-close" aria-label="' + fwT('Zavřít') + '">×</button>';
+        host.appendChild(t);
+        var closeBtn = t.querySelector('.fm-close');
+        function hide(){
+            if (t.classList.contains('fm-hide')) return;
+            t.classList.add('fm-hide');
+            setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 380);
+        }
+        closeBtn.addEventListener('click', hide);
+        var hideTimer = setTimeout(hide, 4000);
+        t.addEventListener('mouseenter', function(){ clearTimeout(hideTimer); });
+        t.addEventListener('mouseleave', function(){ hideTimer = setTimeout(hide, 2500); });
+    }
+    function watch(){
+        var bar = document.getElementById('bar-notification');
+        if (!bar) return;
+        var timer = null;
+        function tick(){
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function(){
+                var content = bar.querySelector('.content');
+                if (!content) return;
+                var txt = (content.textContent || '').trim();
+                if (!txt) { prevText = ''; return; }
+                if (txt === prevText) return;
+                prevText = txt;
+                var type = 'success';
+                if (bar.classList.contains('warning')) type = 'warning';
+                else if (bar.classList.contains('error')) type = 'error';
+                var inner = bar.querySelector('.bar-notification');
+                if (inner) {
+                    if (inner.classList.contains('warning')) type = 'warning';
+                    else if (inner.classList.contains('error')) type = 'error';
+                }
+                showToast(content.innerHTML.trim(), type);
+            }, 150);
+        }
+        var ic = bar.querySelector('.content');
+        if (ic && (ic.textContent || '').trim()) tick();
+        new MutationObserver(tick).observe(bar, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class']});
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
+    window.fmShowToast = showToast;
+})();
+</script>
+
+
+<script>
+/* Fermatigo — move .live-viewers-widget under .availability + inject eye icon */
+(function(){
+    var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    function place(){
+        var w = document.querySelector('.live-viewers-widget');
+        var av = document.querySelector('.overview > .availability');
+        if (!w || !av) return;
+        if (w.dataset.fmMoved) return;
+        av.parentNode.insertBefore(w, av.nextSibling);
+        w.classList.add('fm-live-viewers');
+        w.dataset.fmMoved = '1';
+        var txtEl = w.querySelector('.live-viewers-text') || w;
+        if (!w.querySelector('.fm-live-icon')) {
+            var i = document.createElement('span');
+            i.className = 'fm-live-icon';
+            i.innerHTML = EYE;
+            w.insertBefore(i, w.firstChild);
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', place);
+    } else {
+        place();
+    }
+    window.addEventListener('load', place);
+})();
+</script>
+
+<script>
+/* Fermatigo — modern star picker for review form + rename "Hodnocení" → "Vaše hodnocení" */
+(function(){
+    if (window.__fmStarPicker) return;
+    window.__fmStarPicker = true;
+
+    var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.25l2.94 5.95 6.57.95-4.75 4.63 1.12 6.54L12 17.27l-5.88 3.05 1.12-6.54L2.5 9.15l6.56-.95L12 2.25z"/></svg>';
+
+    function renameLabel(){
+        document.querySelectorAll('.product-reviews .write-review label').forEach(function(l){
+            var t = (l.textContent||'').trim();
+            if (/^hodnocen[ií]\s*:?$/i.test(t) || /rating\s*:?$/i.test(t) || /rating/i.test(l.getAttribute('for') || '')) {
+                if (t !== fwT('Vaše hodnocení')) l.textContent = fwT('Vaše hodnocení');
+            }
+        });
+    }
+
+    function buildPicker(){
+        var block = document.querySelector('.product-reviews .write-review .rating, .product-reviews .write-review .review-rating .rating-wrapper');
+        if (!block || block.dataset.fmStars) return;
+        var radios = block.querySelectorAll('input[type="radio"]');
+        if (!radios.length) return;
+        block.dataset.fmStars = '1';
+
+        var initial = 5;
+        radios.forEach(function(r){ if (r.checked) initial = parseInt(r.value, 10) || initial; });
+        var currentValue = initial;
+
+        // Hide radios and native text nodes / label spans
+        radios.forEach(function(r){ r.style.display = 'none'; if (r.previousElementSibling && r.previousElementSibling.tagName === 'LABEL') r.previousElementSibling.style.display='none'; });
+        [...block.childNodes].forEach(function(n){
+            if (n.nodeType === 3 && n.textContent.trim()) n.textContent = '';
+        });
+        block.querySelectorAll('.name-description, .name-values, .rating-name, .label.first, .label.last, span:not(.fm-star-hint)').forEach(function(s){
+            var t = (s.textContent||'').trim().toLowerCase();
+            if (/špatn|vynik|excellent|poor/i.test(t) || (s.classList.contains('label') && (s.classList.contains('first') || s.classList.contains('last')))) s.style.display = 'none';
+        });
+
+        var picker = document.createElement('div');
+        picker.className = 'fm-star-picker';
+
+        function render(upto){
+            picker.querySelectorAll('.fm-star-btn').forEach(function(b){
+                var v = parseInt(b.dataset.value, 10);
+                b.classList.toggle('is-active', v <= upto);
+            });
+            hint.textContent = LABELS[upto] || fwT('Klikněte pro ohodnocení');
+        }
+
+        var LABELS = {
+            1: fwT('Špatné'),
+            2: fwT('Podprůměrné'),
+            3: fwT('Dobré'),
+            4: fwT('Velmi dobré'),
+            5: fwT('Vynikající')
+        };
+
+        for (var i = 1; i <= 5; i++) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fm-star-btn';
+            btn.dataset.value = i;
+            btn.setAttribute('aria-label', LABELS[i]);
+            btn.innerHTML = STAR;
+            (function(val){
+                btn.addEventListener('click', function(){
+                    currentValue = val;
+                    radios.forEach(function(r){
+                        if (parseInt(r.value, 10) === val) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); }
+                    });
+                    render(val);
+                });
+                btn.addEventListener('mouseenter', function(){ render(val); });
+                btn.addEventListener('mouseleave', function(){ render(currentValue); });
+            })(i);
+            picker.appendChild(btn);
+        }
+
+        var hint = document.createElement('span');
+        hint.className = 'fm-star-hint';
+
+        block.appendChild(picker);
+        block.appendChild(hint);
+        render(currentValue);
+    }
+
+    function init(){ renameLabel(); buildPicker(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+</script>
+
+<script>
+/* Fermatigo — "Můj účet" dropdown v3 — pick the VISIBLE toggle */
+(function(){
+    if (window.__fmAccountDropdownV3) return;
+    window.__fmAccountDropdownV3 = true;
+
+    function isLoggedIn(){
+        return !!document.querySelector('a[href$="/logout"], a[href*="/logout?"]');
+    }
+
+    function findToggle(){
+        var candidates = [...document.querySelectorAll('a')].filter(function(a){
+            var t = (a.textContent||'').replace(/[▾▽▼\s]+/g,'').toLowerCase();
+            var h = (a.getAttribute('href')||'').toLowerCase();
+            return (t === 'můjúčet' || t === 'myaccount' || t === String(fmT.myAccount||'').replace(/\s+/g,'').toLowerCase()) && /customer|account|login|register|logout/.test(h);
+        });
+        return candidates.find(function(a){
+            var r = a.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+        }) || candidates[0];
+    }
+
+    function buildMenu(){
+        var loggedIn = isLoggedIn();
+        var items = loggedIn ? [
+            {href: '/customer/info',      label: fmT.myAccount},
+            {href: '/order/history',     label: fmT.orders},
+            {href: '/rewardpoints/history', label: fmT.wallet, wallet: true},
+            {href: '/customer/addresses', label: fmT.addresses},
+            {href: 'https://partner.fermatigo.world/login', label: fmT.partnerZone},
+            {href: '/logout',             label: fmT.logout, accent: true}
+        ] : [
+            {href: '/register', label: fmT.register},
+            {href: 'https://partner.fermatigo.world/login', label: fmT.partnerZone},
+            {href: '/login',    label: fmT.login, accent: true}
+        ];
+        var ul = document.createElement('ul');
+        ul.className = 'fm-account-menu';
+        items.forEach(function(it){
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = it.href;
+            a.textContent = it.label;
+            if (it.accent) a.className = 'fm-account-menu-cta';
+            if (it.wallet) { a.setAttribute('data-fw-penezenka', '1'); a.textContent = window.fwT ? window.fwT(it.label) : it.label; }
+            li.appendChild(a);
+            ul.appendChild(li);
+        });
+        return ul;
+    }
+
+    function attach(){
+        var toggle = findToggle();
+        if (!toggle || toggle.dataset.fmDropV3) return;
+        toggle.dataset.fmDropV3 = '1';
+
+        document.querySelectorAll('.fm-account-dropdown').forEach(function(el){ el.remove(); });
+
+        var wrapper = document.createElement('div');
+        wrapper.className = 'fm-account-dropdown';
+        toggle.parentNode.style.position = 'relative';
+        toggle.parentNode.appendChild(wrapper);
+        wrapper.appendChild(buildMenu());
+
+        function open(){ wrapper.classList.add('is-open'); toggle.setAttribute('aria-expanded','true'); }
+        function close(){ wrapper.classList.remove('is-open'); toggle.setAttribute('aria-expanded','false'); }
+
+        toggle.setAttribute('aria-haspopup', 'true');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', function(e){
+            e.preventDefault(); e.stopPropagation();
+            wrapper.classList.contains('is-open') ? close() : open();
+        });
+        document.addEventListener('click', function(e){
+            if (wrapper.contains(e.target) || toggle.contains(e.target)) return;
+            close();
+        });
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+    else attach();
+    window.addEventListener('load', attach);
+})();
+</script>
+
+<script>
+/* 1.0.68: mobilní menu. Otevřené menu sahá přesně ke spodnímu okraji obrazovky a roluje jen
+   samo v sobě, stránka pod ním stojí. Dřív bylo po rozbalení Můj účet vyšší než obrazovka,
+   posun hýbal stránkou pod menu a spodek menu i zavření nešly ovládat. */
+(function () {
+    if (window.__fwMobilMenu) return;
+    window.__fwMobilMenu = true;
+    var mq = window.matchMedia('(max-width: 760px)');
+    var root = document.documentElement, menu = null;
+    function upravit() {
+        if (!menu) return;
+        var otevreno = mq.matches && menu.classList.contains('opened');
+        if (!otevreno) {
+            root.classList.remove('fw-menu-otevreno');
+            menu.style.removeProperty('--fw-menu-vyska');
+            return;
+        }
+        var vh = window.innerHeight, nahore = menu.getBoundingClientRect().top;
+        /* málo místa pod tlačítkem menu: posunout stránku, aby menu začínalo nahoře */
+        if (vh - nahore < vh * 0.55) {
+            var hm = menu.closest('.header-menu') || menu;
+            window.scrollBy(0, hm.getBoundingClientRect().top);
+            nahore = menu.getBoundingClientRect().top;
+        }
+        menu.style.setProperty('--fw-menu-vyska', Math.max(240, Math.round(vh - Math.max(0, nahore))) + 'px');
+        root.classList.add('fw-menu-otevreno');
+    }
+    function start() {
+        menu = document.querySelector('.header-menu .menu');
+        if (!menu || menu.dataset.fwMobilMenu) return;
+        menu.dataset.fwMobilMenu = '1';
+        new MutationObserver(function () { requestAnimationFrame(upravit); })
+            .observe(menu, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', upravit);
+        if (mq.addEventListener) mq.addEventListener('change', upravit);
+        upravit();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+    window.addEventListener('load', start);
+})();
+</script>
+
+<script>
+/* 1.0.68: Můj účet → Stav peněženky. Položka v menu účtu (data-fw-penezenka) otevře okno
+   se zůstatkem věrnostních bodů ze stránky /rewardpoints/history („Aktuální zůstatek … je (… Kč)“). */
+(function () {
+    if (window.__fwPenezenka) return;
+    window.__fwPenezenka = true;
+    var T = function (s) { return window.fwT ? window.fwT(s) : s; };
+    var okno = null, posledni = null;
+    function zavrit() {
+        if (!okno) return;
+        okno.classList.remove('is-open');
+        document.documentElement.classList.remove('fw-penezenka-otevreno');
+        if (posledni && posledni.focus) posledni.focus();
+    }
+    function vytvorit() {
+        okno = document.createElement('div');
+        okno.className = 'fw-penezenka';
+        okno.innerHTML = '<div class="fw-penezenka__pozadi" data-zavrit="1"></div>'
+            + '<div class="fw-penezenka__okno" role="dialog" aria-modal="true" aria-labelledby="fw-penezenka-nadpis">'
+            + '<button type="button" class="fw-penezenka__zavrit" data-zavrit="1" aria-label="' + T('Zavřít') + '">&times;</button>'
+            + '<div class="fw-penezenka__ikona" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg></div>'
+            + '<h2 id="fw-penezenka-nadpis" class="fw-penezenka__nadpis">' + T('Stav peněženky') + '</h2>'
+            + '<div class="fw-penezenka__obsah" aria-live="polite"></div>'
+            + '<a class="fw-penezenka__odkaz" href="/rewardpoints/history">' + T('Historie PV bodů') + '</a>'
+            + '</div>';
+        document.body.appendChild(okno);
+        okno.addEventListener('click', function (e) { if (e.target.closest('[data-zavrit]')) zavrit(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zavrit(); });
+    }
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    /* Zůstatek z věty nopCommerce v libovolném jazyce: částka = poslední závorka s číslem,
+       body = poslední číslo před ní („… 58 je (1 450,00 Kč)“, „… is 58 PV points (…)“, „…: 58 (…)“) */
+    function rozebrat(text) {
+        text = text || '';
+        var m, castka = null, re = /\(([^)]*\d[^)]*)\)/g;
+        while ((m = re.exec(text))) castka = m;
+        if (!castka) return { castka: null, body: null };
+        var pred = text.slice(0, castka.index), cisla = pred.match(/\d(?:[\d\u00a0\u202f .,]*\d)?/g);
+        return { castka: castka[1].trim(), body: cisla ? cisla[cisla.length - 1].trim() : null };
+    }
+    function zobrazit(text) {
+        var obsah = okno.querySelector('.fw-penezenka__obsah');
+        var r = rozebrat(text), castka = r.castka ? [0, r.castka] : null, body = r.body ? [0, r.body] : null;
+        if (castka) {
+            obsah.innerHTML = '<div class="fw-penezenka__castka">' + esc(castka[1].trim()) + '</div>'
+                + (body ? '<div class="fw-penezenka__body">' + esc(body[1].trim()) + ' ' + T('PV bodů') + '</div>' : '');
+        } else {
+            obsah.innerHTML = '<p class="fw-penezenka__text">' + esc(text) + '</p>';
+        }
+    }
+    function otevrit(odkaz) {
+        posledni = odkaz;
+        if (!okno) vytvorit();
+        okno.querySelector('.fw-penezenka__obsah').innerHTML = '<div class="fw-penezenka__nacitani">' + T('Načítám…') + '</div>';
+        okno.classList.add('is-open');
+        document.documentElement.classList.add('fw-penezenka-otevreno');
+        okno.querySelector('.fw-penezenka__zavrit').focus();
+        fetch('/rewardpoints/history', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (r) { return r.ok && !/login/i.test(r.url) ? r.text() : null; })
+            .then(function (html) {
+                if (!html) { zobrazit(T('Stav peněženky se nepodařilo načíst. Přihlaste se prosím znovu.')); return; }
+                var d = new DOMParser().parseFromString(html, 'text/html');
+                var el = d.querySelector('.reward-points-overview .current-balance') || d.querySelector('.reward-points-overview');
+                var t = el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+                zobrazit(t || T('Stav peněženky se nepodařilo načíst.'));
+            })
+            .catch(function () { zobrazit(T('Stav peněženky se nepodařilo načíst.')); });
+    }
+    /* Stránka Získané body: zůstatek jako karta (částka, počet bodů), body v historii barevně podle znaménka */
+    function stranka() {
+        var box = document.querySelector('.reward-points-page .reward-points-overview');
+        if (box && !box.classList.contains('fw-body-hotovo')) {
+            var veta = box.querySelector('.current-balance') || box;
+            var text = veta.textContent.replace(/\s+/g, ' ').trim();
+            var r = rozebrat(text), castka = r.castka ? [0, r.castka] : null, body = r.body ? [0, r.body] : null;
+            if (castka) {
+                var k = document.createElement('div');
+                k.className = 'fw-body-karta';
+                k.innerHTML = '<span class="fw-body-popis">' + T('Stav peněženky') + '</span>'
+                    + '<span class="fw-body-castka">' + esc(castka[1].trim()) + '</span>'
+                    + (body ? '<span class="fw-body-pocet">' + esc(body[1].trim()) + ' ' + T('PV bodů') + '</span>' : '');
+                var ik = document.createElement('div');
+                ik.className = 'fw-body-ikona';
+                ik.setAttribute('aria-hidden', 'true');
+                ik.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg>';
+                box.insertBefore(k, box.firstChild);
+                box.insertBefore(ik, k);
+                box.classList.add('fw-body-hotovo');
+            }
+        }
+        document.querySelectorAll('.reward-points-page .data-table tbody tr').forEach(function (tr) {
+            var td = tr.children[1];
+            if (!td || td.className) return;
+            var v = td.textContent.trim();
+            if (/^-/.test(v)) td.className = 'fw-body-minus';
+            else if (/^\+?\d/.test(v) && !/^0+([.,]0+)?$/.test(v)) { td.className = 'fw-body-plus'; if (!/^\+/.test(v)) td.textContent = '+' + v; }
+        });
+    }
+    window.fwBodyStranka = stranka;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stranka); else stranka();
+
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-fw-penezenka]');
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        otevrit(a);
+    }, true);
+})();
+</script>
+
+<script>
+/* Fermatigo — shrink bestsellers cards: more slides per view */
+(function(){
+    if (window.__fmBestsellersShrink) return;
+    window.__fmBestsellersShrink = true;
+
+    function reconfigure(){
+        if (window.matchMedia('(max-width: 640px)').matches) return true;
+        var sw = document.querySelector('.fm-bestsellers-swiper');
+        if (!sw || !sw.swiper) return false;
+        var s = sw.swiper;
+        s.params.slidesPerView = 5;
+        s.params.spaceBetween = 16;
+        s.params.breakpoints = {
+            0:    { slidesPerView: 2, spaceBetween: 12 },
+            600:  { slidesPerView: 3, spaceBetween: 14 },
+            900:  { slidesPerView: 4, spaceBetween: 14 },
+            1200: { slidesPerView: 5, spaceBetween: 16 }
+        };
+        s.update();
+        return true;
+    }
+
+    function tryLater(){
+        if (reconfigure()) return;
+        var attempts = 0;
+        var iv = setInterval(function(){
+            attempts++;
+            if (reconfigure() || attempts > 20) clearInterval(iv);
+        }, 250);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryLater);
+    else tryLater();
+    window.addEventListener('load', tryLater);
+})();
+</script>
+
+<script>
+/* Fermatigo — bestsellers: smaller card + larger preview image */
+(function(){
+    if (window.__fmBestsellersShrinkV2) return;
+    window.__fmBestsellersShrinkV2 = true;
+
+    function reconfigure(){
+        if (window.matchMedia('(max-width: 640px)').matches) return true;
+        var sw = document.querySelector('.fm-bestsellers-swiper');
+        if (!sw || !sw.swiper) return false;
+        var s = sw.swiper;
+        s.params.slidesPerView = 5;
+        s.params.spaceBetween = 14;
+        s.params.breakpoints = {
+            0:    { slidesPerView: 2, spaceBetween: 10 },
+            600:  { slidesPerView: 3, spaceBetween: 12 },
+            900:  { slidesPerView: 4, spaceBetween: 12 },
+            1200: { slidesPerView: 5, spaceBetween: 14 }
+        };
+        s.update();
+        return true;
+    }
+
+    function poll(){
+        var attempts = 0;
+        var iv = setInterval(function(){
+            attempts++;
+            if (reconfigure() || attempts > 60) clearInterval(iv);
+        }, 200);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', poll);
+    } else {
+        poll();
+    }
+    window.addEventListener('load', poll);
+    setTimeout(poll, 500);
+    setTimeout(poll, 1500);
+})();
+</script>
+
+<script>
+/* Fermatigo — bestsellers v3: shrink card another 15% (6 per view) */
+(function(){
+    if (window.__fmBestsellersV3) return;
+    window.__fmBestsellersV3 = true;
+    function reconfigure(){
+        if (window.matchMedia('(max-width: 640px)').matches) return true;
+        var sw = document.querySelector('.fm-bestsellers-swiper');
+        if (!sw || !sw.swiper) return false;
+        var s = sw.swiper;
+        s.params.slidesPerView = 6;
+        s.params.spaceBetween = 12;
+        s.params.breakpoints = {
+            0:    { slidesPerView: 2, spaceBetween: 10 },
+            600:  { slidesPerView: 3, spaceBetween: 10 },
+            900:  { slidesPerView: 4, spaceBetween: 12 },
+            1200: { slidesPerView: 5, spaceBetween: 12 },
+            1400: { slidesPerView: 6, spaceBetween: 12 }
+        };
+        s.update();
+        return true;
+    }
+    function poll(){
+        var n = 0;
+        var iv = setInterval(function(){
+            n++;
+            if (reconfigure() || n > 60) clearInterval(iv);
+        }, 200);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll);
+    else poll();
+    window.addEventListener('load', poll);
+    setTimeout(poll, 500);
+    setTimeout(poll, 1500);
+})();
+</script>
+
+<script>
+/* Fermatigo — rename "Nejprodávanější" → "Oblíbené" + swiper 6 per view */
+(function(){
+    if (window.__fmBestsellersV6) return;
+    window.__fmBestsellersV6 = true;
+
+    function renameTitle(){
+        document.querySelectorAll('h2, h3, .title').forEach(function(el){
+            var t = (el.textContent || '').trim();
+            var vBest = el.classList.contains('title') && el.parentElement && el.parentElement.classList.contains('bestsellers');
+            if ((/^nejprodávanější$/i.test(t) || /^bestsellers?$/i.test(t) || /^bestseller[sů]*$/i.test(t) || vBest) && t !== fwT('Oblíbené')) {
+                el.textContent = fwT('Oblíbené');
+            }
+        });
+    }
+
+    function reconfigure(){
+        if (window.matchMedia('(max-width: 640px)').matches) return true;
+        var sw = document.querySelector('.fm-bestsellers-swiper');
+        if (!sw || !sw.swiper) return false;
+        var s = sw.swiper;
+        s.params.slidesPerView = 6;
+        s.params.spaceBetween = 12;
+        s.params.breakpoints = {
+            0:    { slidesPerView: 2, spaceBetween: 10 },
+            600:  { slidesPerView: 3, spaceBetween: 10 },
+            900:  { slidesPerView: 4, spaceBetween: 12 },
+            1200: { slidesPerView: 6, spaceBetween: 12 }
+        };
+        s.update();
+        return true;
+    }
+
+    function poll(){
+        renameTitle();
+        var n = 0;
+        var iv = setInterval(function(){
+            n++;
+            renameTitle();
+            if (reconfigure() || n > 60) clearInterval(iv);
+        }, 200);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll);
+    else poll();
+    window.addEventListener('load', poll);
+    setTimeout(poll, 500);
+    setTimeout(poll, 1500);
+})();
+</script>
+
+<script>
+/* Fermatigo — inject "Kategorie" title above homepage category grid */
+(function(){
+    if (window.__fmCatTitle) return;
+    window.__fmCatTitle = true;
+    function inject(){
+        var grid = document.querySelector('.category-grid.home-page-category-grid, .home-page-category-grid');
+        if (!grid || grid.previousElementSibling && grid.previousElementSibling.classList.contains('fm-cat-section-title')) return;
+        var h = document.createElement('h2');
+        h.className = 'fm-cat-section-title';
+        h.textContent = fwT('Vyberte podle potřeby');
+        grid.parentNode.insertBefore(h, grid);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+    else inject();
+    window.addEventListener('load', inject);
+})();
+</script>
+
+<script>
+/* Fermatigo — category hover v2 — clickable overlay linking to category */
+(function(){
+    if (window.__fmCatHoverV2) return;
+    window.__fmCatHoverV2 = true;
+
+    function extractDescription(html){
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var d = doc.querySelector('.category-description, .full-description, .category .description');
+        if (d) return (d.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 220);
+        return null;
+    }
+
+    async function fetchAndAssign(card){
+        // Clean up old v1 overlays
+        card.querySelectorAll('.fm-cat-overlay').forEach(function(x){ x.remove(); });
+
+        var link = card.querySelector('a[href]');
+        if (!link) return;
+        var url = link.getAttribute('href');
+        try {
+            var res = await fetch(url, {credentials: 'same-origin'});
+            if (!res.ok) return;
+            var html = await res.text();
+            var desc = extractDescription(html);
+            if (!desc) return;
+            var overlay = document.createElement('a');
+            overlay.href = url;
+            overlay.className = 'fm-cat-overlay';
+            overlay.innerHTML =
+                '<span class="fm-cat-overlay-text">' + desc + '</span>' +
+                '<span class="fm-cat-overlay-cta">Prozkoumat →</span>';
+            var pic = card.querySelector('.picture');
+            if (pic) pic.appendChild(overlay);
+        } catch (e) {}
+    }
+
+    function init(){
+        var cards = document.querySelectorAll('.home-page-category-grid .item-box');
+        cards.forEach(function(c){
+            if (c.dataset.fmDescInitV2) return;
+            c.dataset.fmDescInitV2 = '1';
+            fetchAndAssign(c);
+        });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+    window.addEventListener('load', init);
+})();
+</script>
+<script>
+/* Fermatigo — video produktu v5: tlačítko Přehrát video na hlavní fotce, přehrávání v okně.
+   Zdroj: videa produktu z administrace (.fw-video-data), jinak odkaz na YouTube v klíčových slovech.
+   Soubor MP4/WebM hraje vestavěný přehrávač prohlížeče. YouTube hraje přes IFrame API bez ovládání
+   YouTube: rámec je třikrát vyšší než okno, takže název nahoře a logo dole jsou mimo výřez,
+   ovládání (přehrát, posun, zvuk) je vlastní. S YouTube se stránka spojí až při najetí myší nebo dotyku na tlačítko. */
+(function(){
+    if (window.__fmVideoBtnV5) return;
+    window.__fmVideoBtnV5 = true;
+
+    var LANG = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
+    var T = fwTM({ play: 'Přehrát video', close: 'Zavřít', pause: 'Pozastavit', resume: 'Přehrát', sound: 'Zapnout zvuk', mute: 'Ztlumit', again: 'Přehrát znovu', seek: 'Posun' });
+
+    var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    var PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    var SOUND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var MUTED_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    function youtubeId(text){
+        if (!text) return null;
+        var m = text.match(/(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+        return m ? m[1] : null;
+    }
+    function findVideo(){
+        var urls = [];
+        document.querySelectorAll('.fw-video-data [data-fw-video]').forEach(function(s){ urls.push(s.getAttribute('data-fw-video')); });
+        var mk = document.querySelector('meta[name="keywords"]');
+        if (mk && mk.content) urls.push(mk.content);
+        for (var i = 0; i < urls.length; i++) {
+            var u = (urls[i] || '').trim();
+            if (/^(https?:)?\/[^\s]+\.(mp4|webm)(\?.*)?$/i.test(u)) return { file: u };
+            var id = youtubeId(u);
+            if (id) return { yt: id };
+        }
+        return null;
+    }
+
+    var apiCekani = null;
+    function youtubeApi(){
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        if (apiCekani) return apiCekani;
+        apiCekani = new Promise(function(resolve){
+            var puvodni = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = function(){ if (puvodni) puvodni(); resolve(); };
+            var s = document.createElement('script');
+            s.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(s);
+        });
+        return apiCekani;
+    }
+
+    function cas(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+
+    function openModal(video, spoust){
+        if (document.querySelector('.fm-video-modal')) return;
+        var o = document.createElement('div');
+        o.className = 'fm-video-modal fw-video';
+        o.setAttribute('role', 'dialog');
+        o.setAttribute('aria-modal', 'true');
+        o.setAttribute('aria-label', T.play);
+        o.innerHTML = '<button type="button" class="fm-video-close" aria-label="' + T.close + '">' + CLOSE_SVG + '</button><div class="fw-video__obal"><div class="fm-video-frame"></div></div>';
+        var frame = o.querySelector('.fm-video-frame');
+        var obal = o.querySelector('.fw-video__obal');
+        var player = null, timer = null, zavreno = false;
+
+        function close(){
+            if (zavreno) return;
+            zavreno = true;
+            clearInterval(timer);
+            try { if (player && player.destroy) player.destroy(); } catch (e) { }
+            var v = o.querySelector('video');
+            if (v) v.pause();
+            o.classList.add('fm-hide');
+            document.removeEventListener('keydown', klavesy);
+            setTimeout(function(){ if (o.parentNode) o.parentNode.removeChild(o); document.body.style.overflow = ''; if (spoust) spoust.focus(); }, 250);
+        }
+        function klavesy(e){
+            if (e.key === 'Escape') close();
+            else if ((e.key === ' ' || e.key === 'k') && player && !/^(BUTTON|INPUT)$/.test(e.target.tagName)) { e.preventDefault(); prepni(); }
+        }
+        o.addEventListener('click', function(e){ if (e.target === o || e.target.closest('.fm-video-close')) close(); });
+        document.addEventListener('keydown', klavesy);
+        document.body.appendChild(o);
+        document.body.style.overflow = 'hidden';
+        o.querySelector('.fm-video-close').focus();
+
+        if (video.file) {
+            var v = document.createElement('video');
+            v.src = video.file;
+            v.controls = true;
+            v.autoplay = true;
+            v.playsInline = true;
+            v.setAttribute('controlslist', 'nodownload');
+            frame.appendChild(v);
+            return;
+        }
+
+        /* YouTube: rámec přes trojnásobnou výšku, vlastní vrstva pro klepnutí a vlastní ovládání */
+        frame.classList.add('fw-video__yt');
+        var cil = document.createElement('div');
+        frame.appendChild(cil);
+        var vrstva = document.createElement('button');
+        vrstva.type = 'button';
+        vrstva.className = 'fw-video__vrstva';
+        vrstva.setAttribute('aria-label', T.pause);
+        vrstva.innerHTML = '<span class="fw-video__velke">' + PLAY_SVG + '</span><span class="fw-video__ticho">' + MUTED_SVG + '<span>' + T.sound + '</span></span>';
+        frame.appendChild(vrstva);
+        var lista = document.createElement('div');
+        lista.className = 'fw-video__lista';
+        lista.innerHTML =
+            '<button type="button" class="fw-video__tl fw-video__hrat" aria-label="' + T.pause + '">' + PAUSE_SVG + '</button>' +
+            '<input type="range" class="fw-video__posun" min="0" max="1000" value="0" step="1" aria-label="' + T.seek + '">' +
+            '<span class="fw-video__cas">0:00</span>' +
+            '<button type="button" class="fw-video__tl fw-video__zvuk" aria-label="' + T.mute + '">' + SOUND_SVG + '</button>';
+        obal.appendChild(lista);
+        var bHrat = lista.querySelector('.fw-video__hrat');
+        var bZvuk = lista.querySelector('.fw-video__zvuk');
+        var posun = lista.querySelector('.fw-video__posun');
+        var casEl = lista.querySelector('.fw-video__cas');
+        var taha = false, hraje = false, posledni = null, nouzove = false;
+
+        function stav(h, konec){
+            hraje = h;
+            frame.classList.toggle('fw-video--stoji', !h);
+            frame.classList.toggle('fw-video--konec', !!konec);
+            bHrat.innerHTML = h ? PAUSE_SVG : PLAY_SVG;
+            var popis = h ? T.pause : (konec ? T.again : T.resume);
+            bHrat.setAttribute('aria-label', popis);
+            vrstva.setAttribute('aria-label', popis);
+        }
+        function zvuk(){
+            var ztlumeno = player.isMuted();
+            bZvuk.innerHTML = ztlumeno ? MUTED_SVG : SOUND_SVG;
+            bZvuk.setAttribute('aria-label', ztlumeno ? T.sound : T.mute);
+            bZvuk.classList.toggle('fw-video__zvuk--vyp', ztlumeno);
+        }
+        function zapniZvuk(){
+            nouzove = false;
+            frame.classList.remove('fw-video--ticho');
+            player.unMute();
+            player.setVolume(100);
+            if (!hraje) player.playVideo();
+            setTimeout(zvuk, 150);
+        }
+        function prepni(){
+            if (!player || !player.getPlayerState) return;
+            if (nouzove) { zapniZvuk(); return; }
+            if (hraje) player.pauseVideo(); else player.playVideo();
+        }
+        vrstva.addEventListener('click', prepni);
+        bHrat.addEventListener('click', prepni);
+        bZvuk.addEventListener('click', function(){
+            if (!player || !player.isMuted) return;
+            if (nouzove || player.isMuted()) zapniZvuk(); else { player.mute(); setTimeout(zvuk, 150); }
+        });
+        posun.addEventListener('input', function(){ taha = true; });
+        posun.addEventListener('change', function(){
+            taha = false;
+            if (player && player.getDuration) player.seekTo(player.getDuration() * posun.value / 1000, true);
+        });
+
+        youtubeApi().then(function(){
+            if (zavreno) return;
+            player = new YT.Player(cil, {
+                host: 'https://www.youtube-nocookie.com',
+                videoId: video.yt,
+                width: '100%',
+                height: '100%',
+                playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, cc_load_policy: 0, origin: location.origin },
+                events: {
+                    onReady: function(){
+                        /* zvuk vždy zapnutý a naplno, i když si YouTube pamatuje dřívější ztlumení */
+                        player.unMute();
+                        player.setVolume(100);
+                        player.playVideo();
+                        /* když prohlížeč přehrání se zvukem odmítne (video se ani nezačne načítat),
+                           spustí se ztlumené a první klepnutí do obrazu nebo na tlačítko zvuk zapne */
+                        setTimeout(function(){
+                            if (zavreno || hraje || posledni === 3) return;
+                            nouzove = true;
+                            player.mute();
+                            player.playVideo();
+                            frame.classList.add('fw-video--ticho');
+                            setTimeout(zvuk, 300);
+                        }, 3000);
+                        timer = setInterval(function(){
+                            if (!player.getDuration) return;
+                            var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+                            if (!taha && d) posun.value = Math.round(t / d * 1000);
+                            casEl.textContent = cas(t) + ' / ' + cas(d);
+                        }, 250);
+                    },
+                    onStateChange: function(e){
+                        posledni = e.data;
+                        if (e.data === 1) {
+                            if (!nouzove && player.isMuted()) { player.unMute(); player.setVolume(100); }
+                            stav(true); setTimeout(zvuk, 150);
+                        }
+                        else if (e.data === 0) { stav(false, true); player.seekTo(0, true); player.pauseVideo(); }
+                        else if (e.data === 2 || e.data === 5 || e.data === -1) stav(false, frame.classList.contains('fw-video--konec'));
+                    }
+                }
+            });
+        });
+    }
+
+    function inject(){
+        var page = document.querySelector('.product-details-page');
+        if (!page || page.querySelector('.fw-video-btn')) return;
+        var video = findVideo();
+        if (!video) return;
+        var foto = page.querySelector('.picture-gallery .picture') || page.querySelector('.gallery');
+        if (!foto) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fw-video-btn';
+        btn.innerHTML = '<span class="fw-video-btn__ikona">' + PLAY_SVG + '</span><span>' + T.play + '</span>';
+        btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openModal(video, btn); });
+        if (video.yt) ['pointerenter', 'touchstart', 'focus'].forEach(function(u){
+            btn.addEventListener(u, function(){ youtubeApi(); }, { once: true, passive: true });
+        });
+        foto.classList.add('fw-ma-video');
+        foto.appendChild(btn);
+    }
+    /* 1.93.0: odkaz na video v obsahu stránky (např. fotka RNDr. Ryšávky v textu úvodní stránky):
+       <a class="fw-video-odkaz" href="odkaz na YouTube nebo soubor MP4">fotka</a>. Šablona na fotku
+       přidá kulaté tlačítko přehrát a video otevře ve stejném okně jako u produktu. Bez skriptu zůstává obyčejný odkaz na YouTube. */
+    function odkazy(){
+        document.querySelectorAll('a.fw-video-odkaz[href]:not([data-fw-hotovo])').forEach(function(a){
+            var href = a.getAttribute('href') || '';
+            var video = /\.(mp4|webm)(\?.*)?$/i.test(href) ? { file: href } : (youtubeId(href) ? { yt: youtubeId(href) } : null);
+            if (!video) return;
+            a.setAttribute('data-fw-hotovo', '1');
+            a.setAttribute('aria-label', T.play);
+            a.removeAttribute('target');
+            var znak = document.createElement('span');
+            znak.className = 'fw-video-odkaz__znak';
+            znak.setAttribute('aria-hidden', 'true');
+            znak.innerHTML = PLAY_SVG;
+            a.appendChild(znak);
+            [a].forEach(function(el){
+                el.addEventListener('click', function(e){ e.preventDefault(); openModal(video, el); });
+                if (video.yt) ['pointerenter', 'touchstart', 'focus'].forEach(function(u){
+                    el.addEventListener(u, function(){ youtubeApi(); }, { once: true, passive: true });
+                });
+            });
+        });
+    }
+    function vse(){ inject(); odkazy(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vse);
+    else vse();
+    window.addEventListener('load', vse);
+})();
+</script>
+
+<script>
+/* Fermatigo — rename "Související produkty" title */
+(function(){
+    if (window.__fmRelRename) return;
+    window.__fmRelRename = true;
+    var LANG = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
+    var NEW_TEXT = fwT('K tomuto produktu doporučujeme');
+    function rename(){
+        document.querySelectorAll('.related-products-grid .title, .related-products-grid h2, .related-products-grid strong').forEach(function(el){
+            /* 1.0.76: jen nadpis bloku, ne texty v kartách produktů (číslo ve štítku PV na fotce je taky <strong>) */
+            if (el.closest('.product-item')) return;
+            var t = (el.textContent||'').trim();
+            if (t && t !== NEW_TEXT) el.textContent = NEW_TEXT;
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rename);
+    else rename();
+    window.addEventListener('load', rename);
+    setTimeout(rename, 400);
+    setTimeout(rename, 1200);
+})();
+</script>
+
+<script>
+/* Fermatigo — inject "ID sponzora" as first field on registration page + persist to cookie */
+(function(){
+    if (window.__fmSponsor) return;
+    window.__fmSponsor = true;
+
+    function readCookie(name){
+        var m = document.cookie.match('(?:^|;)\\s*' + name + '=([^;]+)');
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+    function writeCookie(name, val){
+        /* bez max-age: cookie platí jen do zavření prohlížeče */
+        document.cookie = name + '=' + encodeURIComponent(val) + ';path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
+    /* 1.0.37: cookie .Nop.SponsorID používá pole „Sponzor ID“, které do registrace
+       přidala úprava nopCommerce od IT (beta, ostrý e-shop). Zapisuje se stejně jako
+       tam: 30 dní, path=/, SameSite=Lax, takže ji jejich skript i server najdou. */
+    var NOP_COOKIE = '.Nop.SponsorID';
+    function writeNopCookie(val){
+        var d = new Date();
+        d.setDate(d.getDate() + 30);
+        document.cookie = NOP_COOKIE + '=' + encodeURIComponent(val) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
+    function zapamatovat(val){
+        writeCookie('fm_sponsor_id', val);
+        if (val) writeNopCookie(val);
+    }
+
+    /* Hodnota z odkazu nebo z cookie je cizí vstup: bez řídicích znaků a znaků
+       HTML, nejvýš 64 znaků. Do stránky se vkládá jen jako text (input.value). */
+    function cisty(v){
+        return String(v == null ? '' : v).replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 64);
+    }
+
+    /* Odkaz se sponzorem (?sponsor=, ?sponsorid=, ?ref=, od 1.0.37 i ?sid= jako
+       na betě) platí na kterékoli stránce a každý další odkaz přepíše ten předchozí. */
+    var zOdkazu = '';
+    try {
+        var q = new URL(window.location.href).searchParams;
+        zOdkazu = cisty(q.get('sponsor') || q.get('sponsorid') || q.get('ref') || q.get('sid'));
+    } catch(e){}
+    if (zOdkazu) zapamatovat(zOdkazu);
+
+    function ulozene(){
+        return cisty(readCookie('fm_sponsor_id')) || cisty(readCookie(NOP_COOKIE));
+    }
+
+    function inject(){
+        var form = document.querySelector('form[action*="register"], .registration-page form');
+        if (!form || form.dataset.fmSponsor) return;
+
+        /* 1.0.37: formulář už má pole SponsorID (úprava nopCommerce od IT, povinné, beta
+           a ostrý e-shop). Vlastní pole nepřidávat, jinak by byla dvě a server by vzal
+           hodnotu z našeho. Jejich pole (i s popiskem, hvězdičkou a hláškou kontroly)
+           se přesune nahoru do rámečku „ID sponzora“ místo našeho pole. */
+        var nativni = form.querySelector('input[name="SponsorID" i]:not(#fm-sponsor-id)');
+        if (nativni) {
+            form.dataset.fmSponsor = 'native';
+            var puvodni = nativni.closest('.inputs');
+            var ramecek = document.createElement('div');
+            ramecek.className = 'fieldset fm-sponsor-fieldset fm-sponsor-native';
+            ramecek.innerHTML = '<div class="form-fields"><div class="inputs"></div></div>';
+            var cil = ramecek.querySelector('.inputs');
+            if (puvodni) {
+                while (puvodni.firstChild) cil.appendChild(puvodni.firstChild);
+                puvodni.parentNode.removeChild(puvodni);
+            } else {
+                cil.appendChild(nativni);
+            }
+            form.insertBefore(ramecek, form.firstChild);
+            if (!nativni.placeholder) nativni.placeholder = fwT('Zadejte ID sponzora');
+            if (!nativni.value) nativni.value = zOdkazu || ulozene();
+            nativni.addEventListener('input', function(){ zapamatovat(cisty(nativni.value)); });
+            return;
+        }
+        form.dataset.fmSponsor = '1';
+
+        var fs = document.createElement('div');
+        fs.className = 'fieldset fm-sponsor-fieldset';
+        fs.innerHTML =
+            '<div class="title"><strong>' + fwT('ID sponzora') + '</strong></div>' +
+            '<div class="form-fields">' +
+                '<div class="inputs">' +
+                    '<label for="fm-sponsor-id">' + fwT('ID sponzora') + ':</label>' +
+                    '<input type="text" id="fm-sponsor-id" name="SponsorId" ' +
+                        'placeholder="' + fwT('Zadejte ID nebo přezdívku sponzora (nepovinné)') + '" ' +
+                        'autocomplete="off" />' +
+                    '<span class="fm-sponsor-hint">' + fwT('Pokud vás někdo doporučil, uveďte jeho ID.') + '</span>' +
+                '</div>' +
+            '</div>';
+
+        form.insertBefore(fs, form.firstChild);
+
+        var input = fs.querySelector('#fm-sponsor-id');
+        input.value = zOdkazu || ulozene();
+        input.addEventListener('input', function(){
+            zapamatovat(cisty(input.value));
+        });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+    else inject();
+    window.addEventListener('load', inject);
+})();
+</script>
+
+<script>
+/* Fermatigo — update sponsor field placeholder */
+(function(){
+    function upd(){
+        var i = document.getElementById('fm-sponsor-id');
+        if (i) i.placeholder = fwT('Zadejte ID sponzora');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', upd);
+    else upd();
+    window.addEventListener('load', upd);
+    setTimeout(upd, 300);
+})();
+</script>
+
+<script>
+/* Fermatigo — add label + info tooltip on sponsor field */
+(function(){
+    if (window.__fmSponsorInfo) return;
+    window.__fmSponsorInfo = true;
+
+    var INFO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+    function build(){
+        var fs = document.querySelector('.fm-sponsor-fieldset');
+        if (!fs || fs.dataset.fmInfo) return;
+        fs.dataset.fmInfo = '1';
+
+        var header = document.createElement('div');
+        header.className = 'fm-sponsor-header';
+        header.innerHTML =
+            '<span class="fm-sponsor-header-label">' + fwT('ID sponzora') + '</span>' +
+            '<button type="button" class="fm-sponsor-info-btn" aria-label="' + fwT('Co je sponzor') + '">' + INFO_SVG + '</button>' +
+            '<span class="fm-sponsor-popover" role="tooltip">' +
+                fwT('Sponzor je ten, kdo vás seznámil s produkty <strong>Fermatigo World</strong>.') +
+            '</span>';
+        fs.insertBefore(header, fs.firstChild);
+
+        var btn = header.querySelector('.fm-sponsor-info-btn');
+        var pop = header.querySelector('.fm-sponsor-popover');
+        function toggle(e){
+            e.preventDefault();
+            e.stopPropagation();
+            pop.classList.toggle('is-open');
+        }
+        btn.addEventListener('click', toggle);
+        document.addEventListener('click', function(e){
+            if (!header.contains(e.target)) pop.classList.remove('is-open');
+        });
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape') pop.classList.remove('is-open'); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+    else build();
+    window.addEventListener('load', build);
+    setTimeout(build, 400);
+})();
+</script>
+
+@* Přidělování sponzora (okno „Žádost o přidělení sponzora“) bylo 2. 12. 2026 odstraněno, obstará ho jiný plugin. Pole ID sponzora v registraci a odkaz se sponzorem zůstávají. *@
+
+
+<style>
+.fm-gift-banner .fm-gift-banner-title .fm-digit{
+    display:inline-block;
+    font-size:1.28em;
+    line-height:1;
+    vertical-align:baseline;
+    transform:translateY(.05em);
+    letter-spacing:.02em;
+    font-feature-settings:'lnum' 1,'tnum' 1;
+    font-variant-numeric:lining-nums tabular-nums;
+}
+</style>
+<script>
+/* Fermatigo — slevový kód a dárkový poukaz v Souhrnu objednávky (v2)
+
+   Proti v1: přesouval se jen .coupon-code, tedy samotné vstupní pole. Potvrzení o aplikaci,
+   vypsaný kód i tlačítko na jeho odstranění jsou ale sourozenci o úroveň výš v .coupon-box,
+   který zůstal v .cart-collaterals — a ten skript schovává. Zákazník tak po zadání kódu neviděl,
+   že se uplatnil, ani jak ho zrušit. Nyní se přesouvá celý box a panel se sám rozbalí,
+   když je co ukázat (uplatněný kód nebo hláška). */
+(function(){
+    function hasContent(el){ return !!el && (el.textContent || '').trim().length > 0; }
+
+    /* Rozbalit, pokud je uvnitř uplatněný kód nebo hláška — jinak by výsledek zůstal schovaný. */
+    function shouldOpen(box){
+        return hasContent(box.querySelector('.current-code'))
+            || hasContent(box.querySelector('.message-success'))
+            || hasContent(box.querySelector('.message-failure'));
+    }
+
+    function wrap(box, label){
+        var details = document.createElement('details');
+        details.className = 'fm-coupon-details';
+        var summary = document.createElement('summary');
+        summary.textContent = label;
+        details.appendChild(summary);
+        details.appendChild(box);
+
+        var title = box.querySelector('.title');
+        if (title) title.style.display = 'none';
+
+        if (shouldOpen(box)) details.open = true;
+        return details;
+    }
+
+    function moveCoupons(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        var totals = page.querySelector('.totals');
+        if (!totals || totals.dataset.fmCoupons) return;
+
+        // Celý box, ne jen vnitřní .coupon-code — jinak zůstanou hlášky a tlačítko na odstranění skryté.
+        var coupon = page.querySelector('.coupon-box');
+        var gift   = page.querySelector('.giftcard-box');
+        if (!coupon && !gift) return;
+
+        var host = document.createElement('div');
+        host.className = 'fm-coupons-inside';
+        if (coupon) host.appendChild(wrap(coupon, fwT('Mám slevový kód')));
+        if (gift)   host.appendChild(wrap(gift,   fwT('Mám dárkový poukaz')));
+
+        /* 1.143.2: box patří před .total-info, ne dovnitř. Přepočet PV bodů (4.80) obsah .total-info
+           nahrazuje znovu načteným HTML a přesunutý kupon by s ním zmizel. */
+        var info = totals.querySelector(':scope > .total-info');
+        var orderTotalRow = totals.querySelector('.order-total');
+        var totalTable = orderTotalRow ? orderTotalRow.closest('table') : null;
+        if (info) totals.insertBefore(host, info);
+        else if (totalTable && totalTable.parentNode) totalTable.parentNode.insertBefore(host, totalTable);
+        else totals.appendChild(host);
+
+        totals.dataset.fmCoupons = '1';
+
+        var oldCollaterals = page.querySelector('.cart-collaterals');
+        if (oldCollaterals) oldCollaterals.style.display = 'none';
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moveCoupons);
+    else moveCoupons();
+    window.addEventListener('load', moveCoupons);
+})();
+</script>
+<script>
+/* Fermatigo — tlačítko "Pokračovat ve výběru zboží" do úrovně nadpisu Nákupní košík */
+(function(){
+    if (window.__fmContinueTop) return;
+    window.__fmContinueTop = true;
+
+    function move(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        var title = page.querySelector('.page-title');
+        var row = page.querySelector('.fm-continue-row');
+        if (!title || !row || title.dataset.fmContinue) return;
+
+        // tlačítko je typu submit a přesunem k nadpisu se ocitne mimo formulář košíku,
+        // proto ho k formuláři připojíme atributem form (jinak po kliknutí nic neudělá)
+        var form = page.querySelector('.order-summary-content form');
+        var btn = row.querySelector('.continue-shopping-button');
+        if (form && btn) {
+            if (!form.id) form.id = 'shopping-cart-form';
+            btn.setAttribute('form', form.id);
+        }
+        title.appendChild(row);
+        title.dataset.fmContinue = '1';
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move);
+    else move();
+    window.addEventListener('load', move);
+})();
+</script>
+<script>
+/* Fermatigo — celková cena a věrnostní body v košíku
+
+   nopCommerce zná celkovou částku až tehdy, když umí spočítat dopravu. Protože je
+   odhad dopravy v košíku vypnutý (doprava se řeší až v dalším kroku), posílá server
+   u řádku "Celkem" text "Vypočtená při platbě" a ze stejného důvodu vynechá i řádek
+   s body — ty se počítají z celkové ceny.
+
+   Zákazník tak v košíku neviděl ani částku, ani body. Doplníme obojí z mezisoučtu
+   a slev a jasně označíme, že doprava se připočte v dalším kroku. */
+(function(){
+    if (window.__fmTotalPV) return;
+    window.__fmTotalPV = true;
+
+    /* Přečte částku bez ohledu na měnu: "2 519,00 Kč" i "$3,780.00" → 2519 / 3780.
+       Který ze znaků . , odděluje desetiny a který tisíce, poznáme podle toho,
+       kolik číslic za posledním z nich zbývá — jedna nebo dvě značí desetiny,
+       tři a víc tisíce. Dřív se čárka nahrazovala tečkou natvrdo, takže se
+       v dolarech "3,780.00" přečetlo jako 3,78 a součet vyšel záporný. */
+    function toNumber(text){
+        if (!text) return null;
+        var t = String(text).replace(/[\s\u00a0]/g, '').replace(/[^\d,.-]/g, '');
+        if (!t) return null;
+
+        var zaporne = t.indexOf('-') === 0;
+        t = t.replace(/-/g, '');
+
+        var posledni = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+        var cele = t, desetiny = '';
+
+        if (posledni >= 0){
+            var pocetZa = t.length - posledni - 1;
+            if (pocetZa >= 1 && pocetZa <= 2){
+                cele = t.slice(0, posledni).replace(/[.,]/g, '');
+                desetiny = t.slice(posledni + 1);
+            } else {
+                cele = t.replace(/[.,]/g, '');
+            }
+        }
+
+        var n = parseFloat(cele + (desetiny ? '.' + desetiny : ''));
+        if (isNaN(n)) return null;
+        return zaporne ? -n : n;
+    }
+
+    function radekPodle(re){
+        return [...document.querySelectorAll('.shopping-cart-page .totals tr')]
+            .find(function(tr){ return re.test(tr.textContent || ''); }) || null;
+    }
+
+    function hodnota(tr){
+        if (!tr) return null;
+        var cell = tr.querySelector('.cart-total-right');
+        return cell ? toNumber(cell.textContent) : null;
+    }
+
+    /* 1.0.51: plugin PV od IT vypisuje svůj řádek „Hodnota PV bodů: N PV“ se stejnou třídou
+       tr.order-subtotal jako „Celkem za zboží“. Řádek s PV proto za mezisoučet nebereme
+       (dřív z něj vznikalo „1 953 PV“ a „Sleva na zboží … -1 865 PV“). */
+    function jePV(tr){
+        var c = tr && (tr.querySelector('.cart-total-right') || tr);
+        return !!c && /\bPV\s*$/i.test((c.textContent || '').trim());
+    }
+    function najdiRadekZbozi(scope){
+        var r = null;
+        (scope || document).querySelectorAll('.totals tr.order-subtotal').forEach(function(tr){ if (!r && !jePV(tr)) r = tr; });
+        return r;
+    }
+
+    /* Částku formátujeme podle řádku, který vypsal server — z něj převezmeme
+       symbol měny, jeho pozici, oddělovače i počet desetinných míst. Dokud
+       jsme si symbol i počet desetin psali natvrdo, ukazoval náš řádek "Kč"
+       a dvě desetinná místa i po přepnutí obchodu na dolary. */
+    function predlohaCastky(){
+        var bunky = document.querySelectorAll('.shopping-cart-page .totals .cart-total-right, .opc .order-summary-content .totals .cart-total-right, .order-confirm-page .totals .cart-total-right');
+        for (var i = 0; i < bunky.length; i++){
+            var text = (bunky[i].textContent || '').trim();
+            if (/\d/.test(text) && !/\bPV\b/i.test(text) && !bunky[i].dataset.fmTotal) return text;
+        }
+        return '';
+    }
+
+    function format(n){
+        var predloha = predlohaCastky();
+        var cast = predloha.match(/-?\d[\d\u00a0\s.,]*/);
+
+        if (!cast){
+            /* Bez předlohy (prázdný souhrn) zbývá jen holé číslo. */
+            return String(Math.round(n));
+        }
+
+        var cislice = cast[0].trim();
+        /* Desetinný oddělovač je ten, za kterým na konci stojí jedna nebo dvě
+           číslice; tři a víc značí oddělovač tisíců. */
+        var des = (cislice.match(/[.,](\d{1,2})$/) || ['', ''])[1].length;
+        var desetinnaCarka = /,\d{1,2}$/.test(cislice);
+        var mezeraVTisicich = /[\u00a0\s]\d{3}/.test(cislice);
+        var locale = (desetinnaCarka || mezeraVTisicich) ? 'cs-CZ' : 'en-US';
+
+        var cislo;
+        try { cislo = n.toLocaleString(locale, {minimumFractionDigits:des, maximumFractionDigits:des}); }
+        catch(e){ cislo = n.toFixed(des); }
+
+        /* Číslo vyměníme uvnitř předlohy, takže symbol zůstane tam, kam patří
+           — před částkou i za ní, podle zvyklostí dané měny. */
+        return predloha.replace(cast[0].trim(), cislo);
+    }
+
+    /* Souhrn cen dárkových řádků. Které řádky jsou dárky říká plugin — spoléhat se
+       na odznak v DOM by nešlo, ten se přidává až po jeho odpovědi. */
+    async function hodnotaDarku(){
+        try {
+            var r = await fetch('/plugins/fm-freegift/status', {credentials:'same-origin', cache:'no-store'});
+            if (!r.ok) return 0;
+            var status = await r.json();
+            var ids = (status && status.GiftCartItemIds) || [];
+            var soucet = 0;
+            ids.forEach(function(id){
+                var input = document.querySelector('input[name="removefromcart"][value="' + id + '"]');
+                var radek = input ? input.closest('tr') : null;
+                var cena = radek ? radek.querySelector('.product-subtotal') : null;
+                var n = cena ? toNumber(cena.textContent) : null;
+                if (n !== null) soucet += n;
+            });
+            return soucet;
+        } catch(e){
+            return 0;   /* při chybě se body spočítají z celé částky jako dřív */
+        }
+    }
+
+    /* Má zákazník dopravu zdarma? Poznáme to podle widgetu pluginu
+       Free Shipping Progress: značku fsp-icon--ok vykresluje jen ve stavu
+       "dosaženo". Text porovnávat nelze — je vícejazyčný a editovatelný.
+       Když widget na stránce není, chováme se jako dřív a dopravu připomeneme. */
+    function dopravaZdarma(){
+        var w = document.querySelector('.fsp-widget');
+        if (!w) return false;
+        if (w.dataset && w.dataset.achieved === '1') return true;
+        return !!w.querySelector('.fsp-icon--ok');
+    }
+
+    /* 1.143.5: sleva na produkty (slevový kód přiřazený k produktům, akční cena) je v nopCommerce
+       už v ceně položky a souhrn ji nevypisuje, je jen „Ušetřili jste“ u produktu. Sečteme ji,
+       „Celkem za zboží“ ukážeme před slevou a pod něj řádek „Sleva na zboží (kód …)“.
+       Výsledná cena se nemění: skript Celkem odečítá všechny záporné řádky. */
+    function slevaNaZbozi(page){
+        if (page.querySelector('.totals tr.fm-sleva-zbozi')) return;
+        var radekZbozi = najdiRadekZbozi(page);
+        if (!radekZbozi) return;
+        var usetreno = 0;
+        page.querySelectorAll('.cart td.subtotal .discount, .cart .product-subtotal ~ .discount').forEach(function(el){
+            var n = toNumber(el.textContent);
+            if (n !== null) usetreno += Math.abs(n);
+        });
+        usetreno = Math.round(usetreno * 100) / 100;
+        if (!(usetreno > 0)) return;
+        var bunka = radekZbozi.querySelector('.cart-total-right');
+        var zbozi = bunka ? toNumber(bunka.textContent) : null;
+        if (zbozi === null) return;
+        var kody = [];
+        page.querySelectorAll('.coupon-box .applied-discount-code, .coupon-box .current-code').forEach(function(el){
+            /* „Zadaný kód kuponu - tom“ i „tom“: bereme jen samotný kód */
+            var k = (el.textContent || '').split(/[:\u2013\u2014]|\s-\s/).pop().trim();
+            if (k && kody.indexOf(k) < 0) kody.push(k);
+        });
+        /* 1.146.0: v Potvrzení objednávky pole pro kupón není, kódy posílá šablona souhrnu. */
+        var data = page.querySelector('.fw-souhrn-data');
+        ((data && data.getAttribute('data-kody')) || '').split(',').forEach(function(k){
+            k = k.split(/[:\u2013\u2014]|\s-\s/).pop().trim();
+            if (k && kody.indexOf(k) < 0) kody.push(k);
+        });
+        var popisek = fwT('Sleva na zboží') + (kody.length ? ' (' + fwT('kód') + ' ' + kody.join(', ') + ')' : '') + ':';
+        var hodnotaZbozi = bunka.querySelector('.value-summary') || bunka;
+        hodnotaZbozi.textContent = format(zbozi + usetreno);
+        var tr = document.createElement('tr');
+        tr.className = 'fm-sleva-zbozi';
+        tr.innerHTML = '<td class="cart-total-left"><label></label></td><td class="cart-total-right"><span class="value-summary"></span></td>';
+        tr.querySelector('label').textContent = popisek;
+        tr.querySelector('.value-summary').textContent = '-' + format(usetreno);
+        radekZbozi.parentNode.insertBefore(tr, radekZbozi.nextSibling);
+    }
+
+    /* 1.146.0: řádek s PV body v souhrnu přejmenujeme na „Uplatnění PV bodů“ (do 1.173.0 „Platba PV body (N PV)“), v košíku
+       (tr.fw-pv-row) i v Potvrzení objednávky (tr.reward-points od nopCommerce). V potvrzení
+       pod souhrn připíšeme, kolik bodů se z účtu odečte a kolik zákazníkovi zůstane. */
+    function pvSouhrn(page, potvrzeni){
+        var data = page.querySelector('.fw-souhrn-data');
+        var pv = data ? parseInt(data.getAttribute('data-pv'), 10) || 0 : 0;
+        if (!(pv > 0)) return;
+        var tr = page.querySelector('.totals tr.fw-pv-row, .totals tr.reward-points');
+        if (tr && !tr.dataset.fwPv){
+            var lab = tr.querySelector('.cart-total-left label');
+            if (lab){ lab.textContent = fwT('Uplatnění PV bodů') + ':'; tr.dataset.fwPv = '1'; }
+            tr.classList.add('fw-pv-row');
+        }
+        if (!potvrzeni) return;
+        var totals = page.querySelector('.totals');
+        if (!totals || totals.querySelector('.fw-pv-souhrn')) return;
+        var zbyva = parseInt(data.getAttribute('data-pv-zbyva'), 10) || 0;
+        var p = document.createElement('p');
+        p.className = 'fw-pv-souhrn';
+        /* 1.0.77: i částka v měně zákazníka, body v závorce */
+        var kc = data.getAttribute('data-pv-castka') || '', zkc = data.getAttribute('data-pv-zbyva-castka') || '';
+        p.textContent = kc && zkc
+            ? fwT('Z vašeho účtu se odečte {0} ({1} PV), po objednávce vám zůstane {2} ({3} PV).').replace('{0}', kc).replace('{1}', pv).replace('{2}', zkc).replace('{3}', zbyva)
+            : fwT('Z vašeho účtu se odečte {0} PV, po objednávce vám zůstane {1} PV.').replace('{0}', pv).replace('{1}', zbyva);
+        var info = totals.querySelector('.total-info');
+        if (info && info.nextSibling) totals.insertBefore(p, info.nextSibling); else totals.appendChild(p);
+    }
+
+    /* 1.146.0: Potvrzení objednávky ukazuje stejné údaje jako košík: slevu na zboží
+       s kódem kupónu a platbu PV body. Celkovou cenu tu počítá nopCommerce, neměníme ji. */
+    function potvrzeni(){
+        var page = document.querySelector('.opc .order-summary-content, .order-confirm-page .order-summary-content');
+        if (!page || !page.querySelector('.totals')) return;
+        slevaNaZbozi(page);
+        pvSouhrn(page, true);
+    }
+
+    async function doplnit(){
+        potvrzeni();
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+
+        /* 1.143.3: nopCommerce 4.80 po načtení košíku znovu stáhne souhrn ceny
+           (/shoppingcart/checkoutattributechange) a nahradí jím .total-info. V nové verzi
+           chybí náš řádek s platbou PV body, takže by se body neodečetly. Vrátíme ho
+           z předlohy u karty PV (data-fw-row), pokud nopCommerce nevypsal vlastní tr.reward-points. */
+        var pvBox = page.querySelector('.fw-pv[data-pv-on="1"][data-fw-row]');
+        var pvOt = page.querySelector('.totals tr.order-total');
+        if (pvBox && pvOt && pvBox.getAttribute('data-fw-row') && !pvOt.parentNode.querySelector('tr.fw-pv-row, tr.reward-points')){
+            var pvTmp = document.createElement('tbody');
+            pvTmp.innerHTML = pvBox.getAttribute('data-fw-row');
+            if (pvTmp.firstElementChild) pvOt.parentNode.insertBefore(pvTmp.firstElementChild, pvOt);
+        }
+
+        /* 1.0.84: s pluginem Hierix chybí v Celkem košíku sleva z mezisoučtu (3+1). Šablona
+           dala do souhrnu původní a opravenou částku (i s odečtem PV), použijeme je i po
+           znovunačtení souhrnu. Musí běžet před výměnou kvůli PV níže. */
+        var fwOpr = page.querySelector('.fw-celkem-oprava[data-celkem]');
+        if (fwOpr && pvOt && fwOpr.getAttribute('data-celkem')){
+            var fwOprBunka = pvOt.querySelector('.cart-total-right strong') || pvOt.querySelector('.cart-total-right .value-summary');
+            var fwOprBez = function(x){ return String(x || '').replace(/[\s\u00a0]/g, ''); };
+            if (fwOprBunka && fwOprBez(fwOprBunka.textContent) === fwOprBez(fwOpr.getAttribute('data-puvodni')))
+                fwOprBunka.textContent = fwOpr.getAttribute('data-celkem');
+        }
+
+        /* 1.0.74: nopCommerce (s pluginem Hierix) poslal Celkem bez platby PV body. Šablona dala
+           do karty PV starou a novou částku; starou vyměníme za novou, i po znovunačtení souhrnu. */
+        var pvKarta = page.querySelector('.fw-pv[data-pv-on="1"][data-pv-celkem]');
+        if (pvKarta && pvOt && pvKarta.getAttribute('data-pv-celkem')){
+            var pvBunka = pvOt.querySelector('.cart-total-right strong') || pvOt.querySelector('.cart-total-right .value-summary');
+            var pvBez = function(x){ return String(x || '').replace(/[\s\u00a0]/g, ''); };
+            if (pvBunka && pvBez(pvBunka.textContent) === pvBez(pvKarta.getAttribute('data-pv-puvodni')))
+                pvBunka.textContent = pvKarta.getAttribute('data-pv-celkem');
+        }
+
+        slevaNaZbozi(page);
+        pvSouhrn(page, false);
+
+        var radekCelkem = radekPodle(/^\s*celkem\s*:/i) || page.querySelector('.totals .order-total');
+        if (!radekCelkem) return;
+
+        var cell = radekCelkem.querySelector('.cart-total-right');
+        if (!cell || cell.dataset.fmTotal) return;
+        /* Zasahujeme jen tehdy, když server částku opravdu neposlal. */
+        if (toNumber(cell.textContent) !== null) return;
+
+        var radekZbozi = najdiRadekZbozi(page) || radekPodle(/celkem za zbo[žz]/i);
+        var zbozi = hodnota(radekZbozi);
+        if (zbozi === null) return;
+
+        /* Slev může být víc najednou (3+1 na zboží a kupon na objednávku,
+           dárkový poukaz, body), proto sečteme všechny řádky se slevou
+           nebo zápornou částkou. Dřív se odečítal jen první z nich. */
+        var sleva = 0, platbaBody = 0;
+        page.querySelectorAll('.totals tr').forEach(function(tr){
+            if (tr === radekCelkem || tr === radekZbozi || tr.classList.contains('fm-points-row') || tr.classList.contains('fw-sleva-celkem') || jePV(tr)) return;
+            var v = hodnota(tr);
+            if (v === null) return;
+            /* Platba PV body (řádek z šablony košíku, od 1.76.0) snižuje částku
+               k úhradě, ale ne hodnotu PV bodů za nákup, proto ji držíme zvlášť. */
+            if (tr.classList.contains('fw-pv-row')) { platbaBody += Math.abs(v); return; }
+            if (v < 0 || tr.matches('.order-subtotal-discount, .discount-total')) sleva += Math.abs(v);
+        });
+        var celkem = Math.max(0, zbozi - sleva - platbaBody);
+
+        cell.dataset.fmTotal = '1';
+        cell.innerHTML =
+            '<span class="fm-total-value">' + format(celkem) + '</span>' +
+            (dopravaZdarma() ? '' : '<span class="fm-total-note">' + fwT('+ doprava') + '</span>');
+
+        /* Za dárek body nenáleží — jeho cenu proto ze základu odečteme.
+           Na částce k úhradě se to neprojeví, tu zákazník platí celou. */
+        var darky = await hodnotaDarku();
+        doplnitBody(Math.max(0, zbozi - sleva - darky));
+    }
+
+    /* PV body objednávky ("PV body objednávky: N PV", dřív "Hodnota PV bodů").
+       Přepočet odpovídá nastavení Konfigurace → Věrnostní body:
+       za každých POINTS_PER_AMOUNT Kč náleží POINTS_AWARDED bodů. */
+    var POINTS_PER_AMOUNT = 10;
+    var POINTS_AWARDED    = 1;
+    var POINTS_LABEL      = fwT('PV body objednávky') + ':';
+    var POINTS_UNIT       = 'PV';
+
+    /* 1.170.0: PV body objednávky z PV produktů v košíku (Fermatigo.Pv.Demo.<Id>),
+       bez kusů zdarma z akce 3+1. Bez PV produktů null (počítá se z ceny nebo
+       se převezme číslo od serveru). */
+    function bodyZProduktu(){
+        if (typeof window.fmPvKosik !== 'number') return null;
+        var body = window.fmPvKosik;
+        /* 1.0.36: plugin 3+1 s volbou „Za kus zdarma nepočítat PV body“ předá kusy zdarma (Id produktu → kusy),
+           za ně se PV produktu odečte */
+        /* košík si kusy zdarma zapamatuje, pokladna (bez widgetu 3+1) je převezme */
+        var zdarma = window.fmTpoPvZdarma;
+        try {
+            if (zdarma && document.querySelector('.shopping-cart-page')) sessionStorage.setItem('fw_tpo_pv_zdarma', JSON.stringify(zdarma));
+            else if (!zdarma && document.querySelector('.shopping-cart-page')) sessionStorage.removeItem('fw_tpo_pv_zdarma');
+            else if (!zdarma) zdarma = JSON.parse(sessionStorage.getItem('fw_tpo_pv_zdarma') || 'null');
+        } catch (e) {}
+        zdarma = zdarma || {};
+        var pvKus = window.fmPvProdukty || {};
+        Object.keys(zdarma).forEach(function (id) { body -= (pvKus[id] || 0) * (zdarma[id] || 0); });
+        return Math.max(0, body);
+    }
+
+    /* 1.170.0: jeden řádek „PV body objednávky: N PV“ všude, kde je souhrn ceny
+       (košík, pokladna, potvrzení). nopCommerce po návratu z pokladny vypíše
+       vlastní řádek tr.earn-reward-points (dřív „Váš výdělek: N bodů“, počítaný
+       jen z ceny): ten převezmeme, přejmenujeme a dosadíme PV z produktů. */
+    function radekPV(totals, body){
+        var earn = totals.querySelector('tr.earn-reward-points');
+        var nas = totals.querySelector('tr.fm-points-row:not(.earn-reward-points)');
+        if (earn && nas){ nas.parentNode.removeChild(nas); nas = null; }
+        if (body === null && earn){
+            var cislo = (earn.querySelector('.cart-total-right') || earn).textContent.replace(/[^\d]/g, '');
+            body = cislo ? parseInt(cislo, 10) : null;
+        }
+        if (body === null) return;
+        var tr = earn || nas;
+        if (!(body >= 1)){
+            if (tr && tr.style.display !== 'none') tr.style.display = 'none';
+            return;
+        }
+        if (!tr){
+            var radekCelkem = totals.querySelector('.order-total');
+            if (!radekCelkem) return;
+            tr = document.createElement('tr');
+            tr.innerHTML = '<td class="cart-total-left"><label></label></td><td class="cart-total-right"><span class="value-summary"></span></td>';
+            radekCelkem.parentNode.insertBefore(tr, radekCelkem);
+        }
+        if (!tr.classList.contains('fm-points-row')) tr.classList.add('fm-points-row');
+        if (tr.style.display === 'none') tr.style.display = '';
+        var lab = tr.querySelector('.cart-total-left label') || tr.querySelector('.cart-total-left');
+        var val = tr.querySelector('.cart-total-right .value-summary') || tr.querySelector('.cart-total-right span') || tr.querySelector('.cart-total-right');
+        var text = body + ' ' + POINTS_UNIT;
+        if (lab && lab.textContent !== POINTS_LABEL) lab.textContent = POINTS_LABEL;
+        if (val && val.textContent !== text) val.textContent = text;
+    }
+
+    /* 1.0.50: zkušební PV vypnuté (akce 3+1 2.5.0): PV body objednávky jen z pluginu od IT.
+       Ten v souhrnu košíku vypisuje vlastní řádek „Hodnota PV bodů: N PV“ (i v samostatné tabulce),
+       ten převezmeme a přejmenujeme, náš i jádrový řádek (tr.earn-reward-points) schováme.
+       Bez řádku od IT se PV body objednávky neukazují (jádrový řádek počítá body z ceny, ne PV). */
+    function pvJenIT(){
+        document.querySelectorAll('.shopping-cart-page .totals, .opc .order-summary-content .totals, .order-confirm-page .totals').forEach(function (box) {
+            var it = null;
+            box.querySelectorAll('tr').forEach(function (tr) {
+                if (it || tr.classList.contains('earn-reward-points') || (tr.classList.contains('fm-points-row') && !tr.classList.contains('fw-pv-it'))) return;
+                var r = tr.querySelector('.cart-total-right');
+                if (r && /^\s*\d[\d\s .]*\s*PV\s*$/i.test(r.textContent)) it = tr;
+            });
+            box.querySelectorAll('tr.fm-points-row:not(.fw-pv-it), tr.earn-reward-points').forEach(function (tr) {
+                if (tr !== it && tr.style.display !== 'none') tr.style.display = 'none';
+            });
+            if (!it) return;
+            if (!it.classList.contains('fw-pv-it')) it.classList.add('fm-points-row', 'fw-pv-it');
+            var lab = it.querySelector('.cart-total-left label') || it.querySelector('.cart-total-left');
+            if (lab && lab.textContent !== POINTS_LABEL) lab.textContent = POINTS_LABEL;
+        });
+    }
+
+    /* 1.0.63: PV body košíku z pluginu Hierix od IT (PV.Total zákazníka, už bez kusů zdarma; viz plugin 3+1 2.9.1).
+       Mají přednost před vším ostatním: šablona je nepočítá, jen převezme. Řádek od IT
+       schováme, ukážeme jeden řádek „PV body objednávky“. */
+    function pvZeServeru(){
+        if (typeof window.fmPvIt !== 'number') return false;
+        document.querySelectorAll('.totals tr:not(.fm-points-row)').forEach(function (tr) {
+            if ((jePV(tr) || tr.classList.contains('earn-reward-points')) && tr.style.display !== 'none') tr.style.display = 'none';
+        });
+        document.querySelectorAll('.shopping-cart-page .totals table, .opc .order-summary-content .totals table, .order-confirm-page .totals table').forEach(function (t) {
+            radekPVIt(t, window.fmPvIt);
+        });
+        return true;
+    }
+    function radekPVIt(totals, body){
+        var tr = totals.querySelector('tr.fm-points-row.fw-pv-server');
+        if (!tr){
+            var radekCelkem = totals.querySelector('.order-total');
+            if (!radekCelkem) return;
+            tr = document.createElement('tr');
+            tr.className = 'fm-points-row fw-pv-server';
+            tr.innerHTML = '<td class="cart-total-left"><label></label></td><td class="cart-total-right"><span class="value-summary"></span></td>';
+            radekCelkem.parentNode.insertBefore(tr, radekCelkem);
+        }
+        totals.querySelectorAll('tr.fm-points-row:not(.fw-pv-server)').forEach(function (r) { if (r.style.display !== 'none') r.style.display = 'none'; });
+        var lab = tr.querySelector('label');
+        var val = tr.querySelector('.value-summary');
+        var text = String(body).replace('.', ',') + ' ' + POINTS_UNIT;
+        if (lab && lab.textContent !== POINTS_LABEL) lab.textContent = POINTS_LABEL;
+        if (val && val.textContent !== text) val.textContent = text;
+        /* 1.0.68: řádek se ukáže až po výpočtu z pluginu (PV.Total od Hierixu nezapočítává produkty mimo akci 3+1) */
+        var skryt = !(body > 0) || !window.fmPvOvereno;
+        if (skryt !== (tr.style.display === 'none')) tr.style.display = skryt ? 'none' : '';
+    }
+    /* po změně košíku (bez obnovení stránky) načteme PV od IT znovu */
+    var pvCasovac = null;
+    function pvNacist(hned){
+        if (typeof window.fmPvIt !== 'number') return;
+        clearTimeout(pvCasovac);
+        pvCasovac = setTimeout(function () {
+            function hotovo(){ window.fmPvOvereno = true; pvZeServeru(); }
+            fetch('/plugins/tpo/pv', { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (d && typeof d.body === 'number') window.fmPvIt = d.body;
+                    hotovo();
+                }).catch(hotovo);
+        }, hned ? 0 : 400);
+    }
+    function pvHlidat(){
+        if (!window.jQuery || pvHlidat.hotovo) return;
+        pvHlidat.hotovo = true;
+        jQuery(document).ajaxComplete(function (e, xhr, s) {
+            if (s && s.url && /updatecart|removefromcart|shoppingcart|checkout|applydiscount|removediscount|addproducttocart/i.test(s.url)) pvNacist();
+        });
+    }
+    pvHlidat();
+    pvNacist(true);
+    document.addEventListener('DOMContentLoaded', pvHlidat);
+    window.addEventListener('load', pvHlidat);
+
+    function pvVsude(){
+        if (pvZeServeru()) return;
+        if (window.fmPvDemoZap === false) { pvJenIT(); return; }
+        var body = bodyZProduktu();
+        /* 1.0.51: zkušební PV zapnuté: řádek PV od pluginu IT schováme, ať nejsou dva různé */
+        if (body !== null) document.querySelectorAll('.totals tr:not(.fm-points-row):not(.earn-reward-points)').forEach(function (tr) {
+            if (jePV(tr) && tr.style.display !== 'none') tr.style.display = 'none';
+        });
+        document.querySelectorAll('.shopping-cart-page .totals table, .opc .order-summary-content .totals table, .order-confirm-page .totals table').forEach(function (t) {
+            radekPV(t, body);
+        });
+    }
+
+    /* Bez PV produktů: body z celkové ceny podle Konfigurace → Věrnostní body
+       (za každých POINTS_PER_AMOUNT Kč POINTS_AWARDED bodů). */
+    function doplnitBody(celkem){
+        if (pvZeServeru()) return;
+        if (window.fmPvDemoZap === false) { pvJenIT(); return; }
+        var totals = document.querySelector('.shopping-cart-page .totals table');
+        if (!totals) return;
+        var body = bodyZProduktu();
+        if (body === null){
+            /* částka je v měně zákazníka, body se počítají z částky v hlavní měně obchodu */
+            var kurz = window.fmKurz > 0 ? window.fmKurz : 1;
+            body = Math.floor(Math.round(celkem / kurz) / POINTS_PER_AMOUNT) * POINTS_AWARDED;
+        }
+        radekPV(totals, body);
+    }
+
+    /* Při dopravě zdarma nemá smysl psát "Vypočteno v dalším kroku",
+       do řádku Doprava napíšeme rovnou "Zdarma". Jen když server částku
+       neposlal; spočítanou cenu dopravy (i 0 Kč) necháváme beze změny. */
+    function dopravaRadek(){
+        var radek = document.querySelector('.shopping-cart-page .totals tr.shipping-cost');
+        if (!radek) return;
+        var cell = radek.querySelector('.cart-total-right');
+        if (!cell) return;
+        var zdarma = dopravaZdarma();
+        if (cell.dataset.fmZdarma === '1'){
+            if (!zdarma){ cell.innerHTML = cell.dataset.fmPuvodni || ''; delete cell.dataset.fmZdarma; }
+            return;
+        }
+        if (!zdarma || toNumber(cell.textContent) !== null) return;
+        /* Při návratu (doprava přestane být zdarma) ukážeme zástupný text. */
+        cell.dataset.fmPuvodni = cell.dataset.fmShipStub ? cell.innerHTML : '<span style="font-style:italic;color:#6B7280;font-weight:500;">' + fwT('Vypočteno v dalším kroku') + '</span>';
+        cell.dataset.fmZdarma = '1';
+        cell.innerHTML = '<span class="fm-doprava-zdarma">' + fwT('Zdarma') + '</span>';
+    }
+
+    /* 1.0.51: akce 3+1 2.6.0 předá částku své slevy (window.fmTpoSleva). Když slevu vypíše jiný
+       výpočet jako slevu z celé objednávky (tr.discount-total „Sleva“, např. na betě s pluginem od IT)
+       a řádek „Sleva 3+1“ chybí, řádek se stejnou částkou přejmenujeme na „Sleva 3+1“.
+       Pokladna widget 3+1 nemá, částku si pamatuje z košíku. */
+    function slevaTpo(){
+        var s = window.fmTpoSleva, kosik = !!document.querySelector('.shopping-cart-page');
+        try {
+            if (s && kosik) sessionStorage.setItem('fw_tpo_sleva', JSON.stringify(s));
+            else if (!s && kosik) sessionStorage.removeItem('fw_tpo_sleva');
+            else if (!s) s = JSON.parse(sessionStorage.getItem('fw_tpo_sleva') || 'null');
+        } catch (e) {}
+        if (!s || !(s.castka > 0)) return;
+        var text = fwT('Sleva 3+1') + ':';
+        document.querySelectorAll('.shopping-cart-page .totals, .opc .order-summary-content .totals, .order-confirm-page .totals').forEach(function (box) {
+            if (box.querySelector('tr.order-subtotal-discount')) return;
+            var tr = box.querySelector('tr.discount-total');
+            var v = hodnota(tr);
+            if (v === null || Math.abs(Math.abs(v) - s.castka) > 0.011) return;
+            var lab = tr.querySelector('.cart-total-left label') || tr.querySelector('.cart-total-left');
+            if (lab && lab.textContent !== text) lab.textContent = text;
+        });
+    }
+
+    /* 1.0.66: slevy v souhrnu ceny pod sebou hned pod „Celkem za zboží“ (sleva na zboží, 3+1, kupon…),
+       u dvou a víc slev pod nimi řádek „Sleva celkem“. Doprava, PV body a Celkem až za nimi.
+       Platba PV body, dárkový poukaz a body nopCommerce nejsou sleva, zůstávají na svém místě.
+       Řádek „Sleva celkem“ je jen součet, do výpočtu Celkem se nepočítá. */
+    function jeSleva(tr){
+        if (tr.style.display === 'none' || tr.classList.contains('fw-sleva-celkem') || tr.classList.contains('fm-points-row') || jePV(tr)) return false;
+        if (tr.matches('.order-total, .shipping-cost, .tax-value, .tax-rate, .fw-pv-row, .reward-points, .giftcard-summary, .gift-card-summary, .earn-reward-points')) return false;
+        if (tr.matches('.order-subtotal-discount, .discount-total, .fm-sleva-zbozi')) return true;
+        var v = hodnota(tr);
+        return v !== null && v < 0;
+    }
+    function slevyCelkem(){
+        document.querySelectorAll('.shopping-cart-page .totals table, .opc .order-summary-content .totals table, .order-confirm-page .totals table, .order-details-page .total-info table').forEach(function (t) {
+            var radekZbozi = najdiRadekZbozi(t.closest('.totals, .total-info') || t);
+            if (!radekZbozi || radekZbozi.closest('table') !== t) return;
+            var slevy = Array.prototype.filter.call(t.querySelectorAll('tr'), jeSleva);
+            var soucet = t.querySelector('tr.fw-sleva-celkem');
+            /* pořadí: zboží, slevy (v původním pořadí), Sleva celkem */
+            var za = radekZbozi;
+            slevy.forEach(function (tr) {
+                if (za.nextElementSibling !== tr) za.parentNode.insertBefore(tr, za.nextElementSibling);
+                za = tr;
+            });
+            if (slevy.length < 2) { if (soucet) soucet.parentNode.removeChild(soucet); return; }
+            var suma = 0;
+            slevy.forEach(function (tr) { var v = hodnota(tr); if (v !== null) suma += Math.abs(v); });
+            suma = Math.round(suma * 100) / 100;
+            if (!soucet) {
+                soucet = document.createElement('tr');
+                soucet.className = 'fw-sleva-celkem';
+                soucet.innerHTML = '<td class="cart-total-left"><label></label></td><td class="cart-total-right"><span class="value-summary"></span></td>';
+            }
+            if (za.nextElementSibling !== soucet) za.parentNode.insertBefore(soucet, za.nextElementSibling);
+            var lab = soucet.querySelector('label'), val = soucet.querySelector('.value-summary');
+            var popisek = fwT('Sleva celkem') + ':', text = '-' + format(suma);
+            if (lab.textContent !== popisek) lab.textContent = popisek;
+            if (val.textContent !== text) val.textContent = text;
+        });
+    }
+
+    function spustit(){ doplnit(); dopravaRadek(); pvVsude(); slevaTpo(); slevyCelkem(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spustit);
+    else spustit();
+    window.addEventListener('load', spustit);
+    new MutationObserver(function(m){
+        for (var i = 0; i < m.length; i++) if (m[i].addedNodes && m[i].addedNodes.length) { spustit(); break; }
+    }).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+<script>
+/* 1.0.72: detail objednávky, prázdné řádky adresy (Fax:, okres, adresa 2) skryté, text výdejního místa sjednocený */
+(function () {
+    if (window.__fwDetailAdresa) return; window.__fwDetailAdresa = true;
+    /* starší objednávky mají text uložený v době objednání, proto převod na nové znění */
+    var VYDEJ = [
+        [/^Vyzvednout v\s+/, 'Výdejní místo: '],
+        [/^Vyzdvihnúť v\s+/, 'Výdajné miesto: '],
+        [/^Pickup at\s+/, 'Pickup point: '],
+        [/^Abholung in\s+/, 'Abholstelle: '],
+        [/^Recogida en\s+/, 'Punto de recogida: '],
+        [/^Ritiro presso\s+/, 'Punto di ritiro: '],
+        [/^Ridicare de la\s+/, 'Punct de ridicare: '],
+        [/^Retrait\s*:\s*/, 'Point de retrait : '],
+        [/^Odbiór:\s*/, 'Punkt odbioru: '],
+        [/^Átvétel:\s*/, 'Átvételi pont: '],
+        [/^Atsiėmimas:\s*/, 'Atsiėmimo punktas: '],
+        [/^Самовывоз:\s*/, 'Пункт выдачи: ']
+    ];
+    function upravit() {
+        var stranka = document.querySelector('.order-details-page');
+        if (!stranka) return;
+        stranka.querySelectorAll('.info-list > li').forEach(function (li) {
+            if (li.classList.contains('fw-prazdne')) return;
+            var t = (li.textContent || '').replace(/\s+/g, ' ').trim();
+            if (t === '' || /:$/.test(t)) li.classList.add('fw-prazdne');
+        });
+        stranka.querySelectorAll('.shipping-method .value').forEach(function (v) {
+            var t = (v.textContent || '').trim(), n = t;
+            for (var i = 0; i < VYDEJ.length && n === t; i++) n = t.replace(VYDEJ[i][0], VYDEJ[i][1]);
+            if (n !== t) v.textContent = n;
+        });
+    }
+    upravit();
+    document.addEventListener('DOMContentLoaded', upravit);
+    window.addEventListener('load', upravit);
+})();
+</script>
+<script>
+/* 1.0.86: akce 3+1, u řádku košíku s kusem zdarma štítek „1 ks zdarma (nejlevnější)“.
+   Řádky (Id řádku košíku → kusy) a text ve správném jazyce posílá plugin 3+1 od 2.11.0
+   (window.fmTpoZdarmaRadky, window.fmTpoZdarmaStitek). Bez dat štítky odebereme. */
+(function(){
+    if (window.__fwTpoStitek) return; window.__fwTpoStitek = true;
+    function oznac(){
+        var page = document.querySelector('.shopping-cart-page');
+        if (!page) return;
+        var radky = window.fmTpoZdarmaRadky || {};
+        var text = window.fmTpoZdarmaStitek || '{0} ks zdarma (nejlevnější)';
+        page.querySelectorAll('.fw-tpo-stitek').forEach(function(b){
+            if (!radky[b.getAttribute('data-id')]) b.parentNode.removeChild(b);
+        });
+        Object.keys(radky).forEach(function(id){
+            var ks = radky[id];
+            if (!ks) return;
+            var inp = page.querySelector('input[name="removefromcart"][value="' + id + '"]');
+            var row = inp && inp.closest('tr, li, .cart-item');
+            if (!row) return;
+            var cell = row.querySelector('td.product') || row.querySelector('.product');
+            if (!cell) return;
+            var b = row.querySelector('.fw-tpo-stitek');
+            if (!b){
+                b = document.createElement('span');
+                b.className = 'fw-tpo-stitek';
+                var nazev = cell.querySelector('.product-name');
+                if (nazev && nazev.parentNode === cell) cell.insertBefore(b, nazev.nextSibling); else cell.appendChild(b);
+            }
+            b.setAttribute('data-id', id);
+            b.textContent = String(text).replace('{0}', ks);
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', oznac); else oznac();
+    window.addEventListener('load', oznac);
+    if (window.jQuery) jQuery(document).ajaxComplete(function(){ setTimeout(oznac, 300); });
+})();
+</script>

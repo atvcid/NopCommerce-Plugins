@@ -1,0 +1,234 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+    var editing = Model.SlideId > 0;
+}
+
+<style>
+    .fw-hb-table img { max-width: 260px; max-height: 90px; border-radius: 4px; display: block; }
+    .fw-hb-table .fw-hb-mobile img { max-width: 70px; max-height: 90px; }
+    .fw-hb-table td { vertical-align: middle !important; }
+    .fw-hb-table .fw-hb-actions form { display: inline-block; margin: 2px; }
+    .fw-hb-off { opacity: .45; }
+    .fw-hb-help { font-size: 12px; margin-top: 6px; }
+</style>
+
+<div class="cards-group">
+
+    <div class="card card-default">
+        <div class="card-header">Bannery</div>
+        <div class="card-body">
+            <p>
+                Bannery se na úvodní stránce střídají posunem do strany, dole je ukazatel průběhu s popisky a šipky.
+                Pořadí změníte šipkami nahoru a dolů. Banner upravíte tlačítkem Upravit, formulář je pod seznamem.
+            </p>
+            @if (!Model.Slides.Any())
+            {
+                <p class="text-muted">Zatím tu není žádný banner. Přidejte první ve formuláři níže.</p>
+            }
+            else
+            {
+                <table class="table table-bordered table-hover fw-hb-table">
+                    <thead>
+                        <tr>
+                            <th>Počítač</th>
+                            <th>Mobil</th>
+                            <th>Popisek a odkaz</th>
+                            <th>Zobrazit</th>
+                            <th style="width: 260px;">Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Slides.Count; i++)
+                        {
+                            var s = Model.Slides[i];
+                            <tr class="@(s.Published ? "" : "fw-hb-off")">
+                                <td>
+                                    @if (!string.IsNullOrEmpty(s.PictureUrl))
+                                    {
+                                        <img src="@s.PictureUrl" alt="" />
+                                    }
+                                </td>
+                                <td class="fw-hb-mobile">
+                                    @if (!string.IsNullOrEmpty(s.MobilePictureUrl))
+                                    {
+                                        <img src="@s.MobilePictureUrl" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">stejný obrázek</span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@(string.IsNullOrEmpty(s.Title) ? s.AltText : s.Title)</strong><br />
+                                    <small class="text-muted">@s.LinkUrl</small>
+                                </td>
+                                <td>
+                                    @s.DeviceText<br />
+                                    <small>@s.LanguageText</small><br />
+                                    <small>@(s.Published ? "Zveřejněno" : "Skryto")</small>
+                                </td>
+                                <td class="fw-hb-actions">
+                                    <a class="btn btn-default btn-sm" href="@Url.Action("Configure", "FmHomeBanner", new { edit = s.Id })#fw-hb-form">Upravit</a>
+                                    @if (i > 0)
+                                    {
+                                        <form asp-controller="FmHomeBanner" asp-action="SlideMove" method="post">
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <input type="hidden" name="direction" value="-1" />
+                                            <button type="submit" class="btn btn-default btn-sm" title="Posunout nahoru">&uarr;</button>
+                                        </form>
+                                    }
+                                    @if (i < Model.Slides.Count - 1)
+                                    {
+                                        <form asp-controller="FmHomeBanner" asp-action="SlideMove" method="post">
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <input type="hidden" name="direction" value="1" />
+                                            <button type="submit" class="btn btn-default btn-sm" title="Posunout dolů">&darr;</button>
+                                        </form>
+                                    }
+                                    <form asp-controller="FmHomeBanner" asp-action="SlideToggle" method="post">
+                                        <input type="hidden" name="id" value="@s.Id" />
+                                        <button type="submit" class="btn btn-default btn-sm">@(s.Published ? "Skrýt" : "Zveřejnit")</button>
+                                    </form>
+                                    <form asp-controller="FmHomeBanner" asp-action="SlideDelete" method="post"
+                                          onsubmit="return confirm('Opravdu smazat tento banner? Smažou se i jeho obrázky.');">
+                                        <input type="hidden" name="id" value="@s.Id" />
+                                        <button type="submit" class="btn btn-danger btn-sm">Smazat</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <form asp-controller="FmHomeBanner" asp-action="SlideSave" method="post" id="fw-hb-form">
+        <input type="hidden" asp-for="SlideId" />
+        <div class="card card-default">
+            <div class="card-header">@(editing ? "Upravit banner" : "Přidat banner")</div>
+            <div class="card-body">
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="PictureId" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="PictureId" />
+                        <div class="text-muted fw-hb-help">
+                            JPG, PNG nebo WebP. Na počítači se banner roztáhne na celou šířku, například 1980 × 459 px.
+                            Doporučujeme WebP do 300 kB. Obrázky nad 1980 px nopCommerce při nahrání zmenší (Nastavení médií, Maximální velikost obrázku).
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="MobilePictureId" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="MobilePictureId" />
+                        <div class="text-muted fw-hb-help">
+                            Nepovinné. Na mobilu (do šířky @Model.MobileBreakpoint px) se místo obrázku pro počítač zobrazí tento.
+                            Může mít jiný rozměr, například čtverec 1080 × 1080 px nebo 1080 × 1350 px; výška banneru se přizpůsobí.
+                            Text a tlačítko držte aspoň 80 px od okrajů. Prázdné = mobil ukáže obrázek pro počítač.
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Title" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="Title" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="AltText" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="AltText" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="LinkUrl" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="LinkUrl" />
+                        <div class="text-muted fw-hb-help">Celá adresa (https://shop.fermatigo.world/trevalo-move) nebo cesta na tomto webu (/trevalo-move).</div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="OpenInNewWindow" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="OpenInNewWindow" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Device" /></div>
+                    <div class="col-md-9">
+                        <nop-select asp-for="Device" asp-items="Model.AvailableDevices" />
+                        <div class="text-muted fw-hb-help">
+                            Pro úplně jinou sadu bannerů na mobilu dejte bannerům pro počítač „Jen počítač a tablet“
+                            a přidejte mobilní bannery s volbou „Jen mobil“.
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="LanguageId" /></div>
+                    <div class="col-md-9"><nop-select asp-for="LanguageId" asp-items="Model.AvailableLanguages" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Published" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="Published" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-9 offset-md-3">
+                        <button type="submit" class="btn btn-primary">@(editing ? "Uložit banner" : "Přidat banner")</button>
+                        @if (editing)
+                        {
+                            <a class="btn btn-default" href="@Url.Action("Configure", "FmHomeBanner")">Zrušit</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <form asp-controller="FmHomeBanner" asp-action="Configure" method="post">
+        <div class="card card-default">
+            <div class="card-header">Nastavení</div>
+            <div class="card-body">
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Enabled" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="IntervalMs" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="IntervalMs" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="TransitionMs" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="TransitionMs" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="AccentColor" /></div>
+                    <div class="col-md-9">
+                        <input type="color" name="AccentColor" value="@Model.AccentColor" style="width: 80px; height: 36px; padding: 2px;" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="MobileBreakpoint" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="MobileBreakpoint" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="PauseOnHover" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="PauseOnHover" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="ShowLabels" /></div>
+                    <div class="col-md-9"><nop-editor asp-for="ShowLabels" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="WidgetZone" /></div>
+                    <div class="col-md-9">
+                        <nop-select asp-for="WidgetZone" asp-items="Model.AvailableZones" />
+                        <div class="text-muted fw-hb-help">Pokud je na stejném místě zapnutý i Swiper widget, vypněte ho, jinak budou nad sebou dva slidery.</div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-9 offset-md-3">
+                        <button type="submit" class="btn btn-primary">@T("Admin.Common.Save")</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</div>

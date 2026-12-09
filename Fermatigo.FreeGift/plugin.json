@@ -1,0 +1,13 @@
+{
+  "Group": "Fermatigo",
+  "FriendlyName": "Fermatigo Free Gift",
+  "SystemName": "Fermatigo.FreeGift",
+  "Version": "2.3.1",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.FreeGift.dll",
+  "Description": "Konfigurovatelné dárkové úrovně s podporou více jazyků a měn. Zákazník získá vždy pouze 1 dárek (1 ks) z nejvyšší dosažené úrovně; nižší se automaticky odebere. Úrovně lze nastavit zvlášť pro každý jazyk, texty banneru se překládají a částky se formátují v měně zákazníka."
+}

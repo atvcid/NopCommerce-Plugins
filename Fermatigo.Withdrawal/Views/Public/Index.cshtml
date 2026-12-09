@@ -1,0 +1,151 @@
+@model Fermatigo.Withdrawal.Models.WithdrawalModel
+@{
+    Layout = "_ColumnsOne";
+    const string P = "Plugins.Fermatigo.Withdrawal.";
+    NopHtml.AddTitleParts(T(P + "Title").Text);
+    NopHtml.AppendPageCssClassParts("html-withdrawal-page");
+    var review = Model.Step == "review";
+    string Opt() => T(P + "Optional").Text;
+}
+@functions {
+    private Microsoft.AspNetCore.Html.IHtmlContent Err(string key)
+        => Model.Errors.TryGetValue(key, out var e)
+            ? new Microsoft.AspNetCore.Html.HtmlString("<p class=\"fw-odst__chyba\" id=\"err-" + key + "\">" + System.Net.WebUtility.HtmlEncode(e) + "</p>")
+            : Microsoft.AspNetCore.Html.HtmlString.Empty;
+    private string Cls(string key) => Model.Errors.ContainsKey(key) ? "fw-odst__pole fw-odst__pole--chyba" : "fw-odst__pole";
+}
+@await Html.PartialAsync("~/Plugins/Fermatigo.Withdrawal/Views/Public/_Styles.cshtml")
+<div class="page fw-odst">
+    <div class="page-title">
+        <h1>@T(P + "Title")</h1>
+    </div>
+    <div class="page-body">
+        @if (!review)
+        {
+            <p class="fw-odst__intro">@string.Format(T(P + "Intro").Text, Model.WithdrawalDays)</p>
+            <div class="fw-odst__box fw-odst__box--info" role="note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>
+                <span>@T(P + "ReturnNote")</span>
+            </div>
+        }
+        <div class="fw-odst__karta">
+            <form method="post" action="@Url.Content("~/" + Fermatigo.Withdrawal.WithdrawalDefaults.PagePath)" asp-antiforgery="true" novalidate>
+                @if (review)
+                {
+                    @if (Model.SendFailed)
+                    {
+                        <div class="fw-odst__box fw-odst__box--chyba" role="alert">@string.Format(T(P + "SendFailed").Text, Model.StoreEmail)</div>
+                    }
+                    <h2 style="margin:0 0 6px;font-size:22px;color:#001B54">@T(P + "ReviewTitle")</h2>
+                    <p class="fw-odst__napoveda" style="margin:0 0 18px;font-size:14.5px">@T(P + "ReviewText")</p>
+                    <table class="fw-odst__souhrn">
+                        @foreach (var (label, value) in new (string, string?)[] {
+                            (T(P + "Name").Text, Model.FullName), (T(P + "Email").Text, Model.Email), (T(P + "Phone").Text, Model.Phone),
+                            (T(P + "Order").Text, Model.OrderNumber), (T(P + "OrderDate").Text, Model.OrderDate), (T(P + "Items").Text, Model.Items),
+                            (T(P + "Account").Text, Model.BankAccount), (T(P + "Reason").Text, Model.Reason) })
+                        {
+                            <tr>
+                                <th scope="row">@label</th>
+                                @if (string.IsNullOrWhiteSpace(value))
+                                {
+                                    <td class="fw-odst__prazdne">@T(P + "Mail.NotProvided")</td>
+                                }
+                                else
+                                {
+                                    <td>@value</td>
+                                }
+                            </tr>
+                        }
+                    </table>
+                    <input type="hidden" name="FullName" value="@Model.FullName" />
+                    <input type="hidden" name="Email" value="@Model.Email" />
+                    <input type="hidden" name="Phone" value="@Model.Phone" />
+                    <input type="hidden" name="OrderNumber" value="@Model.OrderNumber" />
+                    <input type="hidden" name="OrderDate" value="@Model.OrderDate" />
+                    <input type="hidden" name="Items" value="@Model.Items" />
+                    <input type="hidden" name="BankAccount" value="@Model.BankAccount" />
+                    <input type="hidden" name="Reason" value="@Model.Reason" />
+                    @if (Model.ShowCaptcha)
+                    {
+                        @if (Model.Errors.TryGetValue("Captcha", out var captchaError))
+                        {
+                            <div class="fw-odst__box fw-odst__box--chyba" role="alert">@captchaError</div>
+                        }
+                        <div class="captcha-box" style="margin:0 0 16px"><nop-captcha asp-action-name="Withdrawal" /></div>
+                    }
+                    <div class="fw-odst__tlacitka">
+                        <button type="submit" name="Step" value="confirm" class="button-1">@T(P + "Confirm")</button>
+                        <button type="submit" name="Step" value="edit" class="fw-odst__zpet">@T(P + "Edit")</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="@Cls("FullName")">
+                        <label for="FullName">@T(P + "Name")<span class="fw-odst__povinne" aria-hidden="true">*</span></label>
+                        <input type="text" id="FullName" name="FullName" value="@Model.FullName" maxlength="200" autocomplete="name" required aria-invalid="@(Model.Errors.ContainsKey("FullName") ? "true" : "false")" />
+                        @Err("FullName")
+                    </div>
+                    <div class="fw-odst__dvojice">
+                        <div class="@Cls("Email")">
+                            <label for="Email">@T(P + "Email")<span class="fw-odst__povinne" aria-hidden="true">*</span></label>
+                            <input type="email" id="Email" name="Email" value="@Model.Email" maxlength="200" autocomplete="email" inputmode="email" required aria-describedby="hint-Email" aria-invalid="@(Model.Errors.ContainsKey("Email") ? "true" : "false")" />
+                            <p class="fw-odst__napoveda" id="hint-Email">@T(P + "EmailHint")</p>
+                            @Err("Email")
+                        </div>
+                        <div class="fw-odst__pole">
+                            <label for="Phone">@T(P + "Phone")<span class="fw-odst__nep">(@Opt())</span></label>
+                            <input type="tel" id="Phone" name="Phone" value="@Model.Phone" maxlength="50" autocomplete="tel" />
+                        </div>
+                    </div>
+                    <hr class="fw-odst__oddel" />
+                    <div class="fw-odst__dvojice">
+                        <div class="@Cls("OrderNumber")">
+                            <label for="OrderNumber">@T(P + "Order")<span class="fw-odst__povinne" aria-hidden="true">*</span></label>
+                            <input type="text" id="OrderNumber" name="OrderNumber" value="@Model.OrderNumber" maxlength="100" required list="@(Model.CustomerOrders.Count > 0 ? "fw-odst-objednavky" : null)" aria-describedby="hint-OrderNumber" aria-invalid="@(Model.Errors.ContainsKey("OrderNumber") ? "true" : "false")" />
+                            @if (Model.CustomerOrders.Count > 0)
+                            {
+                                <datalist id="fw-odst-objednavky">
+                                    @foreach (var (number, date) in Model.CustomerOrders)
+                                    {
+                                        <option value="@number">@date</option>
+                                    }
+                                </datalist>
+                            }
+                            <p class="fw-odst__napoveda" id="hint-OrderNumber">@(Model.CustomerOrders.Count > 0 ? T(P + "OrderPick").Text + ": " + string.Join(", ", Model.CustomerOrders.Take(3).Select(o => o.Number)) : T(P + "OrderHint").Text)</p>
+                            @Err("OrderNumber")
+                        </div>
+                        <div class="fw-odst__pole">
+                            <label for="OrderDate">@T(P + "OrderDate")<span class="fw-odst__nep">(@Opt())</span></label>
+                            <input type="text" id="OrderDate" name="OrderDate" value="@Model.OrderDate" maxlength="100" />
+                        </div>
+                    </div>
+                    <div class="fw-odst__pole">
+                        <label for="Items">@T(P + "Items")<span class="fw-odst__nep">(@Opt())</span></label>
+                        <textarea id="Items" name="Items" rows="3" maxlength="2000" aria-describedby="hint-Items">@Model.Items</textarea>
+                        <p class="fw-odst__napoveda" id="hint-Items">@T(P + "ItemsHint")</p>
+                    </div>
+                    <div class="fw-odst__pole">
+                        <label for="BankAccount">@T(P + "Account")<span class="fw-odst__nep">(@Opt())</span></label>
+                        <input type="text" id="BankAccount" name="BankAccount" value="@Model.BankAccount" maxlength="100" autocomplete="off" aria-describedby="hint-BankAccount" />
+                        <p class="fw-odst__napoveda" id="hint-BankAccount">@T(P + "AccountHint")</p>
+                    </div>
+                    <div class="fw-odst__pole">
+                        <label for="Reason">@T(P + "Reason")<span class="fw-odst__nep">(@Opt())</span></label>
+                        <textarea id="Reason" name="Reason" rows="4" maxlength="4000" aria-describedby="hint-Reason">@Model.Reason</textarea>
+                        <p class="fw-odst__napoveda" id="hint-Reason">@T(P + "ReasonHint")</p>
+                    </div>
+                    <div class="fw-odst__past" aria-hidden="true">
+                        <label for="Website">Web</label>
+                        <input type="text" id="Website" name="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+                    <div class="fw-odst__tlacitka">
+                        <button type="submit" name="Step" value="review" class="button-1">@T(P + "Continue")</button>
+                    </div>
+                }
+            </form>
+        </div>
+        <div class="fw-odst__box">
+            <span>@T(P + "Complaint") <a href="@Model.ComplaintUrl">@T(P + "ComplaintLink")</a></span>
+        </div>
+    </div>
+</div>

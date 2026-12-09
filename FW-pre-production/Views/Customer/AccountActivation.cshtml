@@ -1,0 +1,62 @@
+@model AccountActivationModel
+@* Fermatigo 1.0.38: stránka Aktivace účtu v designu šablony.
+   Úspěch (účet aktivován nebo už aktivní) ukáže zelenou kartu s textem, že zákazník může nakupovat,
+   a tlačítka Přihlásit se / Začít nakupovat. Neplatný odkaz ukáže upozornění a cestu dál.
+   Vlastní texty šablony se překládají slovníkem šablony (fwT) přes data-fw-t. *@
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.AccountActivation").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-account-activation-page");
+
+    var fmVysledek = Model.Result ?? "";
+    var fmUspech = fmVysledek == T("Account.AccountActivation.Activated").Text
+                   || fmVysledek == T("Account.AccountActivation.AlreadyActivated").Text;
+    var fmPokracovat = string.IsNullOrEmpty(Model.ReturnUrl) ? Url.RouteUrl("Homepage") : Model.ReturnUrl;
+    var fmPrihlaseni = Url.RouteUrl("Login");
+    var fmKontakt = Url.RouteUrl("ContactUs");
+    const string fmTextOk = "Teď už můžete nakupovat. Přihlaste se e-mailem a heslem, které jste zadali při registraci, a vyberte si z naší nabídky.";
+    const string fmTextChyba = "Odkaz pro aktivaci je neplatný nebo už byl použit. Zkuste se přihlásit, a pokud to nepůjde, napište nám.";
+}
+<div class="page account-activation-page fm-activation @(fmUspech ? "fm-activation-ok" : "fm-activation-err")">
+    <div class="fm-activation-card">
+        <div class="fm-activation-icon" aria-hidden="true">
+            @if (fmUspech)
+            {
+                <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="currentColor" opacity=".14"/><path d="M14 24.5l6.5 6.5L34 17.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            }
+            else
+            {
+                <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="currentColor" opacity=".14"/><path d="M24 14v13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="33.5" r="2.3" fill="currentColor"/></svg>
+            }
+        </div>
+        <div class="page-title">
+            <h1>@T("Account.AccountActivation")</h1>
+        </div>
+        <div class="page-body">
+            <p class="result">@fmVysledek</p>
+            <p class="fm-activation-text" data-fw-t="@(fmUspech ? fmTextOk : fmTextChyba)">@(fmUspech ? fmTextOk : fmTextChyba)</p>
+            <div class="buttons fm-activation-buttons">
+                <a href="@fmPrihlaseni" class="button-1 fm-activation-primary" data-fw-t="Přihlásit se">Přihlásit se</a>
+                @if (fmUspech)
+                {
+                    <a href="@fmPokracovat" class="fm-activation-secondary" data-fw-t="Začít nakupovat">Začít nakupovat</a>
+                }
+                else
+                {
+                    <a href="@fmKontakt" class="fm-activation-secondary" data-fw-t="Napsat nám">Napsat nám</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function(){
+    if (typeof window.fwT !== 'function') return;
+    document.querySelectorAll('.fm-activation [data-fw-t]').forEach(function(el){
+        el.textContent = window.fwT(el.getAttribute('data-fw-t'));
+    });
+})();
+</script>

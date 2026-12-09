@@ -1,0 +1,341 @@
+@model Nop.Plugin.Misc.ThreePlusOne.Models.ConfigureModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Akce 3+1 zdarma – nastavení";
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">Akce 3+1 zdarma (nejlevnější kus zdarma)</h1>
+</div>
+
+<section class="content">
+<div class="container-fluid">
+<form asp-controller="ThreePlusOne" asp-action="Configure" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="CategoryIds" id="CategoryIds" value="@Model.CategoryIds" />
+
+
+<div class="card @(Model.WidgetIsActive ? "card-success" : "card-danger")">
+    <div class="card-header"><h3 class="card-title">Diagnostika</h3></div>
+    <div class="card-body">
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Widget aktivní</label>
+            <div class="col-md-9 col-form-label">
+                @if (Model.WidgetIsActive)
+                {
+                    <span class="badge badge-success">ANO</span>
+                    <small class="text-muted d-block mt-1">Boxy v košíku a na produktu se vykreslují.</small>
+                }
+                else
+                {
+                    <span class="badge badge-danger">NE</span>
+                    <small class="text-muted d-block mt-1">
+                        Sleva se počítá správně, ale informační boxy se nevykreslí, dokud plugin není mezi
+                        aktivními widgety. Aktivuj ho tlačítkem níže (seznam Configuration &rarr; Widgets
+                        na některých instalacích tiše selže).
+                    </small>
+                    <button type="submit" class="btn btn-warning mt-2" formaction="@Url.Action("ActivateWidget", "ThreePlusOne")" formmethod="post">
+                        Aktivovat widget
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Kategorií v akci</label>
+            <div class="col-md-9 col-form-label">
+                @Model.ResolvedCategoryCount
+                @if (Model.ResolvedCategoryCount == 0)
+                {
+                    <span class="text-danger">– nevybrána žádná kategorie, akce nemá na co platit.</span>
+                }
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Kontrolní výpočet</label>
+            <div class="col-md-9 col-form-label"><code>@Model.CartDiagnostics</code></div>
+        </div>
+    </div>
+</div>
+
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Stav akce</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label font-weight-bold">Akce je aktivní</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="IsEnabled" value="true" @(Model.IsEnabled ? "checked" : "") />
+                    <input type="hidden" name="IsEnabled" value="false" />
+                    <small class="text-muted d-block mt-1">Vypnutím se sleva okamžitě přestane počítat, plugin nemusíš odinstalovat.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Zapojené kategorie</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Kategorie v akci</label>
+                <div class="col-md-9">
+                    <select id="category-picker" class="form-control" multiple size="10">
+                        @foreach (var item in Model.AvailableCategories)
+                        {
+                            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                        }
+                    </select>
+                    <small class="text-muted">Kusy ze všech vybraných kategorií se sčítají do jednoho společného počtu.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Včetně podkategorií</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="IncludeSubCategories" value="true" @(Model.IncludeSubCategories ? "checked" : "") />
+                    <input type="hidden" name="IncludeSubCategories" value="false" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Poměr akce</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Kup (ks)</label>
+                <div class="col-md-2"><input type="number" name="BuyQuantity" min="1" value="@Model.BuyQuantity" class="form-control" /></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Zdarma (ks)</label>
+                <div class="col-md-2"><input type="number" name="FreeQuantity" min="1" value="@Model.FreeQuantity" class="form-control" /></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Max. kusů zdarma / objednávka</label>
+                <div class="col-md-2"><input type="number" name="MaxFreeItemsPerOrder" min="0" value="@Model.MaxFreeItemsPerOrder" class="form-control" /></div>
+                <div class="col-md-6 col-form-label"><small class="text-muted">0 = bez limitu. Při 8 ks v košíku a poměru 3+1 jdou zdarma 2 nejlevnější kusy.</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Kupony a slevy</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Podle jaké ceny se hledá nejlevnější kus</label>
+                <div class="col-md-9">
+                    <select name="RankingPriceModeId" class="form-control" style="max-width:520px">
+                        <option value="0" selected="@(Model.RankingPriceModeId == 0)">Cena bez kuponových slev (doporučeno) – katalogové akce se počítají</option>
+                        <option value="10" selected="@(Model.RankingPriceModeId == 10)">Čistá katalogová cena – ignoruje všechny slevy</option>
+                    </select>
+                    <small class="text-muted d-block mt-1">
+                        Toto je klíčové nastavení: pořadí kusů se nikdy neurčuje podle ceny po kuponu,
+                        takže uplatnění kuponu nemůže „přehodit“ který kus jde zdarma.
+                    </small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Jaká částka se odečte</label>
+                <div class="col-md-9">
+                    <select name="CreditModeId" class="form-control" style="max-width:520px">
+                        <option value="0" selected="@(Model.CreditModeId == 0)">Cena před kuponem (doporučeno) – kupon vždy přinese úsporu navíc</option>
+                        <option value="10" selected="@(Model.CreditModeId == 10)">Skutečně placená cena kusu – kupon a 3+1 se nepřekrývají</option>
+                        <option value="20" selected="@(Model.CreditModeId == 20)">Nekombinovat s kuponem – při uplatněném kuponu se 3+1 neaplikuje</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Zobrazení</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Box v košíku</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowWidgetInCart" value="true" @(Model.ShowWidgetInCart ? "checked" : "") />
+                    <input type="hidden" name="ShowWidgetInCart" value="false" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Umístění v košíku</label>
+                <div class="col-md-9">
+                    <select name="CartWidgetZone" class="form-control" style="max-width:520px">
+                        <option value="order_summary_content_before" selected="@(Model.CartWidgetZone == "order_summary_content_before")">Nad obsahem košíku (order_summary_content_before)</option>
+                        <option value="order_summary_cart_footer" selected="@(Model.CartWidgetZone == "order_summary_cart_footer")">Pod tlačítky košíku (order_summary_cart_footer)</option>
+                        <option value="order_summary_content_deals" selected="@(Model.CartWidgetZone == "order_summary_content_deals")">U slevového kódu (order_summary_content_deals)</option>
+                        <option value="order_summary_content_after" selected="@(Model.CartWidgetZone == "order_summary_content_after")">Pod celým košíkem (order_summary_content_after)</option>
+                    </select>
+                    <small class="text-muted d-block mt-1">Každé téma má zóny jinde – když vizuál skončí na špatném místě, přepni sem jinou.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Ukázat, který produkt je zdarma</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowFreeProductName" value="true" @(Model.ShowFreeProductName ? "checked" : "") />
+                    <input type="hidden" name="ShowFreeProductName" value="false" />
+                    <small class="text-muted d-block mt-1">Zapnuto: banner napíše název produktu, který akce přiřadila zdarma, např. „COLAGENFERM 250 g máte zdarma“. Vypnuto: jen obecný text podle volby níže, bez názvu produktu.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Text bez názvu produktu</label>
+                <div class="col-md-9">
+                    <select name="FreeTextVariant" class="form-control" style="max-width:520px">
+                        <option value="0" selected="@(Model.FreeTextVariant == 0)">Jeden produkt máte zdarma (víc kusů: „2 ks máte zdarma“)</option>
+                        <option value="1" selected="@(Model.FreeTextVariant == 1)">Získali jste produkt zdarma (víc kusů: „Získali jste 2 ks zdarma“)</option>
+                    </select>
+                    <small class="text-muted d-block mt-1">Použije se, jen když je volba výše vypnutá. Překlady do dalších jazyků jsou v textových zdrojích Plugins.Misc.ThreePlusOne.Public.FreeNowOne, FreeNowMany, FreeWonOne a FreeWonMany.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Používat zkušební (demo) PV body</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="UseDemoPv" value="true" @(Model.UseDemoPv ? "checked" : "") />
+                    <input type="hidden" name="UseDemoPv" value="false" />
+                    <small class="text-muted d-block mt-1">Zapnuto: šablona Fermatigo použije zkušební PV body z textových zdrojů Fermatigo.Pv.Demo a Fermatigo.Pv.Demo.&lt;Id produktu&gt; (kolečko u názvu produktu, „PV body objednávky“ v košíku a pokladně), pokud plugin s PV body (Hierix) nic nevypíše. Vypnuto: zkušební hodnoty se nepoužijí a PV body se berou jen z pluginu Hierix (na produktu „Hodnota PV bodů: N PV“, v souhrnu košíku jeho řádek s PV). Odečet PV za kusy zdarma (volba níže) umí šablona jen se zkušebními PV body, s pluginem Hierix záleží na jeho výpočtu.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Štítek PV na fotce v katalogu</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowPvBadgeInCatalog" value="true" @(Model.ShowPvBadgeInCatalog ? "checked" : "") />
+                    <input type="hidden" name="ShowPvBadgeInCatalog" value="false" />
+                    <small class="text-muted d-block mt-1">Zapnuto: šablona Fermatigo ukáže vpravo dole na fotce produktu v katalogu (kategorie, vyhledávání, úvodní stránka, související produkty) štítek s hodnotou PV bodů, např. „22 PV“. Hodnotu bere z pluginu s PV body (Hierix), jinak ze zkušebních PV (volba výše). Produkt bez hodnoty PV štítek nemá. Na stránce produktu zůstává PV v kolečku vedle názvu.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Ignorovat 3+1 jiného pluginu</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="IgnoreOtherOrderTotalDiscount" value="true" @(Model.IgnoreOtherOrderTotalDiscount ? "checked" : "") />
+                    <input type="hidden" name="IgnoreOtherOrderTotalDiscount" value="false" />
+                    <small class="text-muted d-block mt-1">Zapnuto (doporučeno): když v košíku platí akce 3+1 tohoto pluginu, nepoužije se sleva z celé objednávky, kterou přidává jiný plugin s výpočtem objednávky (Hierix počítá vlastní 3+1, v souhrnu jako řádek „Sleva“). Jinak by se 3+1 odečetla dvakrát. Vynechá se jen sleva stejně velká jako naše sleva 3+1, jiné slevy z celé objednávky (i od jiného pluginu) a kupony nopCommerce platí dál.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Za kus zdarma nepočítat PV body</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ExcludeFreeItemsFromPv" value="true" @(Model.ExcludeFreeItemsFromPv ? "checked" : "") />
+                    <input type="hidden" name="ExcludeFreeItemsFromPv" value="false" />
+                    <small class="text-muted d-block mt-1">Zapnuto: za produkt, který zákazník v akci dostal zdarma, se PV body nezapočítají. V souhrnu košíku se od hodnoty PV bodů odečte hodnota PV toho produktu (např. 4 ks po 22 PV, jeden zdarma: 66 PV). Plugin předá stránce, který produkt a kolik kusů je zdarma, odečet provede šablona Fermatigo.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Při platbě PV body doplatit aspoň</label>
+                <div class="col-md-2"><div class="input-group"><input type="number" name="MinimumPaymentWithRewardPoints" value="@Model.MinimumPaymentWithRewardPoints.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control" step="0.01" min="0" /><div class="input-group-append"><span class="input-group-text">@Model.PrimaryCurrencyCode</span></div></div></div>
+                <div class="col-md-7 col-form-label">
+                    <small class="text-muted d-block">@Model.PrimaryCurrencyCode (hlavní měna obchodu, s DPH). Když zákazník platí PV body, musí vždy tuto částku doplatit jinou platební metodou (např. kartou). Počet PV bodů, které jde na objednávku použít, se podle toho sníží; u objednávky do této částky se PV body použít nedají. 0 = bez omezení. Platí pro košík, pokladnu i uloženou objednávku.</small>
+                </div>
+            </div>
+            @if (Model.CurrencyMinimums.Any())
+            {
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Doplatek v ostatních měnách</label>
+                    <div class="col-md-9">
+                        <table class="table table-sm table-bordered" style="max-width:560px">
+                            <thead><tr><th>Měna</th><th style="width:180px">Doplatit aspoň</th><th>Prázdné = přepočet kurzem</th></tr></thead>
+                            <tbody>
+                            @for (var i = 0; i < Model.CurrencyMinimums.Count; i++)
+                            {
+                                var cm = Model.CurrencyMinimums[i];
+                                <tr class="@(cm.Published ? "" : "text-muted")">
+                                    <td><strong>@cm.Code</strong> @cm.Name@(cm.Published ? "" : " (nepublikovaná)")<input type="hidden" name="CurrencyMinimums[@i].Code" value="@cm.Code" /></td>
+                                    <td><div class="input-group input-group-sm"><input type="number" name="CurrencyMinimums[@i].Amount" value="@(cm.Amount.HasValue ? cm.Amount.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" class="form-control" step="0.01" min="0" placeholder="@cm.Converted.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" /><div class="input-group-append"><span class="input-group-text">@cm.Code</span></div></div></td>
+                                    <td><small class="text-muted">@cm.Converted.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) @cm.Code</small></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                        <small class="text-muted d-block">Částka v měně, ve které zákazník nakupuje (např. 4 EUR). Nevyplněné pole: platí částka z hlavní měny přepočtená aktuálním kurzem (šedé číslo). 0 = v této měně bez omezení.</small>
+                    </div>
+                </div>
+            }
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Upozornit pulzem</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="PulseWhenEligible" value="true" @(Model.PulseWhenEligible ? "checked" : "") />
+                    <input type="hidden" name="PulseWhenEligible" value="false" />
+                    <small class="text-muted d-block mt-1">Když má zákazník v košíku zboží z akce a ještě na kus zdarma nedosáhl, banner jemně pulzuje. Po splnění nároku pulz ustane.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Doprava zdarma jako text</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="RewriteShippingRow" value="true" @(Model.RewriteShippingRow ? "checked" : "") />
+                    <input type="hidden" name="RewriteShippingRow" value="false" />
+                    <small class="text-muted d-block mt-1">V souhrnu košíku přepíše „Vypočteno v dalším kroku" na text níže, když zákazník na dopravu zdarma dosáhl.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Text u dopravy zdarma</label>
+                <div class="col-md-2"><input type="text" name="FreeShippingLabel" value="@Model.FreeShippingLabel" class="form-control" /></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Vlastní hranice dopravy zdarma</label>
+                <div class="col-md-2"><input type="number" name="FreeShippingThreshold" value="@Model.FreeShippingThreshold" class="form-control" step="0.01" min="0" /></div>
+                <div class="col-md-7 col-form-label"><small class="text-muted">0 = řídit se jen nastavením nopu (Shipping settings → Free shipping over X). Vyplňte jen tehdy, když práh drží jiný plugin.</small></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Selektor buňky s dopravou</label>
+                <div class="col-md-3"><input type="text" name="ShippingRowSelector" value="@Model.ShippingRowSelector" class="form-control" /></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Usadit vedle prvku (CSS selektor)</label>
+                <div class="col-md-3"><input type="text" name="PlacementSelector" value="@Model.PlacementSelector" class="form-control" placeholder=".fsp-widget" /></div>
+                <div class="col-md-2">
+                    <select name="PlacementMode" class="form-control">
+                        <option value="before" selected="@(Model.PlacementMode != "after")">před něj</option>
+                        <option value="after" selected="@(Model.PlacementMode == "after")">za něj</option>
+                    </select>
+                </div>
+                <div class="col-md-4 col-form-label"><small class="text-muted">Blok se po načtení přesune k tomuto prvku. Výchozí <code>.fsp-widget</code> = blok dopravy zdarma. Prázdné pole = nechat tam, kam ho posadila zóna.</small></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Box na detailu produktu</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowWidgetOnProductPage" value="true" @(Model.ShowWidgetOnProductPage ? "checked" : "") />
+                    <input type="hidden" name="ShowWidgetOnProductPage" value="false" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Popisek řádku slevy</label>
+                <div class="col-md-4"><input type="text" name="SubTotalDiscountLabel" value="@Model.SubTotalDiscountLabel" class="form-control" /></div>
+                <div class="col-md-5 col-form-label"><small class="text-muted">Text u slevy v souhrnu košíku, v checkoutu a na detailu objednávky.</small></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Diagnostika v HTML zdroji</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="EmitDiagnostics" value="true" @(Model.EmitDiagnostics ? "checked" : "") />
+                    <input type="hidden" name="EmitDiagnostics" value="false" />
+                    <small class="text-muted d-block mt-1">Vypíše do zdroje stránky neviditelný komentář s tím, proč se box (ne)zobrazil.</small>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Akcentová barva</label>
+                <div class="col-md-2"><input type="text" name="AccentColor" value="@Model.AccentColor" class="form-control" /></div>
+                <div class="col-md-7 col-form-label"><small class="text-muted">Splněné kroky a ikona v hlavičce. Výchozí <code>#A6CE38</code> = zelená z webu.</small></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Barva textu a obrysů</label>
+                <div class="col-md-2"><input type="text" name="InkColor" value="@Model.InkColor" class="form-control" /></div>
+                <div class="col-md-7 col-form-label"><small class="text-muted">Výchozí <code>#001B54</code> = tmavě modrá z webu.</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-md-9 offset-md-3">
+            <button type="submit" class="btn btn-primary">Uložit</button>
+        </div>
+    </div>
+</form>
+</div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var picker = document.getElementById('category-picker');
+        var hidden = document.getElementById('CategoryIds');
+        if (!picker || !hidden) return;
+        function sync() {
+            hidden.value = Array.from(picker.selectedOptions).map(function (o) { return o.value; }).join(',');
+        }
+        picker.addEventListener('change', sync);
+    });
+</script>

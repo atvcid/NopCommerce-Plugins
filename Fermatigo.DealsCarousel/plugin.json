@@ -1,0 +1,13 @@
+{
+  "Group": "Fermatigo",
+  "FriendlyName": "Fermatigo Zrovna v akci",
+  "SystemName": "Fermatigo.DealsCarousel",
+  "Version": "2.1.0",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.DealsCarousel.dll",
+  "Description": "Na úvodní stránce zobrazí karusel karet produktů z vybrané kategorie, například Zrovna v akci. V nastavení se volí nadpis, kategorie, počet produktů a umístění."
+}

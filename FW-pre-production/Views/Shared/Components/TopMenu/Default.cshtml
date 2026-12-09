@@ -1,0 +1,66 @@
+@model TopMenuModel
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Topics
+
+@*
+    Varianta pro nopCommerce 4.80.
+    Styly i skripty sablony jsou napsane na HTML hlavniho menu z 4.90
+    (nav.menu-container > .menu > .menu__item > .menu__link). Ve 4.80 kresli listu
+    komponenta TopMenu se starym HTML (ul.top-menu), proto ji zde prekreslujeme
+    stejnou strukturou jako 4.90.
+
+    Obsah odpovida menu na instanci 4.90: kategorie a stranky zarazene do horniho
+    menu. Vychozi polozky 4.80 (Uvod, Nove produkty, Hledat, Muj ucet, Blog,
+    Napiste nam) se nevykresluji; Blog a Muj ucet doplnuji skripty sablony.
+*@
+
+@functions {
+    async Task CategoryItem(CategorySimpleModel category)
+    {
+        var url = Url.RouteUrl<Category>(new { SeName = category.SeName });
+        var children = category.SubCategories.Where(x => x.IncludeInTopMenu).ToList();
+
+        if (children.Any())
+        {
+            <div class="menu__item menu-dropdown" role="menuitem">
+                <div class="menu__item-toggle" aria-haspopup="menu" tabindex="-1">
+                    <a href="@url" aria-expanded="false" aria-haspopup="menu" role="button" class="menu__link" tabindex="0">@category.Name</a>
+                </div>
+                <div class="menu__list-view" role="menu" aria-label="@category.Name">
+                    @foreach (var child in children)
+                    {
+                        await CategoryItem(child);
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="menu__item" role="menuitem">
+                <a href="@url" role="button" class="menu__link" tabindex="0">@category.Name</a>
+            </div>
+        }
+    }
+}
+
+<nav class="menu-container menu-dropdown">
+    <div id="menu-1" class="menu__toggle" role="button">Menu</div>
+    <div role="menu" class="menu" aria-labelledby="menu-1">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMenuBefore, additionalData = Model })
+        @if (!Model.UseAjaxMenu)
+        {
+            foreach (var category in Model.Categories.Where(x => x.IncludeInTopMenu))
+            {
+                await CategoryItem(category);
+            }
+        }
+        @foreach (var topic in Model.Topics)
+        {
+            <div class="menu__item" role="menuitem">
+                <a href="@(Url.RouteUrl<Topic>(new { SeName = topic.SeName }))" role="button" class="menu__link" tabindex="0">@topic.Name</a>
+            </div>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMenuAfter, additionalData = Model })
+    </div>
+</nav>

@@ -1,0 +1,13 @@
+{
+  "Group": "Fermatigo",
+  "FriendlyName": "Fermatigo odstoupení od smlouvy",
+  "SystemName": "Fermatigo.Withdrawal",
+  "Version": "2.1.1",
+  "SupportedVersions": [
+    "4.80"
+  ],
+  "Author": "Tom Tomčo",
+  "DisplayOrder": 1,
+  "FileName": "Fermatigo.Withdrawal.dll",
+  "Description": "Tlačítko a formulář pro odstoupení od smlouvy podle § 1830a občanského zákoníku (směrnice EU 2023/2673): stránka /odstoupeni-od-smlouvy ve dvou krocích (vyplnit, potvrdit), e-mail správci a potvrzení o přijetí zákazníkovi s kopií odstoupení a datem a časem odeslání. U nalezené objednávky zapíše interní poznámku. Od 2.1.0 i storno nezaplacené objednávky zákazníkem: tlačítko Stornovat v Moje objednávky, storno stejně jako Zrušit objednávku v administraci, e-mail e-shopu."
+}

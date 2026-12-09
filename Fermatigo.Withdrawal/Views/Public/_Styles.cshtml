@@ -1,0 +1,49 @@
+<style>
+.fw-odst,.page.fw-odst{max-width:760px!important;width:100%!important;margin:0 auto 48px!important;padding:0 16px!important;box-sizing:border-box!important}
+.fw-odst .page-body{max-width:none!important;padding:0!important}
+.fw-odst .page-title{text-align:center;margin-bottom:12px}
+.fw-odst__intro{max-width:620px;margin:0 auto 28px;text-align:center;font-size:16px;line-height:1.6;color:#374151}
+.fw-odst__karta{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(0,27,84,.04),0 6px 16px rgba(0,27,84,.06),0 16px 32px rgba(0,27,84,.04);padding:32px 36px;text-align:left}
+.fw-odst__pole{margin:0 0 20px}
+.fw-odst__pole label{display:block!important;width:auto!important;margin:0 0 8px!important;font-weight:600!important;font-size:14px!important;color:#001B54!important;text-align:left!important}
+.fw-odst__pole label .fw-odst__nep{font-weight:400;color:#6B7280;font-size:13px;margin-left:6px}
+.fw-odst__pole label .fw-odst__povinne{color:#B42318;margin-left:2px}
+.fw-odst__pole input,.fw-odst__pole textarea{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;height:auto!important;min-height:48px;margin:0!important;padding:12px 22px!important;border:1px solid #E3DED1!important;border-radius:100px!important;background:#fff!important;box-shadow:0 4px 14px rgba(0,27,84,.06)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px!important;color:#001B54!important;text-align:left!important;transition:border-color .15s,box-shadow .15s}
+.fw-odst__pole textarea{min-height:110px;border-radius:22px!important;padding:14px 22px!important;resize:vertical;line-height:1.5}
+.fw-odst__pole input:focus,.fw-odst__pole textarea:focus{outline:none!important;border-color:#001B54!important;box-shadow:0 0 0 3px rgba(0,27,84,.10),0 4px 14px rgba(0,27,84,.08)!important}
+.fw-odst__napoveda{text-align:left;margin:7px 4px 0;font-size:13px;line-height:1.45;color:#6B7280}
+.fw-odst__chyba{text-align:left;margin:7px 4px 0;font-size:13.5px;font-weight:600;color:#B42318}
+.fw-odst__pole--chyba input,.fw-odst__pole--chyba textarea{border-color:#B42318!important}
+.fw-odst__dvojice{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.fw-odst__oddel{border:0;border-top:1px solid #ECE7DA;margin:8px 0 24px}
+.fw-odst__tlacitka{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:8px}
+.fw-odst__tlacitka .button-1{min-width:280px;min-height:54px!important;height:auto!important;padding:14px 28px!important;border:0!important;border-radius:100px!important;background:#A6CE38!important;color:#001B54!important;font-family:'Inter',system-ui,sans-serif!important;font-size:15px!important;font-weight:700!important;letter-spacing:.04em!important;text-transform:uppercase!important;line-height:1.3!important;white-space:normal!important;box-shadow:0 8px 20px rgba(166,206,56,.35)!important;cursor:pointer}
+.fw-odst__tlacitka .button-1:hover{background:#97BF2C!important}
+.fw-odst__tlacitka .button-1:focus-visible{outline:3px solid #001B54!important;outline-offset:3px}
+.fw-odst__tlacitka .fw-odst__zpet{order:-1;background:none;border:0;padding:8px 0;color:#001B54;font-weight:600;text-decoration:underline;cursor:pointer;font-size:15px}
+.fw-odst__souhrn{width:100%;border-collapse:collapse;margin:0 0 24px}
+.fw-odst__souhrn th,.fw-odst__souhrn td{padding:10px 0;border-bottom:1px solid #ECE7DA;text-align:left;vertical-align:top;font-size:15px;line-height:1.5}
+.fw-odst__souhrn th{width:42%;font-weight:500;color:#374151;padding-right:16px}
+.fw-odst__souhrn td{color:#001B54;font-weight:600;white-space:pre-line;word-break:break-word}
+.fw-odst__souhrn td.fw-odst__prazdne{color:#9CA3AF;font-weight:400;font-style:italic}
+.fw-odst__box{display:flex;gap:12px;align-items:flex-start;margin:24px 0 0;padding:14px 16px;border:1.5px solid #A6CE38;border-radius:14px;background:#F4F9E6;font-size:14.5px;line-height:1.5;color:#374151}
+.fw-odst__box a{color:#001B54;font-weight:600}
+.fw-odst__box--info{margin:0 0 24px;border-color:#C9D3E6;background:#F3F6FB;color:#001B54;text-align:left}
+.fw-odst__box--info svg{flex:0 0 22px;width:22px;height:22px;margin-top:1px;color:#001B54}
+.fw-odst__box--chyba{border-color:#F4B4AE;background:#FEF3F2;color:#7A271A;margin:0 0 20px}
+.fw-odst__hotovo{text-align:center}
+.fw-odst__hotovo-ikona{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#A6CE38;color:#001B54;display:flex;align-items:center;justify-content:center}
+.fw-odst__hotovo-ikona svg{width:32px;height:32px}
+.fw-odst__hotovo p{font-size:16px;line-height:1.6;color:#374151;margin:0 0 14px}
+.fw-odst__past{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+@@media (max-width:640px){
+  .fw-odst__karta{padding:22px 18px;border-radius:16px}
+  .fw-odst__dvojice{grid-template-columns:1fr}
+  .fw-odst__tlacitka{flex-direction:column;align-items:stretch}
+  .fw-odst__tlacitka .button-1{min-width:0;width:100%}
+  .fw-odst__tlacitka .fw-odst__zpet{order:1;text-align:center}
+  .fw-odst__souhrn th,.fw-odst__souhrn td{display:block;width:auto;padding:0}
+  .fw-odst__souhrn th{padding-top:12px;font-size:13.5px;border-bottom:0}
+  .fw-odst__souhrn td{padding-bottom:10px}
+}
+</style>

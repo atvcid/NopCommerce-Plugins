@@ -1,0 +1,73 @@
+@model Dictionary<string, object>
+@{
+    var json = System.Text.Json.JsonSerializer.Serialize(Model);
+}
+<form id="fw-storno-token" style="display:none">@Html.AntiForgeryToken()</form>
+<script>
+(function () {
+    var d = @Html.Raw(json);
+    function token() {
+        var i = document.querySelector('#fw-storno-token input[name="__RequestVerificationToken"]');
+        return i ? i.value : '';
+    }
+    function stornovat(id, cislo, btn) {
+        if (!window.confirm(d.confirm.replace('{0}', cislo))) return;
+        btn.disabled = true;
+        var f = new FormData();
+        f.append('__RequestVerificationToken', token());
+        fetch('/plugins/fw-storno/' + id, { method: 'POST', body: f, credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (v) {
+                if (v && v.ok) { location.reload(); return; }
+                btn.disabled = false; window.alert(d.error);
+            })
+            .catch(function () { btn.disabled = false; window.alert(d.error); });
+    }
+    function tlacitko(id, cislo, trida) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = trida + ' fw-storno-button';
+        b.textContent = d.button;
+        b.addEventListener('click', function () { stornovat(id, cislo, b); });
+        return b;
+    }
+    function seznam() {
+        document.querySelectorAll('.order-list .order-item').forEach(function (it) {
+            if (it.querySelector('.fw-storno-button')) return;
+            var det = it.querySelector('.order-details-button');
+            var m = det && /orderdetails\/(\d+)/i.exec(det.getAttribute('onclick') || '');
+            if (!m || d.ids.indexOf(+m[1]) < 0) return;
+            var t = it.querySelector('.title strong');
+            var cislo = t ? (t.textContent.split(':').pop() || '').trim() : m[1];
+            /* nezaplacená objednávka: místo Vrátit výrobek(ky) jen Stornovat */
+            var vr = it.querySelector('.return-items-button');
+            if (vr) vr.style.display = 'none';
+            det.parentNode.insertBefore(tlacitko(+m[1], cislo, 'button-2'), det);
+        });
+    }
+    function detail() {
+        var m = /orderdetails\/(\d+)/i.exec(location.pathname);
+        if (!m || /print/i.test(location.pathname) || d.ids.indexOf(+m[1]) < 0) return;
+        var box = document.querySelector('.order-details-page .page-title') || document.querySelector('.order-details-page .order-overview');
+        if (!box || document.querySelector('.fw-storno-button')) return;
+        var n = document.querySelector('.order-details-page .order-number strong, .order-details-page .order-number');
+        var cislo = n ? (n.textContent.split(/[:#]/).pop() || '').trim() : m[1];
+        var vr = document.querySelector('.order-details-page .return-items-button, .order-details-page .re-order-button ~ .return-items-button');
+        if (vr) vr.style.display = 'none';
+        var w = document.createElement('div');
+        w.className = 'buttons fw-storno-detail';
+        w.appendChild(tlacitko(+m[1], cislo, 'button-2'));
+        box.parentNode.insertBefore(w, box.nextSibling);
+    }
+    function start() { seznam(); detail(); }
+    /* šablona karty objednávek po načtení přestavuje, tlačítko se doplní i potom */
+    var casovac = null;
+    function znovu() { clearTimeout(casovac); casovac = setTimeout(start, 60); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.addEventListener('load', start);
+    if (window.MutationObserver) {
+        var koren = document.querySelector('.order-list, .order-details-page') || document.body;
+        new MutationObserver(znovu).observe(koren.parentNode || koren, { childList: true, subtree: true });
+    }
+})();
+</script>

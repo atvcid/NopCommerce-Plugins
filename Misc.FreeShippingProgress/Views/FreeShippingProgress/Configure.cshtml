@@ -1,0 +1,248 @@
+@model Nop.Plugin.Misc.FreeShippingProgress.Models.ConfigureModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Free Shipping Progress – nastavení";
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">Free Shipping Progress Bar</h1>
+</div>
+
+<section class="content">
+<div class="container-fluid">
+<form asp-controller="FreeShippingProgress" asp-action="Configure" method="post" id="fsp-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ThresholdsJson" value="@Model.ThresholdsJson" />
+    <input type="hidden" name="ThresholdRulesJson" id="ThresholdRulesJson" value="@Model.ThresholdRulesJson" />
+
+    @* ── POVOLIT/ZAKÁZAT ── *@
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Stav pluginu</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label font-weight-bold">Plugin povolen</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="IsEnabled" value="true" @(Model.IsEnabled ? "checked" : "") />
+                    <input type="hidden" name="IsEnabled" value="false" />
+                    <small class="text-muted d-block mt-1">Odškrtnutím skryješ widget na celém e-shopu bez nutnosti odinstalace.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── PRAHY PODLE ZEMÍ ── *@
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Hranice dopravy zdarma podle zemí</h3></div>
+        <div class="card-body">
+            <p class="text-muted" style="font-size:.875rem">
+                Pro každou zemi vyberte měnu a minimální hodnotu košíku v této měně (po slevách).
+                Zemi zákazníka plugin bere z doručovací adresy, jinak z fakturační, jinak z jazyka webu
+                (čeština → CZ, litevština → LT…). Částka se přepočítá kurzem z nastavení měn.
+                Když trh rozšíříte, přidejte další zemi tlačítkem pod tabulkou.
+                Podle hranice se v košíku ukazuje ukazatel a v souhrnu „Doprava: Zdarma“.
+            </p>
+            <table class="table table-bordered table-sm" style="max-width:720px">
+                <thead>
+                    <tr>
+                        <th>Země</th>
+                        <th style="width:130px">Měna</th>
+                        <th style="width:170px">Min. hodnota košíku</th>
+                        <th style="width:50px"></th>
+                    </tr>
+                </thead>
+                <tbody id="thresholds-body"></tbody>
+            </table>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="add-row">+ Přidat zemi</button>
+        </div>
+    </div>
+
+    @* ── VÝCHOZÍ PRÁH ── *@
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Ostatní země</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Hranice pro ostatní země</label>
+                <div class="col-md-2">
+                    <input type="number" name="DefaultThreshold" value="@Model.DefaultThreshold" class="form-control" step="0.01" min="0" />
+                </div>
+                <div class="col-md-2">
+                    <select name="DefaultCurrencyCode" class="form-control">
+                        <option value="" selected="@(string.IsNullOrEmpty(Model.DefaultCurrencyCode))">@Model.PrimaryCurrencyCode (hlavní)</option>
+                        @foreach (var c in Model.AvailableCurrencies)
+                        {
+                            <option value="@c" selected="@(string.Equals(Model.DefaultCurrencyCode, c, StringComparison.OrdinalIgnoreCase))">@c</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-5 col-form-label"><small class="text-muted">Použije se, když země zákazníka v tabulce není nebo ji nelze zjistit.</small></div>
+            </div>
+        </div>
+    </div>
+
+    @* ── KDE ZOBRAZIT ── *@
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Kde zobrazit widget</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">V košíku</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowInCart" value="true" @(Model.ShowInCart ? "checked" : "") />
+                    <input type="hidden" name="ShowInCart" value="false" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">V hlavičce (mini-košík)</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowInFlyoutCart" value="true" @(Model.ShowInFlyoutCart ? "checked" : "") />
+                    <input type="hidden" name="ShowInFlyoutCart" value="false" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Na produktové stránce</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="ShowOnProductPage" value="true" @(Model.ShowOnProductPage ? "checked" : "") />
+                    <input type="hidden" name="ShowOnProductPage" value="false" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── VZHLED ── *@
+    <div class="card card-default">
+        <div class="card-header"><h3 class="card-title">Vzhled</h3></div>
+        <div class="card-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Animace při načtení</label>
+                <div class="col-md-9 col-form-label">
+                    <input type="checkbox" name="AnimateOnLoad" value="true" @(Model.AnimateOnLoad ? "checked" : "") />
+                    <input type="hidden" name="AnimateOnLoad" value="false" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Barva progress baru</label>
+                <div class="col-md-9">
+                    <input type="color" name="ProgressColor" value="@Model.ProgressColor"
+                           style="width:60px;height:38px;padding:2px 4px;border:1px solid #ced4da;border-radius:4px;cursor:pointer" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Barva při splnění cíle</label>
+                <div class="col-md-9">
+                    <input type="color" name="SuccessColor" value="@Model.SuccessColor"
+                           style="width:60px;height:38px;padding:2px 4px;border:1px solid #ced4da;border-radius:4px;cursor:pointer" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default" style="margin-bottom:1.5rem">
+        <div class="card-header">Texty ukazatele</div>
+        <div class="card-body">
+            <p class="text-muted" style="font-size:13px">
+                Texty se ukládají zvlášť pro každý jazyk obchodu, takže zákazník uvidí ten svůj.
+                Ve větě před dosažením zapište <code>{0}</code> tam, kam patří zbývající částka —
+                doplní se i s měnou (např. <em>1&nbsp;471&nbsp;Kč</em>).
+            </p>
+
+            @if (!Model.LanguageTexts.Any())
+            {
+                <div class="alert alert-warning">V obchodě není žádný jazyk.</div>
+            }
+            else
+            {
+                for (var i = 0; i < Model.LanguageTexts.Count; i++)
+                {
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">@Model.LanguageTexts[i].LanguageName</label>
+                        <div class="col-md-9">
+                            <input type="hidden" asp-for="@Model.LanguageTexts[i].LanguageId" />
+                            <input type="hidden" asp-for="@Model.LanguageTexts[i].LanguageName" />
+
+                            <label style="font-size:12px;color:#6c757d;margin-bottom:2px">Po dosažení dopravy zdarma</label>
+                            <input type="text" class="form-control" asp-for="@Model.LanguageTexts[i].Achieved"
+                                   placeholder="Doprava zdarma je vaše!" />
+
+                            <label style="font-size:12px;color:#6c757d;margin:8px 0 2px">Před dosažením — {0} nahradí částka</label>
+                            <input type="text" class="form-control" asp-for="@Model.LanguageTexts[i].Remaining"
+                                   placeholder="Do dopravy zdarma zbývá {0}" />
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="form-group row">
+                <div class="col-md-9 offset-md-3">
+                    <button type="submit" name="resettexts" value="resettexts" class="btn btn-secondary">
+                        Obnovit výchozí překlady
+                    </button>
+                    <div class="text-muted" style="font-size:12px;margin-top:6px">
+                        Rozepíše připravené překlady do všech jazyků obchodu.
+                        <strong>Přepíše texty upravené ručně.</strong>
+                        Jazyk bez připraveného překladu dostane angličtinu.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-bottom:2rem">
+        <div class="col-md-9 offset-md-3">
+            <button type="submit" name="save" value="save" class="btn btn-primary">Uložit nastavení</button>
+        </div>
+    </div>
+
+</form>
+</div>
+</section>
+
+<script>
+(function () {
+    var tbody  = document.getElementById('thresholds-body');
+    var hidden = document.getElementById('ThresholdRulesJson');
+    var countries = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableCountries.Select(c => new[] { c.Key, c.Value })));
+    var currencies = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableCurrencies));
+    var primary = '@Model.PrimaryCurrencyCode';
+    var data = [];
+    try { data = JSON.parse(hidden.value || '[]') || []; } catch(e) {}
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+    function buildJson() {
+        var out = [];
+        tbody.querySelectorAll('tr').forEach(function(tr) {
+            var code = tr.querySelector('.fsp-code').value.trim().toUpperCase();
+            var cur  = tr.querySelector('.fsp-cur').value;
+            var val  = parseFloat(String(tr.querySelector('.fsp-val').value).replace(',', '.'));
+            if (code.length === 2 && !isNaN(val)) out.push({ Country: code, Currency: cur, Amount: val });
+        });
+        hidden.value = JSON.stringify(out);
+    }
+
+    function addRow(rule) {
+        rule = rule || {};
+        var code = (rule.Country || '').toUpperCase();
+        var known = countries.some(function (c) { return c[0] === code; });
+        var optsC = '<option value="">— vyberte zemi —</option>' + countries.map(function (c) {
+            return '<option value="' + esc(c[0]) + '"' + (c[0] === code ? ' selected' : '') + '>' + esc(c[1]) + ' (' + esc(c[0]) + ')</option>';
+        }).join('') + (code && !known ? '<option value="' + esc(code) + '" selected>' + esc(code) + '</option>' : '');
+        var cur = (rule.Currency || '').toUpperCase();
+        var optsM = '<option value=""' + (cur ? '' : ' selected') + '>' + esc(primary) + ' (hlavní)</option>' + currencies.map(function (m) {
+            return '<option value="' + esc(m) + '"' + (m === cur ? ' selected' : '') + '>' + esc(m) + '</option>';
+        }).join('');
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><select class="form-control form-control-sm fsp-code">' + optsC + '</select></td>' +
+            '<td><select class="form-control form-control-sm fsp-cur">' + optsM + '</select></td>' +
+            '<td><input type="number" class="form-control form-control-sm fsp-val" value="' + (rule.Amount !== undefined ? esc(rule.Amount) : '') + '" min="0" step="0.01" /></td>' +
+            '<td><button type="button" class="btn btn-sm btn-outline-danger" title="Odebrat">✕</button></td>';
+        tr.querySelector('.btn-outline-danger').addEventListener('click', function() { tr.remove(); buildJson(); });
+        tr.querySelectorAll('select,input').forEach(function (el) { el.addEventListener('change', buildJson); el.addEventListener('input', buildJson); });
+        tbody.appendChild(tr);
+        buildJson();
+    }
+
+    data.forEach(addRow);
+    document.getElementById('add-row').addEventListener('click', function() { addRow({}); });
+    document.getElementById('fsp-form').addEventListener('submit', function() { buildJson(); });
+})();
+</script>

@@ -1,0 +1,140 @@
+@model ProductOverviewModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+
+@inject CatalogSettings catalogSettings
+@inject IWorkContext workContext
+@inject Nop.Services.Common.IGenericAttributeService fmGenericAttributeService
+
+@{
+    //prepare "Add to cart" AJAX link
+    var addtocartlink = "";
+    var shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart;
+    var quantity = 1;
+    if (Model.ProductPrice.ForceRedirectionAfterAddingToCart)
+    {
+        addtocartlink = Url.RouteUrl("AddProductToCart-Catalog", new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity, forceredirection = Model.ProductPrice.ForceRedirectionAfterAddingToCart });
+    }
+    else
+    {
+        addtocartlink = Url.RouteUrl("AddProductToCart-Catalog", new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity });
+    }
+
+    var addtowishlistlink = Url.RouteUrl("AddProductToCart-Catalog", new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist, quantity = quantity });
+    var addtocomparelink = Url.RouteUrl("AddProductToCompare", new { productId = Model.Id });
+
+    // 1.0.63: PV body produktu z pluginu Hierix od IT (GenericAttribute Product, klíč PV.Points) pro štítek PV na fotce
+    var fmPvBox = "";
+    try
+    {
+        var fmPvAttr = (await fmGenericAttributeService.GetAttributesForEntityAsync(Model.Id, "Product"))
+            .FirstOrDefault(a => string.Equals(a.Key, "PV.Points", StringComparison.OrdinalIgnoreCase));
+        if (fmPvAttr != null && decimal.TryParse((fmPvAttr.Value ?? "").Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var fmPvD) && fmPvD > 0)
+            fmPvBox = fmPvD.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    }
+    catch { }
+}
+<article class="product-item" data-productid="@Model.Id" data-fw-pv="@fmPvBox">
+    <div class="picture">
+        @* 1.0.87: karta vždy jen s úvodním obrázkem, bez listování fotkami (Swiper s tečkami) *@
+        @{
+            var picture = Model.PictureModels.FirstOrDefault();
+        }
+        <a href="@(Url.RouteUrl<Product>(new { SeName = Model.SeName }))" title="@picture?.Title">
+            <img loading="lazy" alt="@picture?.AlternateText" src="@picture?.ImageUrl" title="@picture?.Title" />
+        </a>
+    </div>
+    <div class="details">
+        <h3 class="product-title">
+            <a href="@(Url.RouteUrl<Product>(new {SeName = Model.SeName }))">@Model.Name</a>
+        </h3>
+        @if (catalogSettings.ShowSkuOnCatalogPages && !string.IsNullOrEmpty(Model.Sku))
+        {
+            <div class="sku">
+                @Model.Sku
+            </div>
+        }
+        @if (Model.ReviewOverviewModel.AllowCustomerReviews)
+        {
+            var ratingPercent = 0;
+            if (Model.ReviewOverviewModel.TotalReviews != 0)
+            {
+                ratingPercent = ((Model.ReviewOverviewModel.RatingSum * 100) / Model.ReviewOverviewModel.TotalReviews) / 5;
+            }
+            <div class="product-rating-box" title="@string.Format(T("Reviews.TotalReviews").Text, Model.ReviewOverviewModel.TotalReviews)">
+                <div class="rating">
+                    <div style="width: @(ratingPercent)%">
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="description" @(catalogSettings.ShowShortDescriptionOnCatalogPages ? "" : "data-short-description=none")>
+            @Html.Raw(Model.ShortDescription)
+        </div>
+        <div class="add-info">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoBefore, additionalData = Model })
+            <div class="prices">
+                @if (!string.IsNullOrEmpty(Model.ProductPrice.OldPrice))
+                {
+                    <span class="price old-price">@Model.ProductPrice.OldPrice</span>
+                }
+                <span class="price actual-price">@Model.ProductPrice.Price</span>
+                @if (Model.ProductPrice.DisplayTaxShippingInfo)
+                {
+                    var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    //tax info is already included in the price (incl/excl tax). that's why we display only shipping info here
+                    //of course, you can modify appropriate locales to include VAT info there
+                    <span class="tax-shipping-info">
+                        @T(inclTax ? "Products.Price.TaxShipping.InclTax" : "Products.Price.TaxShipping.ExclTax", Url.RouteTopicUrl("shippinginfo"))
+                    </span>
+                }
+                @if (!string.IsNullOrEmpty(Model.ProductPrice.BasePricePAngV))
+                {
+                    <div class="base-price-pangv">
+                        @Model.ProductPrice.BasePricePAngV
+                    </div>
+                }
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoMiddle, additionalData = Model })
+            <div class="buttons">
+                @if (!Model.ProductPrice.DisableBuyButton)
+                {
+                    var addToCartText = T("ShoppingCart.AddToCart").Text;
+                    if (Model.ProductPrice.IsRental)
+                    {
+                        addToCartText = T("ShoppingCart.Rent").Text;
+                    }
+                    if (Model.ProductPrice.AvailableForPreOrder)
+                    {
+                        addToCartText = T("ShoppingCart.PreOrder").Text;
+                    }
+                    var addToCartBaseUrl = Model.ProductPrice.ForceRedirectionAfterAddingToCart
+                        ? Url.RouteUrl("AddProductToCart-Catalog", new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = 999999, forceredirection = Model.ProductPrice.ForceRedirectionAfterAddingToCart })
+                        : Url.RouteUrl("AddProductToCart-Catalog", new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = 999999 });
+                    var addToCartUrlTemplate = addToCartBaseUrl.Replace("999999", "__QTY__");
+                    <div class="fm-qty-buy-row">
+                        <div class="fm-qty-inline-wrap">
+                            <button type="button" class="fm-qty-inline-btn fm-qty-inline-minus" aria-label="-1" onclick="var i=this.parentElement.querySelector('.fm-qty-inline');var v=parseInt(i.value,10)||1;if(v>1)i.value=v-1;return false;">−</button>
+                            <input type="number" class="fm-qty-inline" value="1" min="1" step="1" aria-label="@T("Products.Qty.AriaLabel")" />
+                            <button type="button" class="fm-qty-inline-btn fm-qty-inline-plus" aria-label="+1" onclick="var i=this.parentElement.querySelector('.fm-qty-inline');var v=parseInt(i.value,10)||1;i.value=v+1;return false;">+</button>
+                        </div>
+                        <button type="button" class="button-2 product-box-add-to-cart-button" onclick="var q=this.closest('.fm-qty-buy-row').querySelector('.fm-qty-inline').value||1;AjaxCart.addproducttocart_catalog('@Html.Raw(addToCartUrlTemplate)'.replace('__QTY__',q));return false;">@(addToCartText)</button>
+                    </div>
+                }
+                @if (!Model.ProductPrice.DisableAddToCompareListButton)
+                {
+                    <button type="button" class="button-2 add-to-compare-list-button" title="@T("ShoppingCart.AddToCompareList")" onclick="AjaxCart.addproducttocomparelist('@addtocomparelink');return false;">@T("ShoppingCart.AddToCompareList")</button>
+                }
+                @if (!Model.ProductPrice.DisableWishlistButton)
+                {
+
+                    <button type="button" class="button-2 add-to-wishlist-button" title="@T("ShoppingCart.AddToWishlist")" onclick="AjaxCart.addproducttocart_catalog('@addtowishlistlink');return false;">@T("ShoppingCart.AddToWishlist")</button>
+                }
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoAfter, additionalData = Model })
+        </div>
+    </div>
+</article>

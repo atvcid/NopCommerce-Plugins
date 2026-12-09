@@ -1,0 +1,150 @@
+/* Zakladni styly paticky z DefaultClean nopCommerce 4.90.
+   Sablona Fermatigo je napsana na HTML paticky 4.90 (footer.footer,
+   nav.footer-navigation, .footer-menu__*); na 4.80 ho kresli nahradni pohled
+   Views/Shared/Components/Footer/Default.cshtml a DefaultClean 4.80 tyto styly
+   nema. Pravidla .footer-menu* a .footer-navigation jsou vytazena automaticky
+   z DefaultClean 4.90. Rozvrzeni .footer-upper a .follow-us je 4.90, a zruseni
+   plovouciho rozvrzeni paticky z DefaultClean 4.80 (float, pevne sirky). */
+.footer-navigation {
+  width: 85%;
+}
+.footer-menu {
+  display: grid;
+  grid-template-rows: min-content 0fr;
+  transition: grid-template-rows .3s ease;
+  margin-block-end: 1px;
+}
+.footer-menu__list {
+  overflow: hidden;
+  background-color: #fff;
+}
+.footer-menu__item {
+  display: block;
+  padding-inline: 30px;
+  padding-block: 10px;
+  line-height: 20px;
+  text-align: left;
+}
+.footer-menu__item:last-child {
+  padding-block-end: 20px;
+}
+.footer-menu__toggle {
+  display: block;
+  width: 100%;
+  background: var(--accent-blue-color) url('/Themes/DefaultClean/Content/images/toggle-white.png') right center no-repeat;
+  padding: 10px 15px;
+  font-size: 20px;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 400;
+}
+.footer-menu--active {
+  grid-template-rows: min-content 1fr;
+}
+@media all and (min-width: 1001px) {
+  .footer-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 5 1 0;
+    justify-content: space-between;
+    gap: 30px;
+  }
+  .footer-menu {
+    display: block;
+    width: fit-content;
+    max-width: 280px;
+    text-align: left;
+  }
+  .footer-menu__list {
+    background-color: transparent;
+  }
+  .footer-menu__item {
+    display: block;
+    padding-inline: 0;
+    padding-block: 5px;
+  }
+  .footer-menu__title {
+    display: block;
+    font-size: 20px;
+    font-weight: normal;
+    color: var(--dark-gray-color);
+    cursor: auto;
+    margin-block-end: 15px;
+    background: none;
+    padding: 0;
+  }
+  .footer-menu__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 20px;
+    color: var(--gray-color);
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+  }
+  .footer-menu__link:hover {
+    color: var(--accent-blue-active-color);
+  }
+}
+
+/* --- rozvrzeni paticky jako ve 4.90 --- */
+.footer-upper {
+  width: 95%;
+  margin-inline: auto;
+  padding-block: 40px;
+  padding-inline: 0;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 100px;
+  font-size: inherit;
+}
+.footer-upper:after {
+  content: none;
+}
+.follow-us {
+  float: none;
+  width: auto !important;
+  margin: 0;
+  text-align: left;
+  flex: 2 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+}
+.footer-block.follow-us {
+  display: flex;
+  vertical-align: baseline;
+}
+@media all and (min-width: 769px) {
+  .follow-us {
+    width: auto !important;
+    margin: 0;
+  }
+}
+@media all and (min-width: 1001px) {
+  .footer-upper {
+    width: 95%;
+    padding: 40px 0;
+  }
+  .follow-us {
+    float: none;
+    width: auto !important;
+    margin: 0;
+  }
+}
+@media all and (min-width: 1367px) {
+  .footer-upper {
+    width: 1200px;
+    padding: 35px 30px 20px;
+  }
+}
+@media all and (max-width: 1000px) {
+  .follow-us {
+    flex-basis: 100%;
+    margin: 25px auto 0;
+    text-align: center;
+  }
+}

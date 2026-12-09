@@ -1,0 +1,87 @@
+@model Nop.Plugin.Misc.FreeShippingProgress.Models.FreeShippingProgressModel
+@inject Nop.Core.IWorkContext fspWorkContext
+@inject Nop.Services.Localization.ILocalizationService fspLocalization
+@{
+    var widgetId  = "fsp-" + Guid.NewGuid().ToString("N")[..8];
+    var fillColor = Model.IsAchieved ? Model.SuccessColor : Model.ProgressColor;
+    var pct       = Model.PercentComplete;
+
+    // Texty jsou lokalizované zdroje — upravitelné v nastavení pluginu pro každý jazyk zvlášť.
+    var fspAchievedText  = await fspLocalization.GetResourceAsync("Plugins.Misc.FreeShippingProgress.Public.Achieved");
+    var fspRemainingTpl  = await fspLocalization.GetResourceAsync("Plugins.Misc.FreeShippingProgress.Public.Remaining");
+    // částka s oddělenými tisíci (1 490 Kč); pevné mezery, aby se částka nezalomila
+    var fspNumberFormat = (System.Globalization.NumberFormatInfo)System.Globalization.CultureInfo.InvariantCulture.NumberFormat.Clone();
+    fspNumberFormat.NumberGroupSeparator = "\u00A0";
+    var fspAmount        = Model.Remaining.ToString("#,0", fspNumberFormat) + "\u00A0" + Model.CurrencySymbol;
+    // Replace místo string.Format: překlep v textu (např. {1}) nesmí shodit hlavičku všech stránek
+    var fspRemainingText = (fspRemainingTpl ?? string.Empty).Replace("{0}", fspAmount);
+}
+
+<div class="fsp-widget" id="@widgetId"
+     role="status" aria-live="polite"
+     aria-label="@(Model.IsAchieved ? fspAchievedText : fspRemainingText)">
+
+    <div class="fsp-text">
+        @if (Model.IsAchieved)
+        {
+            <span class="fsp-icon fsp-icon--ok" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span>@fspAchievedText</span>
+        }
+        else
+        {
+            <span class="fsp-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="1" y="3" width="15" height="13" rx="1"/>
+                    <path d="M16 8h4l3 5v4h-7V8z"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+            </span>
+            <span>@Html.Raw(System.Net.WebUtility.HtmlEncode(fspRemainingTpl)
+                        .Replace("{0}", "<strong>" + System.Net.WebUtility.HtmlEncode(fspAmount) + "</strong>"))</span>
+        }
+    </div>
+
+    <div class="fsp-track" role="progressbar"
+         aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+        <div class="fsp-fill"
+             id="@(widgetId)-fill"
+             data-pct="@pct"
+             data-animate="@(Model.AnimateOnLoad ? "1" : "0")"
+             style="width:@(Model.AnimateOnLoad ? 0 : pct)%;background:@fillColor;transition:@(Model.AnimateOnLoad ? "none" : "width .6s cubic-bezier(.4,0,.2,1)")">
+        </div>
+    </div>
+
+</div>
+
+<style>
+.fsp-widget{padding:.625rem 0;font-family:inherit}
+.fsp-text{display:flex;align-items:center;gap:7px;font-size:.8125rem;color:#374151;margin-bottom:.5rem;line-height:1.4}
+.fsp-text strong{font-weight:600;color:@Model.ProgressColor}
+.fsp-icon{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#f0fdf4;color:@Model.ProgressColor;flex-shrink:0}
+.fsp-icon--ok{background:@Model.SuccessColor;color:#fff}
+.fsp-track{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.fsp-fill{height:100%;border-radius:99px}
+</style>
+
+<script>
+(function(){
+    var fill = document.getElementById('@(widgetId)-fill');
+    if (!fill) return;
+    if (fill.getAttribute('data-animate') !== '1') return;
+
+    // Nejdřív nastavíme width:0 bez transition
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+
+    // Po jednom frame zapneme transition a rozjedeme animaci
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            fill.style.transition = 'width .8s cubic-bezier(.4,0,.2,1)';
+            fill.style.width = fill.getAttribute('data-pct') + '%';
+        });
+    });
+})();
+</script>

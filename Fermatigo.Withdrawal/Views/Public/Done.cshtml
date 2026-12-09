@@ -1,0 +1,20 @@
+@model Fermatigo.Withdrawal.Models.WithdrawalDoneModel
+@{
+    Layout = "_ColumnsOne";
+    const string P = "Plugins.Fermatigo.Withdrawal.";
+    NopHtml.AddTitleParts(T(P + "DoneTitle").Text);
+    NopHtml.AppendPageCssClassParts("html-withdrawal-page");
+}
+@await Html.PartialAsync("~/Plugins/Fermatigo.Withdrawal/Views/Public/_Styles.cshtml")
+<div class="page fw-odst">
+    <div class="page-body">
+        <div class="fw-odst__karta fw-odst__hotovo" role="status">
+            <div class="fw-odst__hotovo-ikona" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg>
+            </div>
+            <h1 style="margin:0 0 14px;color:#001B54">@T(P + "DoneTitle")</h1>
+            <p>@string.Format(T(P + "DoneText").Text, Model.Email, Model.SentAt)</p>
+            <p>@T(P + "DoneNext")</p>
+        </div>
+    </div>
+</div>

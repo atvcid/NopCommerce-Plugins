@@ -1,0 +1,146 @@
+@model Fermatigo.FreeGift.Models.ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<form asp-controller="FmFreeGift" asp-action="Configure" method="post">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-body">
+                <p>
+                    <strong>Fermatigo Free Gift</strong> — dárek podle výše objednávky.
+                    Zákazník dostane dárek z nejvyšší úrovně, na kterou dosáhl.
+                </p>
+
+                <div class="alert alert-info" style="font-size: 13px;">
+                    <strong>Pravidlo:</strong> zákazník získá vždy <strong>jeden dárek v množství 1 ks</strong>.
+                    Při dosažení vyšší úrovně se nižší dárek odebere a nahradí vyšším. Klesne-li mezisoučet
+                    pod nejnižší úroveň, dárek se z košíku odebere. Množství dárku nelze v košíku navýšit —
+                    synchronizace ho vždy srovná zpět na 1 ks.
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="Enabled" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="Enabled" />
+                        <span asp-validation-for="Enabled"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="AutoAddToCart" /></div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="AutoAddToCart" />
+                        <span asp-validation-for="AutoAddToCart"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="GiftPrice" /></div>
+                    <div class="col-md-9">
+                        <div class="input-group" style="max-width:260px">
+                            <nop-editor asp-for="GiftPrice" />
+                            @if (!string.IsNullOrEmpty(Model.PrimaryCurrencyCode))
+                            {
+                                <div class="input-group-append"><span class="input-group-text">@Model.PrimaryCurrencyCode</span></div>
+                            }
+                        </div>
+                        <span asp-validation-for="GiftPrice"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="TiersJson" /></div>
+                    <div class="col-md-9">
+                        <textarea asp-for="TiersJson" rows="6" class="form-control"
+                                  style="font-family: monospace; font-size: 13px;"></textarea>
+                        <span asp-validation-for="TiersJson"></span>
+                        <div class="text-muted mt-2" style="font-size: 12px;">
+                            Pole objektů <code>{Threshold, ProductId, Label}</code>.<br />
+                            <strong>Threshold</strong> — částka, od které dárek náleží, v hlavní měně obchodu. Pro jinou měnu přidejte <code>"Currency":"EUR"</code>, práh se pak přepočte kurzem.<br />
+                            <strong>ProductId</strong> — ID produktu z Katalogu. Musí jít o samostatný dárkový produkt.<br />
+                            <strong>Label</strong> — název dárku zobrazený zákazníkovi.<br />
+                            <strong>Příklad:</strong>
+                            <code>[{"Threshold":1500,"ProductId":49,"Label":"Propiska"},{"Threshold":3000,"ProductId":50,"Label":"Shaker"}]</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-header">Úrovně po jazycích</div>
+            <div class="card-body">
+                <p class="text-muted" style="font-size: 13px;">
+                    Každý trh má obvykle jinou měnu i jiný sortiment, proto lze úrovně nastavit zvlášť
+                    pro každý jazyk. <strong>Prázdné pole znamená, že se použijí výchozí úrovně</strong> z nastavení výše.
+                    Částky jsou v hlavní měně obchodu, pokud u úrovně neuvedete měnu, např. <code>{"Threshold":60,"Currency":"EUR","ProductId":81,"Label":"Pero"}</code>. Měnu i ID produktů berte z tohoto obchodu.
+                </p>
+
+                @if (!Model.LanguageTiers.Any())
+                {
+                    <div class="alert alert-warning">V obchodě není žádný jazyk.</div>
+                }
+                else
+                {
+                    for (var i = 0; i < Model.LanguageTiers.Count; i++)
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <div class="label-wrapper">
+                                    <label class="col-form-label">
+                                        @Model.LanguageTiers[i].Name
+                                        <span class="text-muted">(@Model.LanguageTiers[i].Code)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <input type="hidden" asp-for="@Model.LanguageTiers[i].LanguageId" />
+                                <input type="hidden" asp-for="@Model.LanguageTiers[i].Code" />
+                                <input type="hidden" asp-for="@Model.LanguageTiers[i].Name" />
+                                <textarea asp-for="@Model.LanguageTiers[i].TiersJson" rows="3" class="form-control"
+                                          style="font-family: monospace; font-size: 13px;"
+                                          placeholder="prázdné = použijí se výchozí úrovně"></textarea>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-header">Texty pro zákazníka</div>
+            <div class="card-body">
+                <p class="text-muted" style="font-size: 13px;">
+                    Nadpis banneru i doprovodné věty se berou z textových zdrojů, takže se zobrazují
+                    v jazyce zákazníka. Upravit je lze v
+                    <strong>Konfigurace → Jazyky → Textové zdroje</strong>, klíče začínají
+                    <code>Plugins.Fermatigo.FreeGift.Public.</code>
+                </p>
+                <p class="text-muted" style="font-size: 13px;">
+                    <strong>Pozor na nadpis:</strong> česky zní „Získejte dárek za 1 Kč“. Překlady do ostatních
+                    jazyků cenu záměrně neuvádějí, protože na každém trhu platí jiná měna i jiná částka —
+                    doplňte ji ručně podle skutečné ceny dárku.
+                </p>
+                <button type="submit" name="synctexts" value="synctexts" class="btn btn-secondary">
+                    Doplnit texty do všech jazyků
+                </button>
+                <div class="text-muted mt-2" style="font-size: 12px;">
+                    Použijte po přidání nového jazyka. <strong>Přepíše ručně upravené texty</strong> výchozími překlady.
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-body">
+                <button type="submit" name="save" value="save" class="btn btn-primary">Uložit</button>
+                <hr />
+                <p class="text-muted" style="font-size: 12px;">
+                    <strong>API:</strong> <code>GET /plugins/fm-freegift/status</code> vrací stav pro
+                    přihlášeného zákazníka včetně přeložených textů a částek naformátovaných v jeho měně.
+                </p>
+            </div>
+        </div>
+    </div>
+</form>
