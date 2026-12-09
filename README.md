@@ -27,7 +27,8 @@ Všechno kromě vstupenek je zatím **předprodukční**: otestované na testova
   Název ZIPu je `<SystémovýNázev>-<verze nopCommerce>-<verze pluginu>.zip`.
 - **Tabulka nahoře** je přehled všech pluginů s aktuální verzí a odkazy.
 - **Verze** se značí tagem `<SystémovýNázev>-v<verze>` (první vydání vstupenek má ještě tag `v1.11.0`).
-- **Šablona** je ve složce `FW-pre-production/` (stejné soubory jako ZIP), tag `FW-pre-production-v<verze>`.
+- **Šablona** je ve složce `FW-pre-production/` (stejné soubory jako ZIP), tag `FW-pre-production-v<verze>-preprod`.
+- **Předprodukční verze** mají tag s příponou `-preprod` (například `Misc.ThreePlusOne-v2.11.2-preprod`). Po nasazení na produkční e-shop dostane stejná verze tag bez přípony.
 
 ## Instalace hotového pluginu
 
@@ -61,6 +62,7 @@ sestavovacího nástroje autora).
 
 ## Changelog repozitáře
 
+- 2026-12-09: tagy předprodukčních verzí přejmenované na `<SystémovýNázev>-v<verze>-preprod`.
 - 2026-12-09: instalační ZIPy pluginů znovu sestavené bez cesty k disku, na kterém se sestavovalo (v `.csproj` nastavení `PathMap`, v DLL a PDB je místo ní `/_/<projekt>`). Zdrojový kód a verze beze změny.
 - 2026-12-09: přidány pluginy Akce 3+1 zdarma 2.11.2, Doprava zdarma 2.1.2, Dárek zdarma 2.3.1, Zrovna v akci 2.1.0, Úvodní banner 1.0.0, Piktogramy a štítky 2.0.0, Vzhled e-mailů 2.2.3, Odstoupení od smlouvy 2.1.1 a šablona FW - pre-production 1.0.90 (předprodukční)
 - 2026-11-20: Fermatigo.EventTickets 1.11.0, přidán instalační ZIP, popsáno uspořádání repozitáře
