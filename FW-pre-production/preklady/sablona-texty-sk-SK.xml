@@ -1,0 +1,735 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Language Name="Slovenčina" SupportedVersion="4.80">
+  <LocaleResource Name="fermatigo.theme.myaccount">
+    <Value>Môj účet</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.myorders">
+    <Value>Moje objednávky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addresses">
+    <Value>Adresy</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepassword">
+    <Value>Zmena hesla</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logout">
+    <Value>Odhlásiť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.login">
+    <Value>Prihlásiť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.subscribeournewsletter">
+    <Value>Prihlásiť sa na odber noviniek</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.iagreereceivenewsspecial">
+    <Value>Súhlasím so zasielaním noviniek a akcií</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.createcustomeraccount">
+    <Value>Vytvoriť zákaznícky účet</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.decrease">
+    <Value>Menej</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.increase">
+    <Value>Viac</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.calculatednextstep">
+    <Value>Vypočíta sa v ďalšom kroku</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.securepayment">
+    <Value>Bezpečná platba</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.card">
+    <Value>Karta</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.close">
+    <Value>Zavrieť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourrating">
+    <Value>Vaše hodnotenie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.clickrate">
+    <Value>Kliknutím ohodnoťte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.poor">
+    <Value>Zlé</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.belowaverage">
+    <Value>Podpriemerné</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.good">
+    <Value>Dobré</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.verygood">
+    <Value>Veľmi dobré</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.excellent">
+    <Value>Vynikajúce</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.registration">
+    <Value>Registrácia</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.favorites">
+    <Value>Obľúbené</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.goeswellthisproduct">
+    <Value>K tomuto produktu odporúčame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorid">
+    <Value>ID sponzora</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorsidnicknameoptional">
+    <Value>Zadajte ID alebo prezývku sponzora (nepovinné)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ifsomeonerecommendedusplease">
+    <Value>Ak vás niekto odporučil, uveďte jeho ID.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.whatsponsor">
+    <Value>Čo je sponzor</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorpersonwhointroducedfermatigo">
+    <Value>Sponzor je ten, kto vás zoznámil s produktmi &lt;strong&gt;Fermatigo World&lt;/strong&gt;.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavediscountcode">
+    <Value>Mám zľavový kód</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavegiftcard">
+    <Value>Mám darčekový poukaz</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.free">
+    <Value>Zadarmo</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.plusshipping">
+    <Value>+ doprava</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsvalue">
+    <Value>Hodnota PV bodov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logregister">
+    <Value>Prihláste sa alebo sa zaregistrujte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loginregistration">
+    <Value>Prihlásenie a registrácia</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logemailpasswordenteredwhen">
+    <Value>Prihláste sa e-mailom a heslom, ktoré ste zadali pri registrácii. Ešte nemáte účet? Zaregistrujte sa, zaberie to len chvíľu.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.onlyregisteredcustomerscanshop">
+    <Value>Nakupovať v e-shope Fermatigo World môžu len registrovaní zákazníci. S registráciou môžete:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buybetterprices">
+    <Value>nakupovať za výhodné ceny</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.takeadvantagevariousdiscountsoffers">
+    <Value>využívať rôzne zľavy a ponuky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.trackstatushistoryorders">
+    <Value>sledovať stav a históriu svojich objednávok</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canchangepersonaldetailsaddresses">
+    <Value>Svoje osobné údaje, adresy a heslo môžete kedykoľvek zmeniť v sekcii</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.redeemedpvpoints">
+    <Value>Uplatnenie PV bodov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppoint">
+    <Value>Výdajné miesto</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discount3plus1">
+    <Value>Zľava 3+1</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.orderpvpoints">
+    <Value>PV body objednávky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.playvideo">
+    <Value>Prehrať video</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pause">
+    <Value>Pozastaviť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.play">
+    <Value>Prehrať</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.unmute">
+    <Value>Zapnúť zvuk</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.mute">
+    <Value>Stlmiť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.replay">
+    <Value>Prehrať znova</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.seek">
+    <Value>Posun</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryaddress">
+    <Value>Doručovacia adresa</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddress">
+    <Value>Fakturačná adresa</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectaddressfromaddressbook">
+    <Value>Vyberte adresu z adresára alebo zadajte novú.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectbillingaddressfromaddress">
+    <Value>Vyberte fakturačnú adresu z adresára alebo zadajte novú.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddressdifferentfromdelivery">
+    <Value>Fakturačná adresa sa líši od doručovacej</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.search">
+    <Value>Hľadať</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.browse">
+    <Value>Prezrieť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.offer3plus1">
+    <Value>Akcia 3+1: najlacnejší kus zadarmo</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliver8countries">
+    <Value>Doručujeme do 8 krajín</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returns14days">
+    <Value>Vrátenie tovaru do 14 dní</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.madeczechrepublic">
+    <Value>Vyrobené v Česku</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.benefitsshoppingus">
+    <Value>Výhody nákupu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fullingredientslist">
+    <Value>Celé zloženie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.servingsperpack">
+    <Value>dávok v balení</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.perserving">
+    <Value>za dávku</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery13workingdays">
+    <Value>Doručenie do 1–3 pracovných dní</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery35workingdays">
+    <Value>Doručenie do 3–5 pracovných dní</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14days">
+    <Value>Vrátenie do 14 dní</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryreturns">
+    <Value>Doručenie a vrátenie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14dayswithout">
+    <Value>Vrátenie do 14 dní bez udania dôvodu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommendedretailpricerrp">
+    <Value>Odporúčaná maloobchodná cena (DMOC):</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourprice">
+    <Value>Vaša cena:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.rrprecommendedretailpriceset">
+    <Value>DMOC je odporúčaná maloobchodná cena stanovená spoločnosťou Fermatigo World s.r.o.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.previous">
+    <Value>Predchádzajúce</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.next">
+    <Value>Ďalšie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.chooseaccordingneeds">
+    <Value>Vyberte podľa potreby</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readarticle">
+    <Value>Čítať článok</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fromourblog">
+    <Value>Z nášho blogu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.allarticles">
+    <Value>Všetky články</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readthearticle">
+    <Value>Prečítať článok</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftremaining">
+    <Value>Ešte zostáva {0} do darčeka {1}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.haveunlockedtopgift">
+    <Value>Získali ste najvyšší darček {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addproductsgetfirstfree">
+    <Value>Pridajte produkty a získajte prvý darček zadarmo.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.getgift">
+    <Value>Získajte darček</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.customerschoosetheseproductsmost">
+    <Value>Zákazníci najčastejšie vyberajú tieto produkty</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.productdescription">
+    <Value>Popis produktu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.howuse">
+    <Value>Ako používať</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ingredients">
+    <Value>Zloženie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ordersummary">
+    <Value>Súhrn objednávky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharelabel">
+    <Value>Zdieľať:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharefacebook">
+    <Value>Zdieľať na Facebook</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharextwitter">
+    <Value>Zdieľať na X (Twitter)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareviaemail">
+    <Value>Zdieľať e-mailom</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.enterdistributorid">
+    <Value>Zadajte svoje distribútorské ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedshare">
+    <Value>Po vyplnení sa vaše ID pridá k odkazom na zdieľanie.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.qrcodelink">
+    <Value>QR kód s vaším odkazom</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedlink">
+    <Value>Po vyplnení sa vaše ID pridá do odkazu a QR kód sa vytvorí znova.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.scanphonedownloadpasslink">
+    <Value>Naskenujte telefónom alebo stiahnite a pošlite ďalej. Odkaz obsahuje vaše ID.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.downloadqrcode">
+    <Value>Stiahnuť QR kód</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.confirmid">
+    <Value>Potvrdiť ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.distributoridaddedsharedlink">
+    <Value>Vaše distribútorské ID, doplní sa do zdieľaného odkazu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.copylink">
+    <Value>Kopírovať odkaz</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareproduct">
+    <Value>Zdieľať produkt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.linkcopiedclipboard">
+    <Value>Odkaz skopírovaný do schránky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showpassword">
+    <Value>Zobraziť heslo</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.hidepassword">
+    <Value>Skryť heslo</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pointsdeductedfromaccountonly">
+    <Value>Body sa z účtu odpočítajú až po dokončení objednávky.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.paypvpoints">
+    <Value>Zaplatiť PV bodmi</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.balancepvcanusepv">
+    <Value>Zostatok {0} ({1} PV). Na túto objednávku môžete použiť {2} ({3} PV).</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountdeductedsummarypointsdeducted">
+    <Value>Zľava je odpočítaná v súhrne. Body sa z účtu odpočítajú až po dokončení objednávky.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.thankreview">
+    <Value>Ďakujeme za Vaše hodnotenie!</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.reallyappreciatesharingexperiencereview">
+    <Value>Veľmi si vážime, že ste sa podelili o svoju skúsenosť. Vaše hodnotenie pomôže ostatným pri výbere.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.continueshopping">
+    <Value>Pokračovať v nákupe</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fermatigoworldteam">
+    <Value>a tím Fermatigo World</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showmorereviews">
+    <Value>Zobraziť ďalšie hodnotenia ({0})</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readmore">
+    <Value>Čítať ďalej</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showless">
+    <Value>Zbaliť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountproducts">
+    <Value>Zľava na tovar</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.code">
+    <Value>kód</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliverytoaddress">
+    <Value>Doručenie na adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppointparcellocker">
+    <Value>Výdajné miesto alebo box</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommended">
+    <Value>Odporúčame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glshomedelivery">
+    <Value>GLS - Na adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glspickuppoints">
+    <Value>GLS - Výdajné miesta vrátane boxov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleaving">
+    <Value>Z vášho účtu sa odpočíta {0} PV, po objednávke vám zostane {1} PV.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleavingamount">
+    <Value>Z vášho účtu sa odpočíta {0} ({1} PV), po objednávke vám zostane {2} ({3} PV).</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorid">
+    <Value>Zadajte ID sponzora</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.signin">
+    <Value>Prihlásiť sa</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.startshopping">
+    <Value>Začať nakupovať</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.contactus">
+    <Value>Napísať nám</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canstartshoppingnowlog">
+    <Value>Teraz už môžete nakupovať. Prihláste sa e-mailom a heslom, ktoré ste zadali pri registrácii, a vyberte si z našej ponuky.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.activationlinkinvalidhasalready">
+    <Value>Odkaz na aktiváciu je neplatný alebo už bol použitý. Skúste sa prihlásiť, a ak to nepôjde, napíšte nám.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepickuppoint">
+    <Value>Zmeniť výdajné miesto</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.choosepickuppoint">
+    <Value>Vybrať výdajné miesto</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.lasttimechose">
+    <Value>Minule ste vybrali: {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletbalance">
+    <Value>Stav peňaženky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointshistory">
+    <Value>História PV bodov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsunit">
+    <Value>PV bodov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loading">
+    <Value>Načítavam…</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailedlogin">
+    <Value>Stav peňaženky sa nepodarilo načítať. Prihláste sa, prosím, znova.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailed">
+    <Value>Stav peňaženky sa nepodarilo načítať.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.totaldiscount">
+    <Value>Zľava celkom</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.change">
+    <Value>Zmeniť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.partnerzone">
+    <Value>Zóna pre partnerov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.menu">
+    <Value>Menu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftbadge">
+    <Value>DARČEK</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.freeitemscheapest">
+    <Value>{0} ks zadarmo (najlacnejší)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfieldbeforebuy">
+    <Value>Vyplňte pole „{0}“, potom môžete produkt kúpiť.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfielddone">
+    <Value>Hotovo, produkt môžete kúpiť.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.wedeliverto">
+    <Value>Doručujeme do</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.cz">
+    <Value>Česko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.sk">
+    <Value>Slovensko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.at">
+    <Value>Rakúsko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.de">
+    <Value>Nemecko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.pl">
+    <Value>Poľsko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.lt">
+    <Value>Litva</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.it">
+    <Value>Taliansko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.ro">
+    <Value>Rumunsko</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytitle">
+    <Value>Zatiaľ nemáte žiadnu žiadosť o vrátenie tovaru.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytext">
+    <Value>Žiadosť podáte v detaile objednávky.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.blog">
+    <Value>Blog</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buyingascompany">
+    <Value>Nakupujem na firmu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.vatnumberhint">
+    <Value>(IČ DPH, VAT number, Tax ID)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buy">
+    <Value>Kúpiť</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.explore">
+    <Value>Preskúmať</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discoverfermea">
+    <Value>Objaviť FERMEA</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.newslettersubscribefailed">
+    <Value>Prihlásenie na odber sa nepodarilo.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.ingredients">
+    <Value>zloženie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manual">
+    <Value>príručk|manuál</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.warnings">
+    <Value>upozorn</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.storage">
+    <Value>skladov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manufacturer">
+    <Value>výrobca|distribút</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.dosage">
+    <Value>dávkov|ako použ</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.producttype">
+    <Value>výživový doplnok|kozmetický prípravok</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.developedby">
+    <Value>vyvinul|vyvinula|vyvinuli</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.netcontent">
+    <Value>hmotnosť obsahu|objem</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perserving">
+    <Value>1 dávke|jednej dávke</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.packcount">
+    <Value>kapsúl|tabliet|šumivých tabliet</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perpiece">
+    <Value>1 kapsule|1 tablete|jednej kapsule|jednej tablete</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.pickuppoint">
+    <Value>výdajné miesto|výdajn</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.legacypickup">
+    <Value>Vyzdvihnúť v</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.recommended">
+    <Value>odporúčame|odporucame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.companyid">
+    <Value>IČO</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.vatid">
+    <Value>DIČ</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.youradvisor">
+    <Value>Váš poradca Fermatigo World:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.invalidsponsorid">
+    <Value>Toto ID sponzora neexistuje. Skontrolujte ho, prosím.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.link">
+    <Value>Doprava</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.title">
+    <Value>Doprava a ceny</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.intro">
+    <Value>Vyberte krajinu doručenia. Spôsob dopravy si zvolíte v pokladni.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.country">
+    <Value>Krajina doručenia</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.freefrom">
+    <Value>zadarmo od {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.gls">
+    <Value>GLS, doručenie na adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.glsps">
+    <Value>GLS, výdajné miesta a boxy</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.packeta">
+    <Value>Packeta, výdajné miesta a boxy</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.dpd">
+    <Value>DPD, doručenie na adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.link">
+    <Value>Často kladené otázky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.title">
+    <Value>Často kladené otázky</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.more">
+    <Value>Nenašli ste odpoveď? Napíšte nám na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.order">
+    <Value>Objednávka</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.shipping">
+    <Value>Doprava a doručenie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.payment">
+    <Value>Platba</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.discounts">
+    <Value>Zľavy a akcie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.returns">
+    <Value>Reklamácie a vrátenie</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.contact">
+    <Value>Kontakt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q01">
+    <Value>Ako môžem u vás nakupovať?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a01">
+    <Value>&lt;p&gt;Najvýhodnejšie nakupujete ako registrovaný zákazník. Pri registrácii zadáte ID sponzora, teda osoby, ktorá vám naše produkty odporučila. So zákazníckym účtom potom nakupujete za členské ceny a môžete využívať výhodné akcie, napríklad 3+1 zadarmo.&lt;/p&gt;&lt;p&gt;Nemáte ID sponzora? Napíšte nám na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; alebo zavolajte na &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q02">
+    <Value>Môžem objednávku po odoslaní ešte upraviť alebo zrušiť?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a02">
+    <Value>&lt;p&gt;Spracovanú objednávku už upraviť nie je možné. Ak ešte nebola odoslaná, môžeme ju na vašu žiadosť zrušiť. Kontaktujte prosím čo najskôr našu zákaznícku podporu na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q03">
+    <Value>Čo robiť, keď mi neprišiel potvrdzovací e-mail?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a03">
+    <Value>&lt;p&gt;Pozrite sa prosím do priečinka Spam, Hromadné alebo Promoakcie. Ak tam potvrdenie nie je, napíšte nám na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;. Objednávku overíme a potvrdenie vám pošleme znova.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q04">
+    <Value>Môžem nakúpiť na firmu (na IČO a DIČ)?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a04">
+    <Value>&lt;p&gt;Áno. Nakupovať môžete ako spotrebiteľ aj ako podnikateľ alebo firma. Stačí vyplniť IČO a DIČ a faktúru vystavíme na firemné údaje.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q05">
+    <Value>Aké sú možnosti dopravy a koľko stoja?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a05">
+    <Value>&lt;p&gt;Doručujeme kuriérom na adresu (GLS, DPD) aj na výdajné miesta a do boxov (GLS, Packeta). Ceny dopravy pre každú krajinu nájdete v prehľade &lt;a href="#fw-doprava" data-fw-doprava&gt;Doprava a ceny&lt;/a&gt;. Presná cena sa zobrazí aj v košíku po zadaní doručovacej adresy.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q06">
+    <Value>Od akej sumy je doprava zadarmo?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a06">
+    <Value>&lt;p&gt;Hranica dopravy zadarmo sa líši podľa krajiny a spôsobu dopravy. Pre každú krajinu ju nájdete v prehľade &lt;a href="#fw-doprava" data-fw-doprava&gt;Doprava a ceny&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q07">
+    <Value>Za aký čas balík dorazí?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a07">
+    <Value>&lt;p&gt;Tovar odosielame najneskôr do 7 pracovných dní od objednania. Zákazníkom v Českej republike balík zvyčajne dorazí tretí pracovný deň od objednania (okrem víkendov a sviatkov).&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q08">
+    <Value>Doručujete aj na Slovensko a do ďalších krajín?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a08">
+    <Value>&lt;p&gt;Áno. Okrem Českej republiky doručujeme na Slovensko a do Poľska, Nemecka, Rakúska, Talianska, Litvy a Rumunska.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q09">
+    <Value>Ako zistím, kde je moja zásielka?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a09">
+    <Value>&lt;p&gt;Po odoslaní objednávky vám dopravca pošle správu s odkazom, na ktorom môžete zásielku priebežne sledovať.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q10">
+    <Value>Aké platobné metódy prijímate?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a10">
+    <Value>&lt;p&gt;Platby spracúvame cez platobné brány Comgate a Stripe. Môžete platiť:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;platobnou kartou,&lt;/li&gt;&lt;li&gt;bankovým prevodom,&lt;/li&gt;&lt;li&gt;QR platbou,&lt;/li&gt;&lt;li&gt;cez Google Pay,&lt;/li&gt;&lt;li&gt;cez Apple Pay.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q11">
+    <Value>Môžem platiť na dobierku?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a11">
+    <Value>&lt;p&gt;Platbu na dobierku zatiaľ neponúkame.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q12">
+    <Value>Ako zaplatím bankovým prevodom?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a12">
+    <Value>&lt;p&gt;Pri dokončení objednávky postupujte takto:&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Zvoľte platobnú bránu Comgate.&lt;/li&gt;&lt;li&gt;Vyberte bankový prevod.&lt;/li&gt;&lt;li&gt;Ak chcete platiť klasicky číslom účtu a variabilným symbolom, vyberte „Ostatné banky“.&lt;/li&gt;&lt;li&gt;Zobrazia sa platobné údaje: QR kód, suma, číslo účtu a variabilný symbol.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;strong&gt;Dôležité:&lt;/strong&gt; vždy uveďte správny variabilný symbol. Bez neho platbu nespárujeme s objednávkou a jej spracovanie sa oneskorí.&lt;/p&gt;&lt;p&gt;Pripísanie platby môže podľa banky trvať až 3 pracovné dni. Hneď ako platba dorazí, objednávku spracujeme.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q13">
+    <Value>Ako uplatním zľavový kód?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a13">
+    <Value>&lt;p&gt;Zľavový kód zadajte v nákupnom košíku do poľa pre zľavový kód a potvrďte ho tlačidlom vedľa poľa. Zľava sa hneď odpočíta z ceny objednávky.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q14">
+    <Value>Ako funguje akcia 3+1 zadarmo?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a14">
+    <Value>&lt;p&gt;Vložte do košíka 4 produkty označené „3+1“, môžete ich ľubovoľne kombinovať. Cenu najlacnejšieho z nich systém automaticky odpočíta, takže ho máte zadarmo.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q15">
+    <Value>Dokedy môžem tovar vrátiť bez udania dôvodu a ako postupovať?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a15">
+    <Value>&lt;p&gt;Ak nakupujete ako spotrebiteľ, môžete tovar vrátiť bez udania dôvodu do 14 dní od prevzatia. Tovar musí byť nepoškodený, nerozbalený a nepoužitý, najlepšie v pôvodnom obale.&lt;/p&gt;&lt;p&gt;Odstúpenie od zmluvy podáte cez odkaz na odstúpenie od zmluvy v päte webu. Podrobnosti vrátane prípadov, keď nie je možné odstúpiť, nájdete v obchodných a reklamačných podmienkach.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q16">
+    <Value>Čo robiť, keď balík dorazil poškodený alebo neúplný?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a16">
+    <Value>&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Poškodený tovar:&lt;/strong&gt; napíšte nám na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; a priložte fotografie poškodených produktov aj obalu. Obratom vám dáme vedieť, ako postupovať.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Chýbajúci tovar:&lt;/strong&gt; napíšte nám čo najskôr. Situáciu preveríme a dáme vám vedieť, ako ju vyriešime.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q17">
+    <Value>Ako vás môžem kontaktovať a kedy?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a17">
+    <Value>&lt;p&gt;&lt;strong&gt;Zásielky a expedícia&lt;/strong&gt;&lt;br&gt;Telefón: &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;&lt;br&gt;E-mail: &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Produkty a odborné poradenstvo&lt;/strong&gt;&lt;br&gt;Telefón: &lt;a href="tel:+420778477232"&gt;+420 778 477 232&lt;/a&gt;&lt;br&gt;E-mail: &lt;a href="mailto:poradna@fermatigo.world"&gt;poradna@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Podpora je k dispozícii v pracovné dni od 8:00 do 17:00.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q18">
+    <Value>Môžem nakúpiť aj bez registrácie?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a18">
+    <Value>&lt;p&gt;Áno. Bez registrácie nakupujete za &lt;strong&gt;odporúčané maloobchodné ceny, ktoré zobrazujeme v e-shope&lt;/strong&gt;. Stačí nám napísať na &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;, o ktoré produkty máte záujem, a pripojiť doručovaciu adresu. Objednávku pre vás radi vybavíme.&lt;/p&gt;&lt;p&gt;Členské ceny a akcie ako 3+1 zadarmo získate po registrácii s ID sponzora.&lt;/p&gt;</Value>
+  </LocaleResource>
+</Language>

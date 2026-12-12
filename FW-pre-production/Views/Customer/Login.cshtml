@@ -4,6 +4,22 @@
 
 @inject IWebHelper webHelper
 @inject Nop.Core.Domain.Orders.OrderSettings orderSettings
+@inject Nop.Services.Localization.ILocalizationService fwTxtLoc
+@inject Nop.Services.Localization.ILanguageService fwTxtJazyky
+@inject Nop.Core.IWorkContext fwTxtWork
+@{
+    // Texty šablony: textové zdroje Fermatigo.Theme.* (Jazyky → Textové zdroje). Bez překladu
+    // v jazyce stránky platí čeština (jazyk s LanguageCulture cs-*), bez obou název zdroje.
+    var fwTxtJazyk = await fwTxtWork.GetWorkingLanguageAsync();
+    var fwTxtCs = (await fwTxtJazyky.GetAllLanguagesAsync(true)).FirstOrDefault(l => (l.LanguageCulture ?? "").StartsWith("cs", System.StringComparison.OrdinalIgnoreCase));
+    async System.Threading.Tasks.Task<string> FwText(string klic)
+    {
+        var v = await fwTxtLoc.GetResourceAsync(klic, fwTxtJazyk.Id, false, "", true);
+        if (string.IsNullOrEmpty(v) && fwTxtCs != null && fwTxtCs.Id != fwTxtJazyk.Id)
+            v = await fwTxtLoc.GetResourceAsync(klic, fwTxtCs.Id, false, "", true);
+        return string.IsNullOrEmpty(v) ? klic : v;
+    }
+}
 @* Fermatigo 1.100.1: box „Objednat bez registrace“ jen při povoleném nákupu bez registrace.
    Adresa /login/checkoutasguest ho v nopCommerce 4.80 jinak ukáže vždy, i když nákup bez registrace nejde. *@
 @{
@@ -19,8 +35,8 @@
 }
 <div class="page login-page">
     <div class="page-title">
-        @* 1.172.0: nadpis nese šablona (slovník fwT), nezávisle na textu Account.Login.Welcome v databázi *@
-        <h1 data-fw-t="Přihlaste se nebo se zaregistrujte">Přihlaste se nebo se zaregistrujte</h1>
+        @* 1.172.0: nadpis nese šablona (textové zdroje Fermatigo.Theme.*), nezávisle na textu Account.Login.Welcome v databázi *@
+        <h1>@await FwText("Fermatigo.Theme.LogRegister")</h1>
     </div>
     @await Html.PartialAsync("_ExternalAuthentication.Errors")
     <div class="page-body">
@@ -66,8 +82,21 @@
                     </div>
                 </div>
             }
+            @{
+                /* 1.0.96: po chybném přihlášení nopCommerce vrací formulář s novým prázdným modelem,
+                   takže zmizel i zadaný e-mail. Vracíme do pole to, co zákazník odeslal (heslo ne). */
+                string fwZadano(string pole, string vychozi)
+                {
+                    if (string.Equals(Context.Request.Method, "POST", StringComparison.OrdinalIgnoreCase) && Context.Request.HasFormContentType)
+                    {
+                        var v = Context.Request.Form[pole].ToString();
+                        if (!string.IsNullOrEmpty(v)) return v.Length > 254 ? v.Substring(0, 254) : v;
+                    }
+                    return vychozi;
+                }
+            }
             <div class="returning-wrapper fieldset">
-                <form asp-route="Login" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="off">
+                <form asp-route="Login" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post">
                     <div asp-validation-summary="ModelOnly" class="message-error">@T("Account.Login.Unsuccessful")</div>
                     <div class="title">
                         <strong>@T("Account.Login.ReturningCustomer")</strong>
@@ -77,7 +106,7 @@
                         {
                             <div class="inputs">
                                 <label asp-for="Username" asp-postfix=":"></label>
-                                <input asp-for="Username" class="username" autofocus="autofocus" />
+                                <input asp-for="Username" class="username" autocomplete="username" autofocus="autofocus" value="@fwZadano("Username", Model.Username)" />
                                 <span asp-validation-for="Username"></span>
                             </div>
                         }
@@ -85,14 +114,14 @@
                         {
                             <div class="inputs">
                                 <label asp-for="Email" asp-postfix=":"></label>
-                                <input asp-for="Email" class="email" autofocus="autofocus" />
+                                <input asp-for="Email" class="email" autocomplete="email" autofocus="autofocus" value="@fwZadano("Email", Model.Email)" />
                                 <span asp-validation-for="Email"></span>
                             </div>
                         }
                         <div class="inputs">
                             <label asp-for="Password" asp-postfix=":"></label>
                             <div class="login-password">
-                                <input asp-for="Password" class="password" />
+                                <input asp-for="Password" class="password" autocomplete="current-password" />
                                 <span class="password-eye"></span>
                             </div>
                             <span asp-validation-for="Password"></span>
@@ -118,31 +147,23 @@
         <div class="external-authentication">
             @await Component.InvokeAsync(typeof(ExternalMethodsViewComponent), "ExternalAuthentication")
         </div>
-        @* 1.172.0: blok „Přihlášení a registrace“ nese šablona (slovník fwT) místo stránky LoginRegistrationInfo
+        @* 1.172.0: blok „Přihlášení a registrace“ nese šablona (textové zdroje Fermatigo.Theme.*) místo stránky LoginRegistrationInfo
            z databáze, kde na betě zůstal výchozí anglický text nopCommerce. *@
         <div class="topic-block fm-login-info">
             <div class="topic-block-title">
-                <h2 data-fw-t="Přihlášení a registrace">Přihlášení a registrace</h2>
+                <h2>@await FwText("Fermatigo.Theme.LoginRegistration")</h2>
             </div>
             <div class="topic-block-body">
-                <p data-fw-t="Přihlaste se e-mailem a heslem, které jste zadali při registraci. Ještě nemáte účet? Zaregistrujte se, zabere to jen chvilku.">Přihlaste se e-mailem a heslem, které jste zadali při registraci. Ještě nemáte účet? Zaregistrujte se, zabere to jen chvilku.</p>
-                <p data-fw-t="Nakupovat v e-shopu Fermatigo World mohou jen registrovaní zákazníci. S registrací můžete:">Nakupovat v e-shopu Fermatigo World mohou jen registrovaní zákazníci. S registrací můžete:</p>
+                <p>@await FwText("Fermatigo.Theme.LogEmailPasswordEnteredWhen")</p>
+                <p>@await FwText("Fermatigo.Theme.OnlyRegisteredCustomersCanShop")</p>
                 <ul>
-                    <li data-fw-t="nakupovat za výhodné ceny">nakupovat za výhodné ceny</li>
-                    <li data-fw-t="využívat různé slevy a nabídky">využívat různé slevy a nabídky</li>
-                    <li data-fw-t="sledovat stav a historii svých objednávek">sledovat stav a historii svých objednávek</li>
+                    <li>@await FwText("Fermatigo.Theme.BuyBetterPrices")</li>
+                    <li>@await FwText("Fermatigo.Theme.TakeAdvantageVariousDiscountsOffers")</li>
+                    <li>@await FwText("Fermatigo.Theme.TrackStatusHistoryOrders")</li>
                 </ul>
-                <p><span data-fw-t="Své osobní údaje, adresy a heslo můžete kdykoli změnit v sekci">Své osobní údaje, adresy a heslo můžete kdykoli změnit v sekci</span> <a href="@Url.RouteUrl("CustomerInfo")">@T("Account.MyAccount")</a>.</p>
+                <p><span>@await FwText("Fermatigo.Theme.CanChangePersonalDetailsAddresses")</span> <a href="@Url.RouteUrl("CustomerInfo")">@T("Account.MyAccount")</a>.</p>
             </div>
         </div>
-        <script>
-        (function(){
-            if (typeof window.fwT !== 'function') return;
-            document.querySelectorAll('.login-page [data-fw-t]').forEach(function(el){
-                el.textContent = window.fwT(el.getAttribute('data-fw-t'));
-            });
-        })();
-        </script>
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LoginBottom, additionalData = Model })
     </div>
 </div>
@@ -159,5 +180,23 @@
             // toggle the icon
             $(this).toggleClass("password-eye-open");
         });
+
+        /* 1.0.119: druhé odeslání přihlášení (opakované ťuknutí, zatímco se po úspěchu načítá další stránka)
+           neslo token vydaný nepřihlášenému návštěvníkovi a server vrátil prázdnou chybu 400.
+           Po prvním platném odeslání proto formulář zamkneme. */
+        const loginForm = $(".returning-wrapper form");
+        const loginButton = loginForm.find(".login-button");
+        loginForm.on("submit", function (e) {
+            if (loginForm.data("fwOdeslano")) { e.preventDefault(); return false; }
+            if ($.fn.valid && !loginForm.valid()) return;
+            loginForm.data("fwOdeslano", true);
+            loginButton.prop("disabled", true).attr("aria-busy", "true").addClass("fw-odesilam");
+        });
+    });
+
+    /* 1.0.119: návrat tlačítkem Zpět ukáže stránku z paměti prohlížeče se starým tokenem;
+       načteme ji znovu, aby další přihlášení nekončilo chybou 400. */
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) location.reload();
     });
 </script>

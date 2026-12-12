@@ -21,23 +21,25 @@ if(!page)return;
 initialized=true;
 page.dataset.fmAcc='1';
 var specs=page.querySelector('.product-specs-box');
-var howToUse=getSpecValue(specs,['jak používat','jak uzivat','how to use','navod','návod']);
-var ingredients=getSpecValue(specs,['složení','slozeni','ingredients']);
+var howToUse=getSpecValue(specs,fwShoda('Fermatigo.Theme.Match.Dosage'));
+var ingredients=getSpecValue(specs,fwShoda('Fermatigo.Theme.Match.Ingredients'));
 var sections=[];
 var fullDesc=page.querySelector('.full-description');
-if(fullDesc&&fullDesc.textContent.trim().length>0){sections.push({title:fwT('Popis produktu'),node:fullDesc,clone:true});}
-if(howToUse){sections.push({title:fwT('Jak používat'),html:howToUse});}
-if(ingredients){sections.push({title:fwT('Složení'),html:ingredients});}
+if(fullDesc&&fullDesc.textContent.trim().length>0){sections.push({title:fwT('Fermatigo.Theme.ProductDescription'),node:fullDesc,clone:true});}
+if(howToUse){sections.push({title:fwT('Fermatigo.Theme.HowUse'),html:howToUse});}
+if(ingredients){sections.push({title:fwT('Fermatigo.Theme.Ingredients'),html:ingredients});}
 /* 1.99.5: sekce Specifikace se v harmonice nezobrazuje, původní tabulka zůstává skrytá (Jak používat a Složení jsou samostatné sekce) */
 if(specs){
 specs.classList.add('fm-original-hidden');
 }
-sections.push({title:'Doručení a vrácení',html:'<p><strong>Doprava:</strong> 1–3 pracovní dny.</p><p><strong>Vrácení:</strong> do 14 dnů bez udání důvodu.</p>'});
+/* texty z textových zdrojů Fermatigo.Theme.*; lhůtu podle země zákazníka doplní fermatigo-header-480.js (data-fw-sekce) */
+sections.push({sekce:'doruceni',title:fwT('Fermatigo.Theme.DeliveryReturns'),html:'<p>'+fwT('Fermatigo.Theme.Delivery13WorkingDays')+'.</p><p>'+fwT('Fermatigo.Theme.ReturnsWithin14DaysWithout')+'.</p>'});
 var wrap=document.createElement('div');
 wrap.className='fm-accordions';
 sections.forEach(function(sec,i){
 var d=document.createElement('details');
 d.className='fm-accordion';
+if(sec.sekce)d.setAttribute('data-fw-sekce',sec.sekce);
 if(i===0)d.open=true;
 var s=document.createElement('summary');
 s.className='fm-accordion-summary';

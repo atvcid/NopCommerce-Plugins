@@ -28,13 +28,13 @@
         steps.classList.toggle('fm-same-address', same);
 
         var title = document.querySelector('#opc-billing .step-title .title');
-        var wanted = same ? fwT('Doručovací adresa') : fwT('Fakturační adresa');
+        var wanted = same ? fwT('Fermatigo.Theme.DeliveryAddress') : fwT('Fermatigo.Theme.BillingAddress');
         if (title && title.textContent.trim() !== wanted) title.textContent = wanted;
 
         var label = document.querySelector('#opc-billing .select-billing-address > label');
         var wantedLabel = same
-            ? fwT('Vyberte adresu z adresáře nebo zadejte novou.')
-            : fwT('Vyberte fakturační adresu z adresáře nebo zadejte novou.');
+            ? fwT('Fermatigo.Theme.SelectAddressFromAddressBook')
+            : fwT('Fermatigo.Theme.SelectBillingAddressFromAddress');
         if (label && label.textContent.trim() !== wantedLabel) label.textContent = wantedLabel;
 
         var diff = document.getElementById(DIFF_ID);
@@ -84,7 +84,7 @@
         if (billing && sloucit && !nad) {
             nad = document.createElement('h2');
             nad.className = 'fw-krok-nadpis';
-            nad.textContent = fwT('Doručovací adresa');
+            nad.textContent = fwT('Fermatigo.Theme.DeliveryAddress');
             billing.insertBefore(nad, billing.firstChild);
         } else if (nad && !sloucit) nad.remove();
 
@@ -99,9 +99,9 @@
             box.className = 'fw-doruc-adresa';
             box.innerHTML = '<div class="fw-doruc-adresa__text"><span class="fw-doruc-adresa__popis"></span><strong></strong></div>'
                 + '<button type="button" class="fw-doruc-adresa__zmenit"></button>';
-            box.querySelector('.fw-doruc-adresa__popis').textContent = fwT('Doručovací adresa');
+            box.querySelector('.fw-doruc-adresa__popis').textContent = fwT('Fermatigo.Theme.DeliveryAddress');
             var b = box.querySelector('button');
-            b.textContent = fwT('Změnit');
+            b.textContent = fwT('Fermatigo.Theme.Change');
             b.addEventListener('click', function () {
                 if (window.Checkout && typeof Checkout.gotoSection === 'function') Checkout.gotoSection('billing');
             });
@@ -120,7 +120,7 @@
             var p = document.createElement('p');
             p.className = 'selector fm-billing-differs';
             p.innerHTML = '<input type="checkbox" id="' + DIFF_ID + '" />' +
-                          '<label for="' + DIFF_ID + '">' + fwT('Fakturační adresa se liší od doručovací') + '</label>';
+                          '<label for="' + DIFF_ID + '">' + fwT('Fermatigo.Theme.BillingAddressDifferentFromDelivery') + '</label>';
             row.parentNode.insertBefore(p, row.nextSibling);
             var cb = p.querySelector('input');
             cb.checked = !orig.checked;
@@ -365,9 +365,14 @@
    které do karty vkládají pluginy dopravců (výběr výdejního místa), zůstávají na svém místě. */
 (function () {
     function t(s) { return typeof window.fwT === 'function' ? window.fwT(s) : s; }
-    var PICKUP = /(GLSPS|ParcelShop|Packeta|Z[aá]silkovna|Bal[ií]kovna|Box|Pickup|PickPoint|Parcel ?Point|v[ýy]dejn|Paczkomat|InPost)/i;
+    /* výdejní místo: značky dopravců, nebo slova „výdejní místo“ ve všech jazycích (Fermatigo.Theme.Match.PickupPoint) */
+    var PICKUP_ZNACKY = /(GLSPS|ParcelShop|Packeta|Z[aá]silkovna|Bal[ií]kovna|Box|PickPoint|Parcel ?Point|Paczkomat|InPost)/i;
+    var PICKUP_SLOVA = fwRe('Fermatigo.Theme.Match.PickupPoint');
+    var PICKUP = { test: function (t) { return PICKUP_ZNACKY.test(t) || PICKUP_SLOVA.test(t); } };
+    // Packeta má v Česku značku Zásilkovna (podle země jazyka stránky, LanguageCulture cs-CZ)
+    var CZ = String(window.fmZemeJazyka || '').toUpperCase() === 'CZ';
     var CARRIERS = [
-        { re: /Z[aá]silkovna|Packeta/i, cls: 'packeta', txt: 'Zásilkovna', img: function () { return /^cs/i.test(document.documentElement.lang || '') ? 'zasilkovna.svg' : 'packeta.svg'; } },
+        { re: /Z[aá]silkovna|Packeta/i, cls: 'packeta', txt: CZ ? 'Zásilkovna' : 'Packeta', img: function () { return CZ ? 'zasilkovna.svg' : 'packeta.svg'; } },
         { re: /GLS/i, cls: 'gls', txt: 'GLS', img: function () { return 'gls.webp'; } },
         { re: /DPD/i, cls: 'dpd', txt: 'DPD', img: function () { return 'dpd.webp'; } },
         { re: /PPL/i, cls: 'ppl', txt: 'PPL' },
@@ -377,7 +382,8 @@
         { re: /Geis/i, cls: 'geis', txt: 'Geis' },
         { re: /Toptrans/i, cls: 'toptrans', txt: 'Toptrans' }
     ];
-    var RECOMMEND = /\s*\((doporu[čc]ujeme|odpor[úu][čc]ame|recommended|empfohlen|polecamy|recomand[aă]m|aj[aá]nljuk|recommand[ée]|consigliat[oa]|recomendad[oa]|rekomenduojame|рекомендуем)\)\s*/i;
+    /* „(doporučujeme)“ v popisu dopravy, slova ve všech jazycích: Fermatigo.Theme.Match.Recommended */
+    var RECOMMEND = fwRe('Fermatigo.Theme.Match.Recommended', '\\s*\\(', '\\)\\s*');
     var ICON_HOME = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>';
     var ICON_BOX = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>';
 
@@ -443,7 +449,7 @@
                     label.appendChild(document.createTextNode(prelozeny));
                     var cena = document.createElement('span');
                     cena.className = 'fw-ship-cena' + (jeNula(c.cena) ? ' fw-ship-cena--zdarma' : '');
-                    cena.textContent = jeNula(c.cena) ? t('Zdarma') : c.cena;
+                    cena.textContent = jeNula(c.cena) ? t('Fermatigo.Theme.Free') : c.cena;
                     name.appendChild(cena);
                 }
             }
@@ -451,7 +457,7 @@
                 popis.textContent = popis.textContent.replace(RECOMMEND, ' ').trim();
                 var b = document.createElement('span');
                 b.className = 'fw-ship-doporuc';
-                b.textContent = t('Doporučujeme');
+                b.textContent = t('Fermatigo.Theme.Recommended');
                 if (label) label.appendChild(b);
             }
             skupiny[typ].push(li);
@@ -466,7 +472,7 @@
             blok.classList.add('fw-ship-misto');
             cil.appendChild(blok);
         });
-        [['adresa', 'Doručení na adresu', ICON_HOME], ['box', 'Výdejní místo nebo box', ICON_BOX]].forEach(function (g) {
+        [['adresa', 'Fermatigo.Theme.DeliveryToAddress', ICON_HOME], ['box', 'Fermatigo.Theme.PickupPointParcelLocker', ICON_BOX]].forEach(function (g) {
             if (!skupiny[g[0]].length) return;
             var h = document.createElement('li');
             h.className = 'fw-ship-skupina';
@@ -505,7 +511,7 @@
         if (m.misto && (gls || pk) && !li.querySelector('.fw-ship-minule-misto')) {
             var h = document.createElement('div');
             h.className = 'fw-ship-minule-misto';
-            h.textContent = t('Minule jste vybírali: {0}').replace('{0}', m.misto);
+            h.textContent = t('Fermatigo.Theme.LastTimeChose').replace('{0}', m.misto);
             (li.querySelector('.method-name') || li).appendChild(h);
         }
         try { if (sessionStorage.getItem(KLIC_ZVOLENA)) return; } catch (e) { }
@@ -548,7 +554,7 @@
             }
             var jm = document.getElementById(d[2]);
             var ma = jm && jm.textContent.trim();
-            var text = t(ma ? 'Změnit výdejní místo' : 'Vybrat výdejní místo');
+            var text = t(ma ? 'Fermatigo.Theme.ChangePickupPoint' : 'Fermatigo.Theme.ChoosePickupPoint');
             if (b.textContent !== text) b.textContent = text;
         });
     }
@@ -648,7 +654,7 @@
         n.className = 'fw-ship-misto-info';
         var lab = document.createElement('span');
         lab.className = 'label';
-        lab.textContent = t('Výdejní místo') + ': ';
+        lab.textContent = t('Fermatigo.Theme.PickupPoint') + ': ';
         var val = document.createElement('span');
         val.className = 'value';
         var jmeno;

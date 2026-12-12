@@ -43,7 +43,7 @@
         }
         var idBtn = box.querySelector('.co-share-id');
         idBtn.classList.toggle('co-share-id-set', !!ownId);
-        var hint = T('Vaše distributorské ID, doplní se do sdíleného odkazu');
+        var hint = T('Fermatigo.Theme.DistributorIDAddedSharedLink');
         idBtn.title = ownId ? hint + ': ' + ownId : hint;
         idBtn.setAttribute('aria-label', idBtn.title);
         box.setAttribute('data-share-url', url);
@@ -80,7 +80,7 @@
         var url = box.getAttribute('data-share-url') || window.location.href;
         var done = function () {
             btn.classList.add('co-share-copied');
-            toast(btn, T('Odkaz zkopírován do schránky'));
+            toast(btn, T('Fermatigo.Theme.LinkCopiedClipboard'));
             setTimeout(function () { btn.classList.remove('co-share-copied'); }, 1800);
         };
         var fallback = function () {
@@ -105,18 +105,18 @@
         wrap.className = 'co-qr-modal';
         wrap.setAttribute('role', 'dialog');
         wrap.setAttribute('aria-modal', 'true');
-        wrap.setAttribute('aria-label', T('QR kód s vaším odkazem'));
+        wrap.setAttribute('aria-label', T('Fermatigo.Theme.QRCodeLink'));
         wrap.innerHTML = '<div class="co-qr-card">'
-            + '<button type="button" class="co-qr-close" aria-label="' + esc(T('Zavřít')) + '" title="' + esc(T('Zavřít')) + '">' + SVG.close + '</button>'
+            + '<button type="button" class="co-qr-close" aria-label="' + esc(T('Fermatigo.Theme.Close')) + '" title="' + esc(T('Fermatigo.Theme.Close')) + '">' + SVG.close + '</button>'
             + '<div class="co-qr-title"></div>'
             + '<div class="co-qr-noid" hidden>'
-            + '<span class="co-qr-noid-row"><input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder="' + esc(T('Zadejte své distributorské ID')) + '" aria-label="' + esc(T('Zadejte své distributorské ID')) + '">'
-            + '<button type="button" class="co-qr-noid-ok" aria-label="' + esc(T('Potvrdit ID')) + '" title="' + esc(T('Potvrdit ID')) + '">' + SVG.check + '</button></span>'
-            + '<p class="co-qr-noid-text">' + esc(T('Po vyplnění se vaše ID přidá do odkazu a QR kód se vytvoří znovu.')) + '</p></div>'
+            + '<span class="co-qr-noid-row"><input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder="' + esc(T('Fermatigo.Theme.EnterDistributorID')) + '" aria-label="' + esc(T('Fermatigo.Theme.EnterDistributorID')) + '">'
+            + '<button type="button" class="co-qr-noid-ok" aria-label="' + esc(T('Fermatigo.Theme.ConfirmID')) + '" title="' + esc(T('Fermatigo.Theme.ConfirmID')) + '">' + SVG.check + '</button></span>'
+            + '<p class="co-qr-noid-text">' + esc(T('Fermatigo.Theme.OnceFilledIDAddedLink')) + '</p></div>'
             + '<canvas class="co-qr-canvas"></canvas>'
             + '<div class="co-qr-url"></div>'
             + '<p class="co-qr-note"></p>'
-            + '<a class="co-qr-download" href="#">' + SVG.down + '<span>' + esc(T('Stáhnout QR kód')) + '</span></a>'
+            + '<a class="co-qr-download" href="#">' + SVG.down + '<span>' + esc(T('Fermatigo.Theme.DownloadQRCode')) + '</span></a>'
             + '</div>';
         wrap.querySelector('.co-qr-title').textContent = title;
         var closeBtn = wrap.querySelector('.co-qr-close');
@@ -133,7 +133,7 @@
             try { dl.href = canvas.toDataURL('image/png'); } catch (_) { dl.removeAttribute('href'); }
             dl.setAttribute('download', 'qr-' + slug + (ownId ? '-' + ownId : '') + '.png');
             wrap.querySelector('.co-qr-url').textContent = url;
-            wrap.querySelector('.co-qr-note').textContent = ownId ? T('Naskenujte telefonem nebo stáhněte a pošlete dál. Odkaz obsahuje vaše ID.') : '';
+            wrap.querySelector('.co-qr-note').textContent = ownId ? T('Fermatigo.Theme.ScanPhoneDownloadPassLink') : '';
             noid.hidden = !!ownId;
         };
         try { render(); } catch (err) { return; }
@@ -173,30 +173,30 @@
         if (!overview || document.querySelector('.fw-sdilet')) return;
         var h1 = overview.querySelector('.product-name h1');
         /* Skripty jdou v balíčku, cestu k šabloně proto doplňuje build (tools/build-4.80.py). */
-        var logoUrl = '/Themes/FW-pre-production-1-0-90/Content/images/qr-logo.png';
+        var logoUrl = '/Themes/FW-pre-production-1-0-132/Content/images/qr-logo.png';
         var a = function (cls, key, svg) {
             return '<a class="co-share-btn ' + cls + '" href="#" target="_blank" rel="noopener noreferrer" aria-label="' + esc(T(key)) + '" title="' + esc(T(key)) + '">' + svg + '</a>';
         };
         var box = document.createElement('div');
         box.className = 'co-share co-product-share fw-sdilet';
         box.setAttribute('role', 'group');
-        box.setAttribute('aria-label', T('Sdílet produkt'));
+        box.setAttribute('aria-label', T('Fermatigo.Theme.ShareProduct'));
         box.setAttribute('data-share-base', baseUrl());
         box.setAttribute('data-share-title', h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title);
-        box.innerHTML = '<span class="co-share-label">' + esc(T('Sdílet:')) + '</span>'
-            + a('co-share-fb', 'Sdílet na Facebook', SVG.fb)
-            + a('co-share-x', 'Sdílet na X (Twitter)', SVG.x)
-            + a('co-share-email', 'Sdílet e-mailem', SVG.mail).replace(' target="_blank" rel="noopener noreferrer"', '')
-            + '<button type="button" class="co-share-btn co-share-copy" aria-label="' + esc(T('Kopírovat odkaz')) + '" title="' + esc(T('Kopírovat odkaz')) + '">' + SVG.copy + '<span class="co-share-copy-done" aria-hidden="true">' + SVG.check + '</span></button>'
-            + '<button type="button" class="co-share-btn co-share-qr" aria-label="' + esc(T('QR kód s vaším odkazem')) + '" title="' + esc(T('QR kód s vaším odkazem')) + '">' + SVG.qr + '</button>'
+        box.innerHTML = '<span class="co-share-label">' + esc(T('Fermatigo.Theme.ShareLabel')) + '</span>'
+            + a('co-share-fb', 'Fermatigo.Theme.ShareFacebook', SVG.fb)
+            + a('co-share-x', 'Fermatigo.Theme.ShareXTwitter', SVG.x)
+            + a('co-share-email', 'Fermatigo.Theme.ShareViaEmail', SVG.mail).replace(' target="_blank" rel="noopener noreferrer"', '')
+            + '<button type="button" class="co-share-btn co-share-copy" aria-label="' + esc(T('Fermatigo.Theme.CopyLink')) + '" title="' + esc(T('Fermatigo.Theme.CopyLink')) + '">' + SVG.copy + '<span class="co-share-copy-done" aria-hidden="true">' + SVG.check + '</span></button>'
+            + '<button type="button" class="co-share-btn co-share-qr" aria-label="' + esc(T('Fermatigo.Theme.QRCodeLink')) + '" title="' + esc(T('Fermatigo.Theme.QRCodeLink')) + '">' + SVG.qr + '</button>'
             + '<span class="co-cat-share-id">'
             + '<button type="button" class="co-share-btn co-share-id" aria-expanded="false"><span aria-hidden="true">ID</span></button>'
             + '<span class="co-cat-share-id-pop" hidden>'
             + '<span class="co-cat-share-id-row">'
-            + '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder="' + esc(T('Zadejte své distributorské ID')) + '" aria-label="' + esc(T('Zadejte své distributorské ID')) + '" aria-describedby="fw-sdilet-pozn">'
-            + '<button type="button" class="co-cat-share-id-ok" aria-label="' + esc(T('Potvrdit ID')) + '" title="' + esc(T('Potvrdit ID')) + '">' + SVG.check + '</button>'
+            + '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder="' + esc(T('Fermatigo.Theme.EnterDistributorID')) + '" aria-label="' + esc(T('Fermatigo.Theme.EnterDistributorID')) + '" aria-describedby="fw-sdilet-pozn">'
+            + '<button type="button" class="co-cat-share-id-ok" aria-label="' + esc(T('Fermatigo.Theme.ConfirmID')) + '" title="' + esc(T('Fermatigo.Theme.ConfirmID')) + '">' + SVG.check + '</button>'
             + '</span>'
-            + '<span class="co-cat-share-id-note" id="fw-sdilet-pozn">' + esc(T('Po vyplnění se vaše ID přidá k odkazům pro sdílení.')) + '</span>'
+            + '<span class="co-cat-share-id-note" id="fw-sdilet-pozn">' + esc(T('Fermatigo.Theme.OnceFilledIDAddedShare')) + '</span>'
             + '</span></span>';
         /* Lišta je až na konci produktu: za popisem a složením, před karusely dalších produktů. */
         var essential = overview.closest('.product-essential');

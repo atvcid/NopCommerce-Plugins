@@ -52,7 +52,7 @@
            na stejnou adresu, kam vede snímek z administrace */
         var link = img.closest('a');
         if (link && link.getAttribute('href') && !slider.querySelector('.fw-banner-cta')) {
-            var cta = el('a', 'fw-banner-cta', 'Objevit FERMEA');
+            var cta = el('a', 'fw-banner-cta', fwT('Fermatigo.Theme.DiscoverFermea'));
             cta.href = link.getAttribute('href');
             slider.appendChild(cta);
         }
@@ -110,7 +110,7 @@
             var a = katLink(c, 'fw-kv-e__item');
             a.appendChild(katIcon(c));
             a.appendChild(el('span', 'fw-kv-e__nazev', c.name));
-            a.appendChild(el('span', 'fw-kv-e__odkaz', fwT('Prohlédnout')));
+            a.appendChild(el('span', 'fw-kv-e__odkaz', fwT('Fermatigo.Theme.Browse')));
             stage.appendChild(a);
             return a;
         });
@@ -167,7 +167,7 @@
         ['prev', 'next'].forEach(function (dir) {
             var b = el('button', 'fw-kv-sipka fw-kv-sipka--' + dir, dir === 'prev' ? '‹' : '›');
             b.type = 'button';
-            b.setAttribute('aria-label', dir === 'prev' ? fwT('Předchozí') : fwT('Další'));
+            b.setAttribute('aria-label', dir === 'prev' ? fwT('Fermatigo.Theme.Previous') : fwT('Fermatigo.Theme.Next'));
             b.addEventListener('click', function () { go(dir === 'prev' ? -1 : 1); });
             outer.appendChild(b);
         });
@@ -212,7 +212,7 @@
         if (!cats.length) return;
         var holder = el('div', 'fw-kv-vse');
         var section = el('section', 'fw-kv-sekce');
-        section.setAttribute('aria-label', fwT('Vyberte podle potřeby'));
+        section.setAttribute('aria-label', fwT('Fermatigo.Theme.ChooseAccordingNeeds'));
         /* na telefonu místo 3D karuselu vodorovný pás kruhů, který jde posouvat prstem */
         section.appendChild(IS_MOBILE ? variantStrip(cats) : variantCoverflow(cats));
         holder.appendChild(section);
@@ -266,7 +266,7 @@
         if (post.date) body.appendChild(el('span', 'fm-blog__datum', post.date));
         body.appendChild(el('span', 'fm-blog__nazev', post.title));
         if (post.perex) body.appendChild(el('span', 'fm-blog__perex', post.perex));
-        body.appendChild(el('span', 'fm-blog__dale', fwT('Číst článek')));
+        body.appendChild(el('span', 'fm-blog__dale', fwT('Fermatigo.Theme.ReadArticle')));
         a.appendChild(body);
         return a;
     }
@@ -276,11 +276,11 @@
             section.remove();
             return;
         }
-        section.appendChild(el('h2', 'fm-blog__title', fwT('Z našeho blogu')));
+        section.appendChild(el('h2', 'fm-blog__title', fwT('Fermatigo.Theme.FromOurBlog')));
         var row = el('div', 'fm-blog__row');
         posts.forEach(function (post) { row.appendChild(blogCard(post)); });
         section.appendChild(row);
-        var all = el('a', 'fm-blog__vse', fwT('Všechny články'));
+        var all = el('a', 'fm-blog__vse', fwT('Fermatigo.Theme.AllArticles'));
         all.href = url;
         section.appendChild(all);
     }
@@ -291,7 +291,7 @@
         var link = document.querySelector('a[href$="/blog"]');
         var url = link ? link.getAttribute('href') : '/blog';
         var section = el('section', 'fm-blog');
-        section.setAttribute('aria-label', fwT('Z našeho blogu'));
+        section.setAttribute('aria-label', fwT('Fermatigo.Theme.FromOurBlog'));
         body.appendChild(section);
 
         function load() {

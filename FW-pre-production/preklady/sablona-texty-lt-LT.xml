@@ -1,0 +1,735 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Language Name="Lietuvių" SupportedVersion="4.80">
+  <LocaleResource Name="fermatigo.theme.myaccount">
+    <Value>Mano paskyra</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.myorders">
+    <Value>Mano užsakymai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addresses">
+    <Value>Adresai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepassword">
+    <Value>Slaptažodžio keitimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logout">
+    <Value>Atsijungti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.login">
+    <Value>Prisijungti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.subscribeournewsletter">
+    <Value>Užsiprenumeruoti naujienlaiškį</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.iagreereceivenewsspecial">
+    <Value>Sutinku gauti naujienas ir specialius pasiūlymus</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.createcustomeraccount">
+    <Value>Sukurti kliento paskyrą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.decrease">
+    <Value>Mažinti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.increase">
+    <Value>Didinti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.calculatednextstep">
+    <Value>Apskaičiuojama kitame žingsnyje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.securepayment">
+    <Value>Saugus mokėjimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.card">
+    <Value>Kortelė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.close">
+    <Value>Uždaryti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourrating">
+    <Value>Jūsų įvertinimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.clickrate">
+    <Value>Spustelėkite, kad įvertintumėte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.poor">
+    <Value>Prastas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.belowaverage">
+    <Value>Žemiau vidutinio</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.good">
+    <Value>Geras</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.verygood">
+    <Value>Labai geras</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.excellent">
+    <Value>Puikus</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.registration">
+    <Value>Registracija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.favorites">
+    <Value>Mėgstamiausi</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.goeswellthisproduct">
+    <Value>Kartu su šiuo produktu rekomenduojame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorid">
+    <Value>Rėmėjo ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorsidnicknameoptional">
+    <Value>Įveskite rėmėjo ID arba slapyvardį (neprivaloma)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ifsomeonerecommendedusplease">
+    <Value>Jei kas nors Jums mus rekomendavo, nurodykite jo ID.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.whatsponsor">
+    <Value>Kas yra rėmėjas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorpersonwhointroducedfermatigo">
+    <Value>Rėmėjas yra asmuo, kuris Jus supažindino su &lt;strong&gt;Fermatigo World&lt;/strong&gt; produktais.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavediscountcode">
+    <Value>Turiu nuolaidos kodą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavegiftcard">
+    <Value>Turiu dovanų kuponą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.free">
+    <Value>Nemokamai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.plusshipping">
+    <Value>+ pristatymas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsvalue">
+    <Value>PV taškų vertė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logregister">
+    <Value>Prisijunkite arba užsiregistruokite</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loginregistration">
+    <Value>Prisijungimas ir registracija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logemailpasswordenteredwhen">
+    <Value>Prisijunkite el. pašto adresu ir slaptažodžiu, kuriuos nurodėte registruodamiesi. Dar neturite paskyros? Užsiregistruokite, tai užtruks tik akimirką.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.onlyregisteredcustomerscanshop">
+    <Value>Fermatigo World el. parduotuvėje pirkti gali tik registruoti klientai. Užsiregistravę galite:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buybetterprices">
+    <Value>pirkti palankiomis kainomis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.takeadvantagevariousdiscountsoffers">
+    <Value>naudotis įvairiomis nuolaidomis ir pasiūlymais</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.trackstatushistoryorders">
+    <Value>stebėti savo užsakymų būseną ir istoriją</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canchangepersonaldetailsaddresses">
+    <Value>Savo asmens duomenis, adresus ir slaptažodį bet kada galite pakeisti skiltyje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.redeemedpvpoints">
+    <Value>PV taškų panaudojimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppoint">
+    <Value>Atsiėmimo vieta</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discount3plus1">
+    <Value>Nuolaida 3+1</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.orderpvpoints">
+    <Value>Užsakymo PV taškai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.playvideo">
+    <Value>Paleisti vaizdo įrašą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pause">
+    <Value>Pristabdyti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.play">
+    <Value>Paleisti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.unmute">
+    <Value>Įjungti garsą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.mute">
+    <Value>Išjungti garsą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.replay">
+    <Value>Paleisti iš naujo</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.seek">
+    <Value>Prasukti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryaddress">
+    <Value>Pristatymo adresas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddress">
+    <Value>Sąskaitos faktūros adresas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectaddressfromaddressbook">
+    <Value>Pasirinkite adresą iš adresų knygos arba įveskite naują.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectbillingaddressfromaddress">
+    <Value>Pasirinkite sąskaitos faktūros adresą iš adresų knygos arba įveskite naują.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddressdifferentfromdelivery">
+    <Value>Sąskaitos faktūros adresas skiriasi nuo pristatymo adreso</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.search">
+    <Value>Ieškoti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.browse">
+    <Value>Peržiūrėti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.offer3plus1">
+    <Value>Akcija 3+1: pigiausia prekė nemokamai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliver8countries">
+    <Value>Pristatome į 8 šalis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returns14days">
+    <Value>Prekių grąžinimas per 14 dienų</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.madeczechrepublic">
+    <Value>Pagaminta Čekijoje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.benefitsshoppingus">
+    <Value>Pirkimo privalumai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fullingredientslist">
+    <Value>Visa sudėtis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.servingsperpack">
+    <Value>porcijų pakuotėje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.perserving">
+    <Value>už porciją</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery13workingdays">
+    <Value>Pristatymas per 1–3 darbo dienas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery35workingdays">
+    <Value>Pristatymas per 3–5 darbo dienas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14days">
+    <Value>Grąžinimas per 14 dienų</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryreturns">
+    <Value>Pristatymas ir grąžinimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14dayswithout">
+    <Value>Grąžinimas per 14 dienų nenurodant priežasties</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommendedretailpricerrp">
+    <Value>Rekomenduojama mažmeninė kaina (DMOC):</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourprice">
+    <Value>Jūsų kaina:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.rrprecommendedretailpriceset">
+    <Value>DMOC yra bendrovės Fermatigo World s.r.o. nustatyta rekomenduojama mažmeninė kaina.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.previous">
+    <Value>Ankstesnis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.next">
+    <Value>Kitas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.chooseaccordingneeds">
+    <Value>Pasirinkite pagal savo poreikius</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readarticle">
+    <Value>Skaityti straipsnį</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fromourblog">
+    <Value>Iš mūsų tinklaraščio</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.allarticles">
+    <Value>Visi straipsniai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readthearticle">
+    <Value>Perskaityti straipsnį</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftremaining">
+    <Value>Iki dovanos {1} liko {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.haveunlockedtopgift">
+    <Value>Gavote didžiausią dovaną {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addproductsgetfirstfree">
+    <Value>Pridėkite produktų ir gaukite pirmąją dovaną nemokamai.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.getgift">
+    <Value>Gaukite dovaną</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.customerschoosetheseproductsmost">
+    <Value>Klientai dažniausiai renkasi šiuos produktus</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.productdescription">
+    <Value>Produkto aprašymas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.howuse">
+    <Value>Kaip vartoti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ingredients">
+    <Value>Sudėtis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ordersummary">
+    <Value>Užsakymo suvestinė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharelabel">
+    <Value>Bendrinti:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharefacebook">
+    <Value>Bendrinti „Facebook“</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharextwitter">
+    <Value>Bendrinti „X“ (Twitter)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareviaemail">
+    <Value>Siųsti el. paštu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.enterdistributorid">
+    <Value>Įveskite savo platintojo ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedshare">
+    <Value>Įvedus ID, jis bus pridėtas prie bendrinimo nuorodų.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.qrcodelink">
+    <Value>QR kodas su Jūsų nuoroda</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedlink">
+    <Value>Įvedus ID, jis bus pridėtas prie nuorodos, o QR kodas bus sukurtas iš naujo.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.scanphonedownloadpasslink">
+    <Value>Nuskenuokite telefonu arba atsisiųskite ir perduokite toliau. Nuorodoje yra Jūsų ID.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.downloadqrcode">
+    <Value>Atsisiųsti QR kodą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.confirmid">
+    <Value>Patvirtinti ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.distributoridaddedsharedlink">
+    <Value>Jūsų platintojo ID bus pridėtas prie bendrinamos nuorodos</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.copylink">
+    <Value>Kopijuoti nuorodą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareproduct">
+    <Value>Bendrinti produktą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.linkcopiedclipboard">
+    <Value>Nuoroda nukopijuota į iškarpinę</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showpassword">
+    <Value>Rodyti slaptažodį</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.hidepassword">
+    <Value>Slėpti slaptažodį</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pointsdeductedfromaccountonly">
+    <Value>Taškai iš paskyros bus nurašyti tik užbaigus užsakymą.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.paypvpoints">
+    <Value>Mokėti PV taškais</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.balancepvcanusepv">
+    <Value>Likutis {0} ({1} PV). Šiam užsakymui galite panaudoti {2} ({3} PV).</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountdeductedsummarypointsdeducted">
+    <Value>Nuolaida jau pritaikyta užsakymo suvestinėje. Taškai iš paskyros bus nurašyti tik užbaigus užsakymą.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.thankreview">
+    <Value>Dėkojame už jūsų įvertinimą!</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.reallyappreciatesharingexperiencereview">
+    <Value>Labai vertiname, kad pasidalijote savo patirtimi. Jūsų įvertinimas padės kitiems išsirinkti.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.continueshopping">
+    <Value>Tęsti apsipirkimą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fermatigoworldteam">
+    <Value>ir Fermatigo World komanda</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showmorereviews">
+    <Value>Rodyti daugiau įvertinimų ({0})</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readmore">
+    <Value>Skaityti toliau</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showless">
+    <Value>Suskleisti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountproducts">
+    <Value>Nuolaida prekėms</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.code">
+    <Value>kodas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliverytoaddress">
+    <Value>Pristatymas adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppointparcellocker">
+    <Value>Atsiėmimo punktas arba paštomatas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommended">
+    <Value>Rekomenduojame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glshomedelivery">
+    <Value>GLS - Adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glspickuppoints">
+    <Value>GLS - Atsiėmimo punktai ir paštomatai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleaving">
+    <Value>Iš jūsų paskyros bus nurašyta {0} PV, po užsakymo jums liks {1} PV.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleavingamount">
+    <Value>Iš jūsų paskyros bus nurašyta {0} ({1} PV), po užsakymo jums liks {2} ({3} PV).</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorid">
+    <Value>Įveskite rėmėjo ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.signin">
+    <Value>Prisijungti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.startshopping">
+    <Value>Pradėti apsipirkti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.contactus">
+    <Value>Parašykite mums</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canstartshoppingnowlog">
+    <Value>Dabar jau galite apsipirkti. Prisijunkite el. paštu ir slaptažodžiu, kuriuos nurodėte registruodamiesi, ir rinkitės iš mūsų pasiūlos.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.activationlinkinvalidhasalready">
+    <Value>Aktyvinimo nuoroda negalioja arba jau buvo panaudota. Pabandykite prisijungti, o jei nepavyks, parašykite mums.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepickuppoint">
+    <Value>Keisti atsiėmimo punktą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.choosepickuppoint">
+    <Value>Pasirinkti atsiėmimo punktą</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.lasttimechose">
+    <Value>Praėjusį kartą pasirinkote: {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletbalance">
+    <Value>Piniginės likutis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointshistory">
+    <Value>PV taškų istorija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsunit">
+    <Value>PV taškų</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loading">
+    <Value>Įkeliama…</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailedlogin">
+    <Value>Nepavyko įkelti piniginės likučio. Prisijunkite iš naujo.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailed">
+    <Value>Nepavyko įkelti piniginės likučio.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.totaldiscount">
+    <Value>Iš viso nuolaida</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.change">
+    <Value>Keisti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.partnerzone">
+    <Value>Partnerių zona</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.menu">
+    <Value>Meniu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftbadge">
+    <Value>DOVANA</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.freeitemscheapest">
+    <Value>{0} vnt. nemokamai (pigiausias)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfieldbeforebuy">
+    <Value>Užpildykite laukelį „{0}“ ir galėsite pirkti šį produktą.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfielddone">
+    <Value>Atlikta, dabar galite pirkti šį produktą.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.wedeliverto">
+    <Value>Pristatome į</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.cz">
+    <Value>Čekija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.sk">
+    <Value>Slovakija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.at">
+    <Value>Austrija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.de">
+    <Value>Vokietija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.pl">
+    <Value>Lenkija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.lt">
+    <Value>Lietuva</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.it">
+    <Value>Italija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.ro">
+    <Value>Rumunija</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytitle">
+    <Value>Kol kas neturite grąžinimo prašymų.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytext">
+    <Value>Grąžinimo prašymą pateiksite užsakymo informacijoje.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.blog">
+    <Value>Tinklaraštis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buyingascompany">
+    <Value>Perku kaip įmonė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.vatnumberhint">
+    <Value>(PVM kodas, VAT number)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buy">
+    <Value>Pirkti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.explore">
+    <Value>Peržiūrėti</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discoverfermea">
+    <Value>Atrasti FERMEA</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.newslettersubscribefailed">
+    <Value>Užsiprenumeruoti nepavyko.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.ingredients">
+    <Value>sudėtis|sudedamosios</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manual">
+    <Value>vadov</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.warnings">
+    <Value>įspėj</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.storage">
+    <Value>laikym</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manufacturer">
+    <Value>gamintoj|platint</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.dosage">
+    <Value>vartojim|dozav</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.producttype">
+    <Value>maisto papildas|kosmetikos priemonė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.developedby">
+    <Value>sukūrė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.netcontent">
+    <Value>grynasis kiekis|grynoji masė</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perserving">
+    <Value>porcijoje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.packcount">
+    <Value>kapsulių|tablečių|šnypščiųjų tablečių</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perpiece">
+    <Value>1 kapsulėje|1 tabletėje</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.pickuppoint">
+    <Value>atsiėmimo punktas|atsiėmimo punkt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.legacypickup">
+    <Value>Atsiėmimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.recommended">
+    <Value>rekomenduojame</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.companyid">
+    <Value>Įmonės kodas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.vatid">
+    <Value>Mokesčių mokėtojo kodas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.youradvisor">
+    <Value>Jūsų Fermatigo World konsultantas:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.invalidsponsorid">
+    <Value>Tokio rėmėjo ID nėra. Patikrinkite jį.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.link">
+    <Value>Pristatymas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.title">
+    <Value>Pristatymas ir kainos</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.intro">
+    <Value>Pasirinkite pristatymo šalį. Pristatymo būdą pasirinksite apmokėjimo metu.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.country">
+    <Value>Pristatymo šalis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.freefrom">
+    <Value>nemokamai nuo {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.gls">
+    <Value>GLS, pristatymas adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.glsps">
+    <Value>GLS, atsiėmimo punktai ir paštomatai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.packeta">
+    <Value>Packeta, atsiėmimo punktai ir paštomatai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.dpd">
+    <Value>DPD, pristatymas adresu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.link">
+    <Value>Dažniausiai užduodami klausimai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.title">
+    <Value>Dažniausiai užduodami klausimai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.more">
+    <Value>Neradote atsakymo? Parašykite mums adresu &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.order">
+    <Value>Užsakymas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.shipping">
+    <Value>Siuntimas ir pristatymas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.payment">
+    <Value>Mokėjimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.discounts">
+    <Value>Nuolaidos ir akcijos</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.returns">
+    <Value>Pretenzijos ir grąžinimas</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.contact">
+    <Value>Kontaktai</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q01">
+    <Value>Kaip galiu pirkti Jūsų parduotuvėje?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a01">
+    <Value>&lt;p&gt;Palankiausia pirkti kaip registruotam klientui. Registruodamiesi įveskite rėmėjo ID, t. y. asmens, kuris Jums rekomendavo mūsų produktus, ID. Su kliento paskyra pirksite narių kainomis ir galėsite pasinaudoti palankiomis akcijomis, pavyzdžiui, 3+1 nemokamai.&lt;/p&gt;&lt;p&gt;Neturite rėmėjo ID? Parašykite mums adresu &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; arba paskambinkite telefonu &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q02">
+    <Value>Ar galima pakeisti arba atšaukti užsakymą po jo pateikimo?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a02">
+    <Value>&lt;p&gt;Apdoroto užsakymo pakeisti nebegalima. Jei jis dar neišsiųstas, Jūsų prašymu galime jį atšaukti. Kuo greičiau susisiekite su mūsų klientų aptarnavimo komanda adresu &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q03">
+    <Value>Ką daryti, jei negavau patvirtinimo el. laiško?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a03">
+    <Value>&lt;p&gt;Patikrinkite aplanką Šlamštas, Masiniai laiškai arba Reklamos. Jei patvirtinimo ten nėra, parašykite mums adresu &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;. Patikrinsime užsakymą ir atsiųsime patvirtinimą dar kartą.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q04">
+    <Value>Ar galiu pirkti įmonės vardu (su įmonės kodu ir PVM mokėtojo kodu)?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a04">
+    <Value>&lt;p&gt;Taip. Pirkti galite kaip vartotojas, taip pat kaip verslininkas ar įmonė. Pakanka nurodyti įmonės kodą ir PVM mokėtojo kodą, o sąskaitą faktūrą išrašysime įmonės duomenimis.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q05">
+    <Value>Kokie yra pristatymo būdai ir kiek jie kainuoja?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a05">
+    <Value>&lt;p&gt;Pristatome per kurjerį nurodytu adresu (GLS, DPD), taip pat į atsiėmimo punktus ir paštomatus (GLS, Packeta). Pristatymo kainas kiekvienai šaliai rasite apžvalgoje &lt;a href="#fw-doprava" data-fw-doprava&gt;Pristatymas ir kainos&lt;/a&gt;. Tiksli kaina taip pat bus rodoma krepšelyje, įvedus pristatymo adresą.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q06">
+    <Value>Nuo kokios sumos pristatymas nemokamas?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a06">
+    <Value>&lt;p&gt;Nemokamo pristatymo riba priklauso nuo šalies ir pristatymo būdo. Kiekvienai šaliai ją rasite apžvalgoje &lt;a href="#fw-doprava" data-fw-doprava&gt;Pristatymas ir kainos&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q07">
+    <Value>Per kiek laiko atkeliaus siunta?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a07">
+    <Value>&lt;p&gt;Prekes išsiunčiame ne vėliau kaip per 7 darbo dienas nuo užsakymo. Klientams Čekijoje siunta paprastai atkeliauja trečią darbo dieną nuo užsakymo (išskyrus savaitgalius ir šventes).&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q08">
+    <Value>Ar pristatote ir į Slovakiją bei kitas šalis?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a08">
+    <Value>&lt;p&gt;Taip. Be Čekijos, pristatome į Slovakiją, Lenkiją, Vokietiją, Austriją, Italiją, Lietuvą ir Rumuniją.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q09">
+    <Value>Kaip sužinoti, kur yra mano siunta?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a09">
+    <Value>&lt;p&gt;Išsiuntus užsakymą, vežėjas atsiųs Jums pranešimą su nuoroda, kuria galėsite nuolat sekti siuntą.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q10">
+    <Value>Kokius mokėjimo būdus priimate?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a10">
+    <Value>&lt;p&gt;Mokėjimus apdorojame per mokėjimo sistemas Comgate ir Stripe. Galite mokėti:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;mokėjimo kortele,&lt;/li&gt;&lt;li&gt;banko pavedimu,&lt;/li&gt;&lt;li&gt;QR mokėjimu,&lt;/li&gt;&lt;li&gt;per Google Pay,&lt;/li&gt;&lt;li&gt;per Apple Pay.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q11">
+    <Value>Ar galima mokėti pristatymo metu?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a11">
+    <Value>&lt;p&gt;Mokėjimo pristatymo metu kol kas nesiūlome.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q12">
+    <Value>Kaip sumokėti banko pavedimu?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a12">
+    <Value>&lt;p&gt;Užbaigdami užsakymą atlikite šiuos veiksmus:&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Pasirinkite mokėjimo sistemą Comgate.&lt;/li&gt;&lt;li&gt;Pasirinkite banko pavedimą.&lt;/li&gt;&lt;li&gt;Jei norite mokėti įprastu būdu, nurodydami sąskaitos numerį ir kintamąjį simbolį, pasirinkite „Kiti bankai“.&lt;/li&gt;&lt;li&gt;Bus parodyti mokėjimo duomenys: QR kodas, suma, sąskaitos numeris ir kintamasis simbolis.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;strong&gt;Svarbu:&lt;/strong&gt; visada nurodykite teisingą kintamąjį simbolį. Be jo negalėsime susieti mokėjimo su užsakymu ir jo apdorojimas užtruks.&lt;/p&gt;&lt;p&gt;Priklausomai nuo banko, mokėjimo įskaitymas gali užtrukti iki 3 darbo dienų. Vos gavę mokėjimą, iš karto apdorosime užsakymą.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q13">
+    <Value>Kaip panaudoti nuolaidos kodą?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a13">
+    <Value>&lt;p&gt;Nuolaidos kodą įveskite pirkinių krepšelyje, nuolaidos kodo laukelyje, ir patvirtinkite jį mygtuku šalia laukelio. Nuolaida iš karto bus atimta iš užsakymo kainos.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q14">
+    <Value>Kaip veikia akcija 3+1 nemokamai?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a14">
+    <Value>&lt;p&gt;Įdėkite į krepšelį 4 produktus, pažymėtus „3+1“, juos galite laisvai derinti. Pigiausio iš jų kainą sistema automatiškai atims, todėl jį gausite nemokamai.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q15">
+    <Value>Iki kada galima grąžinti prekes nenurodant priežasties ir kaip tai padaryti?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a15">
+    <Value>&lt;p&gt;Jei perkate kaip vartotojas, prekes galite grąžinti nenurodydami priežasties per 14 dienų nuo jų gavimo. Prekės turi būti nepažeistos, neišpakuotos ir nenaudotos, geriausia originalioje pakuotėje.&lt;/p&gt;&lt;p&gt;Atsisakyti sutarties galite per sutarties atsisakymo nuorodą svetainės poraštėje. Daugiau informacijos, įskaitant atvejus, kai sutarties atsisakyti negalima, rasite prekybos ir pretenzijų nagrinėjimo sąlygose.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q16">
+    <Value>Ką daryti, jei siunta atkeliavo pažeista arba nepilna?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a16">
+    <Value>&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Pažeistos prekės:&lt;/strong&gt; parašykite mums adresu &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; ir pridėkite pažeistų produktų bei pakuotės nuotraukas. Nedelsdami informuosime, ką daryti toliau.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Trūkstamos prekės:&lt;/strong&gt; parašykite mums kuo greičiau. Patikrinsime situaciją ir pranešime, kaip ją išspręsime.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q17">
+    <Value>Kaip ir kada galiu su Jumis susisiekti?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a17">
+    <Value>&lt;p&gt;&lt;strong&gt;Siuntos ir išsiuntimas&lt;/strong&gt;&lt;br&gt;Telefonas: &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;&lt;br&gt;El. paštas: &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Produktai ir specialistų konsultacijos&lt;/strong&gt;&lt;br&gt;Telefonas: &lt;a href="tel:+420778477232"&gt;+420 778 477 232&lt;/a&gt;&lt;br&gt;El. paštas: &lt;a href="mailto:poradna@fermatigo.world"&gt;poradna@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Pagalba teikiama darbo dienomis nuo 8:00 iki 17:00.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q18">
+    <Value>Ar galiu pirkti ir neužsiregistravęs?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a18">
+    <Value>&lt;p&gt;Taip. Be registracijos perkate &lt;strong&gt;rekomenduojamomis mažmeninėmis kainomis, kurias rodome parduotuvėje&lt;/strong&gt;. Tiesiog parašykite mums &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;, kokių produktų norėtumėte, ir nurodykite pristatymo adresą. Mielai įvykdysime užsakymą už Jus.&lt;/p&gt;&lt;p&gt;Nario kainos ir akcijos, pavyzdžiui, 3+1 nemokamai, galioja užsiregistravus su rėmėjo ID.&lt;/p&gt;</Value>
+  </LocaleResource>
+</Language>

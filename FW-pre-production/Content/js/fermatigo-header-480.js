@@ -45,7 +45,7 @@
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'fw-hdr__lupa';
-            btn.setAttribute('aria-label', submit ? submit.textContent.trim() : fwT('Hledat'));
+            btn.setAttribute('aria-label', submit ? submit.textContent.trim() : fwT('Fermatigo.Theme.Search'));
             btn.setAttribute('aria-controls', panel.id);
             btn.setAttribute('aria-expanded', 'false');
             btn.innerHTML = ICON;
@@ -71,10 +71,7 @@
    Jen ověřené výhody: akce 3+1, doručení do 8 zemí, vrácení zboží do 14 dnů a výroba v Česku. Odkaz akce 3+1 bere
    z hlavního menu, takže sedí na adresu kategorie v daném e-shopu. */
 (function () {
-    var TEXTY = {
-        cs: { akce: 'Akce 3+1: nejlevnější kus zdarma', doruceni: 'Doručujeme do 8 zemí', vraceni: 'Vrácení zboží do 14 dnů', vyroba: 'Vyrobeno v Česku', popisek: 'Výhody nákupu' },
-        en: { akce: '3+1 offer: the cheapest item is free', doruceni: 'We deliver to 8 countries', vraceni: '14-day returns', vyroba: 'Made in the Czech Republic', popisek: 'Shopping benefits' }
-    };
+    var TEXTY = { akce: 'Fermatigo.Theme.Offer3Plus1', doruceni: 'Fermatigo.Theme.Deliver8Countries', vraceni: 'Fermatigo.Theme.Returns14Days', vyroba: 'Fermatigo.Theme.MadeCzechRepublic', popisek: 'Fermatigo.Theme.BenefitsShoppingUs' };
     var IKONA_AKCE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var IKONA_VYROBA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
     var IKONA_DORUCENI = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1 4h14v12H1zM15 9h4l4 4v3h-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="18.5" r="2" fill="#001B54" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18.5" r="2" fill="#001B54" stroke="currentColor" stroke-width="2"/></svg>';
@@ -84,8 +81,7 @@
         if (document.querySelector('.fw-vyhody')) return;
         var menu = document.querySelector('.header-menu');
         if (!menu) return;
-        var lang = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
-        var t = TEXTY[lang] || fwTM(TEXTY.cs);
+        var t = fwTM(TEXTY);
 
         var odkaz = null;
         document.querySelectorAll('.header-menu a[href]').forEach(function (a) {
@@ -137,11 +133,13 @@
    - krátký popis psaný po řádcích: první řádek je hlavní claim, další řádky benefity v odrážkách, řádek
      „Doplněk stravy“ jde nad název; krátký popis v jednom odstavci (tři a více vět) se zobrazí jako odrážky;
      pod ním odkaz „Celé složení“,
-   - pod cenou počet dávek a cena za dávku (jen když jde spočítat z hmotnosti obsahu a velikosti dávky),
+   - pod cenou počet dávek a cena za dávku (jen když jde spočítat z hmotnosti obsahu a velikosti dávky, u kapslí a tablet z počtu kusů v balení),
    - pod tlačítkem Koupit řádek s doručením a lhůtou pro vrácení. */
 (function () {
-    var START = /^(složení|zloženie|composition|composizione|composición|compoziți|composição|ingredient|ingrédient|zusammensetzung|inhaltsstoffe|zutaten|skład|összet|sastav|състав|состав)/i;
-    var NECHAT = /(manuál|manual|handbuch|príručk|instrukcj|kézikönyv|manuale)/i;
+    /* Nadpisy v popisu produktu se poznají podle slov ve všech jazycích e-shopu (textové zdroje
+       Fermatigo.Theme.Match.*, začátky slov). Nový jazyk: doplnit slova v administraci. */
+    var START = fwRe('Fermatigo.Theme.Match.Ingredients', '^');
+    var NECHAT = fwRe('Fermatigo.Theme.Match.Manual');
     var hotovo = false;
 
     function sekce(popis) {
@@ -173,36 +171,29 @@
         return vysledek;
     }
 
-    var WARN = /^(upozorn|warning|hinweis|warnhinweis|ostrze|figyelm|avvertenz|advertenc|предупрежд|atenț|avertiz|précaution|avertissement|mises en garde)/i;
-    var SKLAD = /^(skladov|storage|lagerung|aufbewahrung|przechowyw|tárolás|conserva|хранен|păstrare|depozitare)/i;
-    var DIST = /^(distribut|výrobce|výrobca|manufacturer|hersteller|vertrieb|dystrybutor|forgalmaz|producent|производител|producător|gyártó|fabrican|produttore)/i;
-    var DAVK = /^(dávkov|dosage|dosierung|verzehr|dawkowani|adagol|how to use|jak použ|ako použ|дозир|dozare|mod de administrare|conseils d|posologie|dosaggio|dosific|modo de empleo)/i;
+    var WARN = fwRe('Fermatigo.Theme.Match.Warnings', '^');
+    var SKLAD = fwRe('Fermatigo.Theme.Match.Storage', '^');
+    var DIST = fwRe('Fermatigo.Theme.Match.Manufacturer', '^');
+    var DAVK = fwRe('Fermatigo.Theme.Match.Dosage', '^');
     /* Texty podle jazyka stránky. Dodací lhůta: Česko 1–3 pracovní dny, ostatní země 3–5.
        Země se bere z adresy zákazníka (window.fmZeme, doručovací nebo fakturační); když ji e-shop
-       nezná, platí čeština = Česko, jiný jazyk = zahraničí. Texty lze pro každý jazyk přepsat
-       v administraci (Jazyky → Textové zdroje): Fermatigo.Delivery.Domestic, Fermatigo.Delivery.Abroad
-       a Fermatigo.Returns.Short. Jazyk bez vestavěného překladu a bez textového zdroje dostane angličtinu. */
-    var TEXTY = {
-        cs: { slozeni: 'Celé složení', davek: 'dávek v balení', zaDavku: 'za dávku', doma: 'Doručení za 1–3 pracovní dny', cizina: 'Doručení za 3–5 pracovních dnů', vraceni: 'Vrácení do 14 dnů', titul: 'Doručení a vrácení', vraceniDlouhe: 'Vrácení do 14 dnů bez udání důvodu' },
-        sk: { slozeni: 'Celé zloženie', davek: 'dávok v balení', zaDavku: 'za dávku', doma: 'Doručenie do 1–3 pracovných dní', cizina: 'Doručenie do 3–5 pracovných dní', vraceni: 'Vrátenie do 14 dní', titul: 'Doručenie a vrátenie', vraceniDlouhe: 'Vrátenie do 14 dní bez udania dôvodu' },
-        en: { slozeni: 'Full ingredients list', davek: 'servings per pack', zaDavku: 'per serving', doma: 'Delivery in 1–3 working days', cizina: 'Delivery in 3–5 working days', vraceni: '14-day returns', titul: 'Delivery and returns', vraceniDlouhe: 'Returns within 14 days, no reason needed' },
-        de: { slozeni: 'Alle Zutaten', davek: 'Portionen pro Packung', zaDavku: 'pro Portion', doma: 'Lieferung in 1–3 Werktagen', cizina: 'Lieferung in 3–5 Werktagen', vraceni: '14 Tage Rückgaberecht', titul: 'Lieferung und Rückgabe', vraceniDlouhe: 'Rückgabe innerhalb von 14 Tagen ohne Angabe von Gründen' },
-        pl: { slozeni: 'Pełny skład', davek: 'porcji w opakowaniu', zaDavku: 'za porcję', doma: 'Dostawa w 1–3 dni robocze', cizina: 'Dostawa w 3–5 dni roboczych', vraceni: 'Zwrot do 14 dni', titul: 'Dostawa i zwroty', vraceniDlouhe: 'Zwrot do 14 dni bez podania przyczyny' },
-        hu: { slozeni: 'Teljes összetétel', davek: 'adag csomagonként', zaDavku: 'adagonként', doma: 'Kiszállítás 1–3 munkanapon belül', cizina: 'Kiszállítás 3–5 munkanapon belül', vraceni: '14 napos visszaküldés', titul: 'Szállítás és visszaküldés', vraceniDlouhe: 'Visszaküldés 14 napon belül, indoklás nélkül' }
-    };
-    var JAZYK = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
-    var T = TEXTY[JAZYK] || fwTM(TEXTY.cs);
+       nezná, platí země jazyka stránky (LanguageCulture cs-CZ = Česko). Texty jsou textové zdroje Fermatigo.Theme.*;
+       vlastní znění pro e-shop lze dát i do Fermatigo.Delivery.Domestic, Fermatigo.Delivery.Abroad
+       a Fermatigo.Returns.Short. Jazyk bez překladu dostane češtinu. */
+    var TEXTY = { slozeni: 'Fermatigo.Theme.FullIngredientsList', davek: 'Fermatigo.Theme.ServingsPerPack', zaDavku: 'Fermatigo.Theme.PerServing', doma: 'Fermatigo.Theme.Delivery13WorkingDays', cizina: 'Fermatigo.Theme.Delivery35WorkingDays', vraceni: 'Fermatigo.Theme.ReturnsWithin14Days', titul: 'Fermatigo.Theme.DeliveryReturns', vraceniDlouhe: 'Fermatigo.Theme.ReturnsWithin14DaysWithout' };
+    var T = fwTM(TEXTY);
     var VLASTNI = window.fmTexty || {};
     var ZEME = String(window.fmZeme || '').toUpperCase();
-    var DOMA = ZEME ? ZEME === 'CZ' : JAZYK === 'cs';
+    // země zákazníka, jinak země jazyka stránky (LanguageCulture cs-CZ -> CZ)
+    var DOMA = (ZEME || String(window.fmZemeJazyka || '').toUpperCase()) === 'CZ';
     T.doruceni = DOMA ? (VLASTNI.doma || T.doma) : (VLASTNI.cizina || T.cizina);
     if (VLASTNI.vraceni) T.vraceni = VLASTNI.vraceni;
 
-    // položka harmoniky „Doručení a vrácení“ (skript harmoniky ji vkládá česky) v jazyce stránky a se správnou lhůtou
+    // položka harmoniky „Doručení a vrácení“ (data-fw-sekce="doruceni") se správnou lhůtou podle země zákazníka
     function dorVr(harmonika) {
         Array.prototype.forEach.call(harmonika.querySelectorAll(':scope > details'), function (d) {
             var s = d.querySelector('summary');
-            if (!s || s.textContent.replace(/\s+/g, ' ').trim() !== 'Doručení a vrácení') return;
+            if (!s || d.getAttribute('data-fw-sekce') !== 'doruceni') return;
             var obsah = d.querySelector('.fm-accordion-content');
             if (!obsah) return;
             s.textContent = T.titul;
@@ -326,7 +317,7 @@
         });
         if (cislo === null && /^\d[\d\s .,]*$/.test(String(window.fmPvDemo || '').trim())) cislo = String(window.fmPvDemo).trim();
         if (cislo === null) return;
-        popisek = popisek || fwT('Hodnota PV bodů');
+        popisek = popisek || fwT('Fermatigo.Theme.PVPointsValue');
         var k = document.createElement('div');
         k.className = 'fw-pv';
         k.setAttribute('role', 'img');
@@ -408,12 +399,12 @@
             : [];
         var autor = null;
         if (radky.length >= 3) {
-            var DRUH = /^(doplněk stravy|výživový doplnok|suplement diety|nahrungsergänzungsmittel|биологически активная добавка к пище|supliment alimentar|étrend-kiegészítő|complément alimentaire|integratore alimentare|complemento alimenticio|food supplement|kosmetický přípravek|kozmetický prípravok|kosmetyk|kosmetisches mittel|косметическое средство|produs cosmetic|kozmetikai termék|produit cosmétique|prodotto cosmetico|producto cosmético|cosmetic product)\.?$/i;
+            var DRUH = fwRe('Fermatigo.Theme.Match.ProductType', '^', '\\.?$');
             var bezPevnych = function (r) { return r.replace(/\u00a0/g, ' '); };
             var druh = radky.filter(function (r) { return DRUH.test(bezPevnych(r)); })[0];
             radky = radky.filter(function (r) { return !DRUH.test(bezPevnych(r)); });
             // řádek „Vyvinul …“ (autor výrobku) se zobrazí pod claimem jako řádek důvěry
-            var AUTOR = /^(vyvinul[ai]?|vyvinuli|vyvinuto|developed by|formulated by|opracował[a]?|entwickelt von|разработал[а]?|dezvoltat de|kifejlesztette:?|développé par|sviluppato da|desarrollado por|sukūrė)\s/i;
+            var AUTOR = fwRe('Fermatigo.Theme.Match.DevelopedBy', '^', '\\s');
             autor = radky.filter(function (r) { return AUTOR.test(bezPevnych(r)); })[0];
             radky = radky.filter(function (r) { return !AUTOR.test(bezPevnych(r)); });
             var meta = prehled.querySelector('.fm-product-meta-line');
@@ -465,7 +456,7 @@
         } else if (kratky && !kratky.children.length) {
             // pevné mezery ( ) zůstávají, dělí se jen na běžné mezeře za koncem věty
             var vety = kratky.textContent.replace(/[ \t\r\n]+/g, ' ').trim()
-                .replace(/([.!?])[ ]+(?=[A-ZÁČĎÉĚÍĽŇÓŘŠŤÚŮÝŽ])/g, '$1\n').split('\n');
+                .replace(/([.!?])[ ]+(?=\p{Lu})/gu, '$1\n').split('\n');
             if (vety.length >= 3 && vety.every(function (v) { return v.length >= 12; })) {
                 var ul = document.createElement('ul');
                 ul.className = 'fw-body';
@@ -507,21 +498,33 @@
             kosik.parentNode.insertBefore(dor, kosik.nextSibling);
         }
 
-        // cena za dávku: hmotnost obsahu a velikost dávky musí být ve stejné jednotce a dát celé číslo
+        // cena za dávku: hmotnost obsahu a velikost dávky musí být ve stejné jednotce (necelý podíl se zaokrouhlí dolů)
         var vse = (prehled.textContent + ' ' + harmonika.textContent).replace(/ /g, ' ');
-        var obsah = vse.match(/(?:hmotnost obsahu|hmotnosť obsahu|objem|net weight|net volume|masa zawartości|masa netto|nettofüllmenge|füllmenge|масса нетто|cantitate netă|nettó tömeg|poids net|volume net|peso netto|peso neto|contenido neto)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i);
-        var davka = vse.match(/(?:1 dávce|1 dávke|jedné dávce|jednej dávke|per serving|1 serving|porcji|portion|порции|doză|adagban|dose|dosis)\s*\((\d+(?:[.,]\d+)?)\s*(g|ml)\)/i);
+        var obsah = vse.match(fwRe('Fermatigo.Theme.Match.NetContent', '', '\\s*:?\\s*(\\d+(?:[.,]\\d+)?)\\s*(g|ml)\\b'));
+        var davka = vse.match(fwRe('Fermatigo.Theme.Match.PerServing', '', '\\s*\\((\\d+(?:[.,]\\d+)?)\\s*(g|ml)\\)'));
         var cenaEl = prehled.querySelector('.product-price [class*="price-value"]');
-        if (obsah && davka && cenaEl && obsah[2].toLowerCase() === davka[2].toLowerCase()) {
-            var pocet = parseFloat(obsah[1].replace(',', '.')) / parseFloat(davka[1].replace(',', '.'));
-            if (pocet >= 2 && pocet <= 500 && Math.abs(pocet - Math.round(pocet)) < 0.05) {
-                pocet = Math.round(pocet);
+        var pocet = 0;
+        if (obsah && davka && obsah[2].toLowerCase() === davka[2].toLowerCase()) {
+            pocet = parseFloat(obsah[1].replace(',', '.')) / parseFloat(davka[1].replace(',', '.'));
+        } else if (!obsah) {
+            // kapsle a tablety: „Balení: 30 kapslí“ a „Složení v 1 kapsli“ = 30 dávek po 1 kusu
+            var kusy = vse.match(fwRe('Fermatigo.Theme.Match.PackCount', '(\\d+)\\s*', '(?!\\p{L})', 'iu'));
+            if (kusy && fwRe('Fermatigo.Theme.Match.PerPiece', '(?<![\\d.,])', '(?!\\p{L})', 'iu').test(vse)) pocet = parseInt(kusy[1], 10);
+        }
+        // vypínač po produktech: <div class="fw-bez-ceny-za-davku"></div> kdekoli v popisu produktu
+        if (document.querySelector('.fw-bez-ceny-za-davku')) pocet = 0;
+        if (cenaEl && pocet) {
+            if (pocet >= 2 && pocet <= 500) {
+                // 250 g po 4 g = 62,5 dávky: v textu celé dávky (62), cena za dávku z přesného podílu
+                var podil = pocet;
+                pocet = Math.abs(podil - Math.round(podil)) < 0.05 ? Math.round(podil) : Math.floor(podil);
+                if (Math.abs(podil - pocet) < 0.05) podil = pocet;
                 var radek = document.createElement('div');
                 radek.className = 'fw-davka';
                 cenaEl.closest('.prices').appendChild(radek);
                 var prepocet = function () {
                     var cena = naCislo(cenaEl.textContent);
-                    radek.textContent = cena ? pocet + ' ' + T.davek + ' · ' + cenaText(cenaEl.textContent, cena / pocet) + ' ' + T.zaDavku : '';
+                    radek.textContent = cena ? pocet + ' ' + T.davek + ' · ' + cenaText(cenaEl.textContent, cena / podil) + ' ' + T.zaDavku : '';
                 };
                 prepocet();
                 if (window.MutationObserver) new MutationObserver(prepocet).observe(cenaEl, { childList: true, characterData: true, subtree: true });
@@ -833,12 +836,8 @@
 /* Ceny: „Stará cena“ je doporučená maloobchodní cena (DMOC), „Cena“ je „Vaše cena“.
    Vysvětlivka zkratky DMOC je v patičce na všech stránkách. */
 (function () {
-    var TEXTY = {
-        cs: { dmoc: 'Doporučená maloobchodní cena (DMOC):', cena: 'Vaše cena:', pozn: 'DMOC je doporučená maloobchodní cena stanovená společností Fermatigo World s.r.o.' },
-        sk: { dmoc: 'Odporúčaná maloobchodná cena (DMOC):', cena: 'Vaša cena:', pozn: 'DMOC je odporúčaná maloobchodná cena stanovená spoločnosťou Fermatigo World s.r.o.' },
-        en: { dmoc: 'Recommended retail price (RRP):', cena: 'Your price:', pozn: 'RRP is the recommended retail price set by Fermatigo World s.r.o.' }
-    };
-    var T = TEXTY[(document.documentElement.lang || 'cs').slice(0, 2).toLowerCase()] || fwTM(TEXTY.cs);
+    var TEXTY = { dmoc: 'Fermatigo.Theme.RecommendedRetailPriceRRP', cena: 'Fermatigo.Theme.YourPrice', pozn: 'Fermatigo.Theme.RRPRecommendedRetailPriceSet' };
+    var T = fwTM(TEXTY);
 
     function start() {
         var stara = document.querySelector('.product-details-page .prices .old-product-price');
@@ -901,8 +900,7 @@
 
     window.fwKat = { niceName: niceName, piktogram: piktogram };
 
-    var JAZYK = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
-    var ODKAZ = fwT('Prohlédnout');
+    var ODKAZ = fwT('Fermatigo.Theme.Browse');
 
     function podkategorie() {
         var grid = document.querySelector('.sub-category-grid .item-grid');
@@ -1041,7 +1039,7 @@
         function stav(videt) {
             inp.type = videt ? 'text' : 'password';
             b.innerHTML = videt ? SKRYT : OKO;
-            var l = t(videt ? 'Skrýt heslo' : 'Zobrazit heslo');
+            var l = t(videt ? 'Fermatigo.Theme.HidePassword' : 'Fermatigo.Theme.ShowPassword');
             b.setAttribute('aria-label', l);
             b.title = l;
             b.setAttribute('aria-pressed', videt ? 'true' : 'false');
@@ -1070,15 +1068,9 @@
    Dokud zákazník povinné textové pole nevyplní, je tlačítko Koupit (i plovoucí na mobilu) zašedlé;
    klepnutí na něj přesune k poli. Vyplnění navíc kontroluje i server (atribut je povinný). */
 (function () {
-    var TEXTY = {
-        cs: ['Vyplňte pole „{0}“, potom můžete produkt koupit.', 'Hotovo, produkt můžete koupit.'],
-        sk: ['Vyplňte pole „{0}“, potom môžete produkt kúpiť.', 'Hotovo, produkt môžete kúpiť.'],
-        en: ['Fill in “{0}” to buy this product.', 'Done, you can buy this product now.'],
-        lt: ['Užpildykite laukelį „{0}“ ir galėsite pirkti šį produktą.', 'Atlikta, dabar galite pirkti šį produktą.']
-    };
+    var TEXTY = ['Fermatigo.Theme.RequiredFieldBeforeBuy', 'Fermatigo.Theme.RequiredFieldDone'];
     function texty() {
-        var l = (document.documentElement.lang || 'cs').slice(0, 2).toLowerCase();
-        return TEXTY[l] || TEXTY.en;
+        return TEXTY.map(function (k) { return fwT(k); });
     }
     function start() {
         var stranka = document.querySelector('.product-details-page');
@@ -1291,16 +1283,16 @@
             '<p class="fw-dekujeme__pozn"></p>' +
             '<button type="button" class="fw-dekujeme__tlacitko"></button>' +
             '</div>';
-        o.querySelector('.fw-dekujeme__zavrit').setAttribute('aria-label', t('Zavřít'));
+        o.querySelector('.fw-dekujeme__zavrit').setAttribute('aria-label', t('Fermatigo.Theme.Close'));
         o.querySelector('.fw-dekujeme__zavrit').textContent = '×';
-        o.querySelector('.fw-dekujeme__nadpis').textContent = t('Děkujeme za Vaše hodnocení!');
-        o.querySelector('.fw-dekujeme__text').textContent = t('Moc si vážíme, že jste se podělili o svou zkušenost. Vaše hodnocení pomůže ostatním s výběrem.');
-        o.querySelector('.fw-dekujeme__tym').textContent = t('a tým Fermatigo World');
+        o.querySelector('.fw-dekujeme__nadpis').textContent = t('Fermatigo.Theme.ThankReview');
+        o.querySelector('.fw-dekujeme__text').textContent = t('Fermatigo.Theme.ReallyAppreciateSharingExperienceReview');
+        o.querySelector('.fw-dekujeme__tym').textContent = t('Fermatigo.Theme.FermatigoWorldTeam');
         var foto = o.querySelector('.fw-dekujeme__foto');
         foto.addEventListener('error', function () { foto.parentNode.removeChild(foto); });
         var pozn = o.querySelector('.fw-dekujeme__pozn');
         if (zprava) pozn.textContent = zprava; else pozn.parentNode.removeChild(pozn);
-        o.querySelector('.fw-dekujeme__tlacitko').textContent = t('Pokračovat v nákupu');
+        o.querySelector('.fw-dekujeme__tlacitko').textContent = t('Fermatigo.Theme.ContinueShopping');
         var predtim = document.activeElement;
         function zavrit() {
             o.classList.remove('fw-dekujeme--videt');
@@ -1367,10 +1359,10 @@
         b.type = 'button';
         b.className = 'fw-recenze-cist';
         b.setAttribute('aria-expanded', 'false');
-        b.textContent = t('Číst dál');
+        b.textContent = t('Fermatigo.Theme.ReadMore');
         b.addEventListener('click', function () {
             var cela = tb.classList.toggle('fw-recenze-text--cela');
-            b.textContent = cela ? t('Sbalit') : t('Číst dál');
+            b.textContent = cela ? t('Fermatigo.Theme.ShowLess') : t('Fermatigo.Theme.ReadMore');
             b.setAttribute('aria-expanded', cela ? 'true' : 'false');
         });
         tb.parentNode.insertBefore(b, tb.nextSibling);
@@ -1399,7 +1391,7 @@
         function popisek() {
             var zbyva = list.querySelectorAll('.fw-recenze-skryta').length;
             if (!zbyva) { if (btn.parentNode) btn.parentNode.removeChild(btn); return; }
-            btn.textContent = t('Zobrazit další hodnocení ({0})').replace('{0}', zbyva);
+            btn.textContent = t('Fermatigo.Theme.ShowMoreReviews').replace('{0}', zbyva);
         }
         btn.addEventListener('click', function () {
             var skryte = Array.prototype.slice.call(list.querySelectorAll('.fw-recenze-skryta'), 0, DALSI);
@@ -1482,7 +1474,7 @@
             if (demo && /^\d+$/.test(String(demo).trim())) cislo = String(demo).trim();
         }
         if (cislo === null) return;
-        popisek = popisek || (typeof window.fwT === 'function' ? window.fwT('Hodnota PV bodů') : 'Hodnota PV bodů');
+        popisek = popisek || window.fwT('Fermatigo.Theme.PVPointsValue');
         var s = document.createElement('span');
         s.className = 'fw-pv-stitek';
         s.setAttribute('role', 'img');
@@ -1541,4 +1533,36 @@
     function start() { uprav(); nacist(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     window.addEventListener('load', uprav);
+})();
+
+/* 1.0.109: délka kúry („3měsíční kúra“, „6měsíční kúra“) na kartách produktů není štítek na fotce,
+   ale řádek hned pod názvem. Je to vlastnost produktu, ne akce, a zákazník ji tak čte spolu s názvem
+   a cenou. Štítek z pluginu přesuneme (text i překlad zůstávají), číslici dá CSS. Karty načtené
+   později (stránkování, filtry, karusely) hlídá MutationObserver. */
+(function () {
+    var SEL = '.product-item .fm-stitky--box .fm-stitek--3mesicni-kura, .product-item .fm-stitky--box .fm-stitek--6mesicni-kura';
+    function presun() {
+        document.querySelectorAll(SEL).forEach(function (stitek) {
+            var karta = stitek.closest('.product-item');
+            var nazev = karta && karta.querySelector('.product-title');
+            if (!nazev) return;
+            var radek = document.createElement('div');
+            radek.className = 'fw-kura';
+            radek.appendChild(stitek);
+            /* 1.0.110: pořadí název → podnázev → kúra (podnázev vkládá jiný blok, může přijít později) */
+            var pod = nazev.nextElementSibling && nazev.nextElementSibling.classList.contains('fw-podnazev') ? nazev.nextElementSibling : null;
+            nazev.parentNode.insertBefore(radek, (pod || nazev).nextSibling);
+        });
+    }
+    var cekam = false;
+    function start() {
+        presun();
+        if (!window.MutationObserver) return;
+        new MutationObserver(function () {
+            if (cekam) return;
+            cekam = true;
+            requestAnimationFrame(function () { cekam = false; if (document.querySelector(SEL)) presun(); });
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

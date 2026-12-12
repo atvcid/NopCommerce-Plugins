@@ -9,7 +9,7 @@
     --fm-bg-muted:#f9fafb;
     --fm-border:#e5e7eb;
     --fm-font-sans:"Inter",system-ui,sans-serif;
-    --fm-font-display:"Playfair Display",Georgia,serif;
+    --fm-font-display:Inter, system-ui, sans-serif;
     --fm-radius-sm:8px;
     --fm-radius-md:14px;
     --fm-radius-lg:18px;
@@ -5047,6 +5047,60 @@ div.registration-page .fieldset .form-fields {
     text-align: center !important;
 }
 
+/* 1.0.94: prázdné hlášky kontroly (3 pod datem narození) dělaly přes gap mezeru 30 px */
+.registration-page .inputs.date-of-birth > .field-validation-valid:empty,
+.customer-info-page .inputs.date-of-birth > .field-validation-valid:empty {
+    display: none !important;
+}
+/* 1.0.94: výška výběru 40 px a svislé odsazení 12 px nechávaly na text 16 px, ořezával se zespodu (i na PC) */
+.registration-page .inputs.date-of-birth .date-picker-wrapper > select,
+.customer-info-page .inputs.date-of-birth .date-picker-wrapper > select {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: normal !important;
+}
+/* 1.0.94: na mobilu blok data narození zabíral půl řádku a Den / Měsíc / Rok měly pevnou
+   minimální šířku 110 + 130 + 110 px, takže přetékaly přes okraj a výška 32 px s odsazením
+   12 px ořezávala text. Teď celá šířka, výběry se dělí o místo, výška 44 px (prst),
+   písmo 16 px (iPhone při výběru nepřibližuje stránku). Ověřeno i na 320 px a litevsky. */
+@media (max-width: 600px) {
+    .registration-page .inputs.date-of-birth,
+    .customer-info-page .inputs.date-of-birth {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .registration-page .inputs.date-of-birth .date-picker-wrapper,
+    .customer-info-page .inputs.date-of-birth .date-picker-wrapper {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+    }
+    .registration-page .inputs.date-of-birth .date-picker-wrapper > select,
+    .customer-info-page .inputs.date-of-birth .date-picker-wrapper > select {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 20px 0 4px !important;
+        background-position: right 6px center !important;
+        font-size: 16px !important;
+        line-height: normal !important;
+        box-sizing: border-box !important;
+    }
+    .registration-page .inputs.date-of-birth .date-picker-wrapper > select:nth-child(2),
+    .customer-info-page .inputs.date-of-birth .date-picker-wrapper > select:nth-child(2) {
+        flex: 1.4 1 0 !important;
+        min-width: 0 !important;
+    }
+}
+
 /* Company fields wrapper — stejný rozestup jako adresa (22px) */
 .fm-company-fields {
     display: grid !important;
@@ -7322,7 +7376,7 @@ section.related-products-grid > .title {
     padding: 0;
 }
 .shopping-cart-page .page-title h1 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 2.6rem;
     line-height: 1.1;
@@ -7412,7 +7466,7 @@ section.related-products-grid > .title {
 
 .shopping-cart-page .cart .product { grid-area: info; min-width: 0; }
 .shopping-cart-page .cart .product .product-name {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600;
     font-size: 1.15rem;
     color: #001B54;
@@ -7494,7 +7548,7 @@ section.related-products-grid > .title {
 /* Subtotal */
 .shopping-cart-page .cart .subtotal { grid-area: subtotal; text-align: right; }
 .shopping-cart-page .cart .subtotal .product-subtotal {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.35rem;
     color: #001B54;
@@ -7611,7 +7665,7 @@ section.related-products-grid > .title {
 }
 .shopping-cart-page .coupon-code .title strong,
 .shopping-cart-page .giftcard-box .title strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600;
     font-size: 1.05rem;
     color: #001B54;
@@ -7680,7 +7734,7 @@ section.related-products-grid > .title {
 .shopping-cart-page .totals table .cart-total-right { text-align: right; font-weight: 600; color: #001B54; }
 .shopping-cart-page .totals .order-total td,
 .shopping-cart-page .totals .order-total strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.5rem;
     color: #001B54;
@@ -7763,7 +7817,7 @@ section.related-products-grid > .title {
     text-align: center;
     color: #6B6558;
     font-size: 1.1rem;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     box-shadow: 0 1px 3px rgba(0,27,84,.03);
 }
 
@@ -7775,7 +7829,7 @@ section.related-products-grid > .title {
 }
 .shopping-cart-page .checkout-attributes dl { margin: 0; }
 .shopping-cart-page .checkout-attributes dt {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600;
     color: #001B54;
     margin-bottom: 6px;
@@ -7795,7 +7849,7 @@ section.related-products-grid > .title {
     margin-top: 32px;
 }
 .shopping-cart-page .cross-sells .title strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.75rem;
     color: #001B54;
@@ -8136,7 +8190,7 @@ section.related-products-grid > .title {
 
 .shopping-cart-page .cart .product { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
 .shopping-cart-page .cart .product .product-name {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600;
     font-size: 1.05rem;
     line-height: 1.25;
@@ -8244,7 +8298,7 @@ section.related-products-grid > .title {
     margin-top: 2px;
 }
 .shopping-cart-page .cart .subtotal .product-subtotal {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.15rem;
     color: #001B54;
@@ -8310,7 +8364,7 @@ section.related-products-grid > .title {
 .shopping-cart-page .giftcard-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .shopping-cart-page .coupon-code .title strong,
 .shopping-cart-page .giftcard-box .title strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600; font-size: 0.95rem;
     color: #001B54; display: block; margin-bottom: 4px;
     flex-basis: 100%;
@@ -8354,9 +8408,9 @@ section.related-products-grid > .title {
     align-self: start;
 }
 .shopping-cart-page .totals::before {
-    content: var(--fw-t-souhrn, "Souhrn objednávky");
+    content: var(--fw-t-souhrn, "");
     display: block;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-size: 1.15rem;
     font-weight: 600;
     color: #001B54;
@@ -8379,7 +8433,7 @@ section.related-products-grid > .title {
 }
 .shopping-cart-page .totals .order-total td,
 .shopping-cart-page .totals .order-total strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.35rem;
     color: #001B54;
@@ -8456,7 +8510,7 @@ section.related-products-grid > .title {
     border-radius: 16px; padding: 64px 24px;
     text-align: center; color: #6B7280;
     font-size: 1rem;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     box-shadow: 0 1px 3px rgba(0,27,84,.03);
 }
 
@@ -8471,7 +8525,7 @@ section.related-products-grid > .title {
 /* Cross-sells */
 .shopping-cart-page .cross-sells { grid-column: 1 / -1; margin-top: 32px; }
 .shopping-cart-page .cross-sells .title strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700; font-size: 1.5rem;
     color: #001B54; display: block; margin-bottom: 14px;
 }
@@ -8588,7 +8642,7 @@ section.related-products-grid > .title {
 }
 .shopping-cart-page .checkout-attributes dl { margin: 0; display: grid; gap: 10px; }
 .shopping-cart-page .checkout-attributes dt {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 600; font-size: 0.9rem;
     color: #001B54; margin: 0 0 4px;
 }
@@ -10152,7 +10206,7 @@ section.related-products-grid > .title {
 .product-details-page .prices .price-label,
 .product-details-page .prices label,
 .product-details-page .prices .product-price > label {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     color: #001B54 !important;
     font-size: unset !important;
@@ -10195,7 +10249,7 @@ ul .fsp-widget,
 .product-reviews h2.title,
 .product-reviews .write-review .title,
 .product-reviews .product-review-list .title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 1.8rem !important;
     color: #001B54 !important;
@@ -10241,7 +10295,7 @@ ul .fsp-widget,
 }
 
 .product-reviews .review-title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 600 !important;
     font-size: 1.1rem !important;
     color: #001B54 !important;
@@ -10476,7 +10530,7 @@ ul .fsp-widget,
     padding: 32px 24px !important;
     text-align: center !important;
     color: #6B7280 !important;
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-size: 1.05rem !important;
     box-shadow: 0 4px 20px rgba(0, 27, 84, 0.06), 0 2px 4px rgba(0, 27, 84, 0.04) !important;
     border: none !important;
@@ -10967,7 +11021,7 @@ ul .fsp-widget,
 /* Section title (Oblíbené) */
 .home-page-product-grid > .title,
 .home-page-product-grid .title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 2rem !important;
     color: #001B54 !important;
@@ -10992,7 +11046,7 @@ ul .fsp-widget,
 .home-page-product-grid > .title,
 .home-page-product-grid .title,
 .home-page .product-grid .title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 3rem !important;
     color: #001B54 !important;
@@ -11047,7 +11101,7 @@ ul .fsp-widget,
     border: none !important;
 }
 .topic-block .topic-block-title h2 {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 2.6rem !important;
     color: #001B54 !important;
@@ -11125,7 +11179,7 @@ ul .fsp-widget,
     font-weight: 400 !important;
 }
 .topic-block .topic-block-body p:first-of-type {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-size: 1.35rem !important;
     line-height: 1.6 !important;
     font-style: italic !important;
@@ -11205,7 +11259,7 @@ ul .fsp-widget,
 
 .home-page-category-grid .item-box .title,
 .home-page-category-grid .item-box h2 {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-size: 1.5rem !important;
     font-weight: 700 !important;
     color: #001B54 !important;
@@ -11328,7 +11382,7 @@ ul .fsp-widget,
 
 /* Injected section title above the grid */
 .fm-cat-section-title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 3rem;
     color: #001B54;
@@ -11663,7 +11717,7 @@ ul .fsp-widget,
 .related-products-grid > .title,
 .related-products-grid > h2.title {
     text-align: center !important;
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     color: #001B54 !important;
     font-size: 2rem !important;
@@ -11939,7 +11993,7 @@ a.fm-cat-overlay {
 }
 
 .fm-sponsor-fieldset .title strong {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 1.2rem !important;
     color: #001B54 !important;
@@ -12010,7 +12064,7 @@ a.fm-cat-overlay {
 }
 
 .fm-sponsor-fieldset .title strong {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 600 !important;
     font-size: 1rem !important;
     color: #001B54 !important;
@@ -12096,6 +12150,45 @@ a.fm-cat-overlay {
     .fm-sponsor-native input#SponsorID,
     .fm-sponsor-native .field-validation-error {
         max-width: none !important;
+    }
+}
+/* 1.0.93: jméno poradce vedle pole ID sponzora (na mobilu pod ním) */
+.fm-sponsor-native .fm-sponsor-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+}
+.fm-sponsor-native .fm-sponsor-row input#SponsorID {
+    flex: 0 1 260px;
+    min-width: 0;
+}
+.fm-sponsor-advisor {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 220px;
+    min-width: 0;
+    padding-left: 14px;
+    border-left: 2px solid #A6CE38;
+    line-height: 1.3;
+}
+.fm-sponsor-advisor[hidden] {
+    display: none !important;
+}
+.fm-sponsor-advisor-label {
+    font-size: 0.75rem;
+    color: #6B7280;
+}
+.fm-sponsor-advisor-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #001B54;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+    .fm-sponsor-native .fm-sponsor-row input#SponsorID {
+        flex-basis: 100%;
     }
 }
 
@@ -12256,7 +12349,7 @@ a.fm-cat-overlay {
 .fm-sponsor-modal-close:hover { background: rgba(0, 27, 84, 0.14); }
 
 .fm-sponsor-modal-title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.4rem;
     color: #001B54;
@@ -12595,7 +12688,7 @@ main,
 }
 
 .fm-gift-widget .fm-gift-title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1rem;
     color: #001B54;
@@ -12688,7 +12781,7 @@ main,
 }
 
 .fm-gift-widget .fm-gift-title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 1.05rem !important;
     color: #001B54 !important;
@@ -12863,7 +12956,7 @@ main,
     flex-shrink: 0;
 }
 .fm-gift-banner .fm-gift-banner-title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.2rem;
     color: #001B54;
@@ -13043,7 +13136,7 @@ main,
     display: block;
 }
 .fm-gift-banner .fm-gift-banner-title {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 700 !important;
     font-size: 1.25rem !important;
     color: #001B54 !important;
@@ -13341,7 +13434,7 @@ main,
 
 /* --- Titulek banneru ------------------------------------------------------ */
 .fm-gift-banner .fm-gift-banner-title{
-    font-family:'Playfair Display',Georgia,serif !important;
+    font-family:Inter, system-ui, sans-serif !important;
     font-weight:700 !important;
     font-size:1.5rem !important;
     letter-spacing:normal !important;
@@ -13387,7 +13480,7 @@ main,
     white-space:nowrap !important;
     background:transparent !important;
     /* tabulkové číslice — jinak mají 1/3/5 různou šířku a částky "poskakují" */
-    font-family:'DM Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important;
     font-variant-numeric:tabular-nums lining-nums !important;
     font-feature-settings:"tnum" 1,"lnum" 1,"cv11" 1 !important;
     font-size:12.5px !important;
@@ -14149,7 +14242,7 @@ html,body{
 .shopping-cart-page .cross-sells .item-box .product-title a{
     font-size:15.2px !important;
     font-weight:700 !important;
-    font-family:'Playfair Display',Georgia,serif !important;
+    font-family:Inter, system-ui, sans-serif !important;
     color:#001B54 !important;
     line-height:1.25 !important;
 }
@@ -14216,7 +14309,7 @@ html,body{
    pro případ, že by se šablona vrátila k původnímu markupu. */
 .shopping-cart-page .cross-sells .title,
 .shopping-cart-page .cross-sells .title strong {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.5rem;
     color: #001B54;
@@ -14323,7 +14416,7 @@ html,body{
     display: block;
 }
 .fm-mini-cart .item .name a{
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-weight: 700;
     font-size: 14px;
     line-height: 1.25;
@@ -14361,7 +14454,7 @@ html,body{
     align-items: baseline;
 }
 .fm-mini-cart .totals strong{
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
     font-size: 18px;
     color: #001B54;
 }
@@ -16768,6 +16861,328 @@ div.registration-page .page-body .fm-sponsor-fieldset{
 .ui-dialog .topic-page .page-body ul{ margin: 0 0 10px; padding-left: 20px; }
 .ui-dialog .topic-page .page-body li{ margin: 0 0 4px; }
 
+/* 1.0.95: „Nakupuji na firmu“ v registraci. Zaškrtávátko sedělo v půlce dvousloupcové mřížky
+   (text se na mobilu lámal na dva řádky) a mělo nad sebou prázdný okraj 16 px a čáru. */
+.registration-page .fieldset .form-fields > .fm-company-toggle {
+    grid-column: 1 / -1 !important;
+    width: auto !important;
+    margin-top: 0 !important;
+    border-top: 0 !important;
+}
+/* 1.0.95: pole firmy na mobilu pod sebou. Starší mobilní pravidla stála v souboru před
+   obecnými se stejnou váhou, takže zůstávaly dva sloupce (Název firmy 80 px, DIČ přetékalo). */
+@media (max-width: 760px) {
+    .registration-page .fieldset .form-fields > div.fm-company-fields,
+    .registration-page div.fm-company-fields.fm-company-show {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px !important;
+    }
+    .registration-page div.fm-company-fields > .inputs {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    .registration-page div.fm-company-fields .inputs:has(#VatNumber) > .vat-note {
+        white-space: normal !important;
+    }
+}
+/* 1.0.95: mezi zaškrtávátkem a poli firmy bylo 52 px prázdna a dvě čáry (mezera mřížky,
+   spodní okraj zaškrtávátka, okraj a čárkovaná čára polí). Zůstává jen čára pod zaškrtávátkem. */
+.registration-page .fieldset .form-fields > div.fm-company-fields.fm-company-show {
+    border-top: 0 !important;
+    margin-top: -16px !important;
+    padding-top: 0 !important;
+}
+
+/* 1.0.96: registrace bez přihlášení přes jiné služby nechávala pod tlačítkem prázdný blok s okrajem 50 px */
+.registration-page .external-authentication:not(:has(*)) {
+    display: none !important;
+}
+/* 1.0.96: celá registrace na mobilu. Pole byla ve dvou úzkých sloupcích po 142 px (Pohlaví vedle
+   Jména, Příjmení a E-mail na půl šířky), vysoká 36 px. Teď jeden sloupec, pole 44 px (prst).
+   Souhlas: text i „(zobrazit)“ zarovnané za zaškrtávátkem. Tlačítko na jeden řádek. */
+@media (max-width: 600px) {
+    div.registration-page .page-body .fieldset .form-fields {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+    div.registration-page .form-fields .inputs > input[type="text"],
+    div.registration-page .form-fields .inputs > input[type="email"],
+    div.registration-page .form-fields .inputs > input[type="tel"],
+    div.registration-page .form-fields .inputs input[type="password"],
+    div.registration-page .form-fields .inputs > select:not([name^="DateOfBirth"]) {
+        height: 44px !important;
+        min-height: 44px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    div.registration-page .fieldset .inputs:has(#accept-consent),
+    div.registration-page .fieldset .inputs.accept-privacy-policy {
+        grid-template-columns: 24px minmax(0, 1fr) !important;
+        column-gap: 12px !important;
+        row-gap: 4px !important;
+        align-items: start !important;
+        justify-items: start !important;
+    }
+    div.registration-page .fieldset .inputs:has(#accept-consent) > label,
+    div.registration-page .fieldset .inputs.accept-privacy-policy > label {
+        grid-column: 2 !important;
+        text-align: left !important;
+        margin: 2px 0 0 !important;
+    }
+    div.registration-page .fieldset .inputs:has(#accept-consent) > span.read,
+    div.registration-page .fieldset .inputs.accept-privacy-policy > span.read {
+        grid-column: 2 !important;
+        justify-self: start !important;
+        text-align: left !important;
+        margin: 0 !important;
+    }
+    div.registration-page .page-body .buttons {
+        margin-top: 16px !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+        border-top: 0 !important;
+    }
+    div.registration-page .page-body .buttons #register-button {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 56px !important;
+        padding: 16px 20px !important;
+        letter-spacing: .06em !important;
+    }
+}
+
+/* 1.0.96: ID sponzora má nejvýš 6 až 7 číslic, pole bylo zbytečně dlouhé (260 px, na mobilu
+   celá šířka). Vzhled z 1.0.93 zůstává: jméno poradce s linkou vedle pole, na mobilu pod ním. */
+.fm-sponsor-native .fm-sponsor-row input#SponsorID,
+.fm-sponsor-native input#SponsorID {
+    flex: 0 0 236px !important;
+    width: 236px !important;
+    max-width: 100% !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+}
+/* 1.0.97: i náhradní pole šablony (instalace bez pole od IT, např. :8080) stejně úzké.
+   1.0.98: šířka 236 px podle nejdelší nápovědy „Zadejte ID sponzora“ ve všech 12 jazycích:
+   španělsky „Introduzca el ID del patrocinador“ má při písmu 13 px 208 px + odsazení 2 × 10 px + rámeček. */
+.fm-sponsor-fieldset input#fm-sponsor-id,
+.registration-page .fm-sponsor-fieldset input#fm-sponsor-id[type="text"] {
+    width: 236px !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+}
+@media (max-width: 760px) {
+    .fm-sponsor-native .fm-sponsor-row input#SponsorID,
+    .fm-sponsor-native input#SponsorID {
+        flex: 0 0 236px !important;
+        width: 236px !important;
+    }
+    /* jméno poradce na mobilu dál na samostatném řádku pod polem */
+    .fm-sponsor-native .fm-sponsor-advisor {
+        flex: 1 1 100% !important;
+    }
+}
+/* 1.0.97: nápověda v úzkém poli ID sponzora („Zadejte ID sponzora“) se ořezávala, menší písmo */
+.fm-sponsor-fieldset input#fm-sponsor-id::placeholder,
+.fm-sponsor-native input#SponsorID::placeholder {
+    font-size: 13px;
+    letter-spacing: normal;
+}
+/* 1.0.97: číslo ID i nápověda na středu pole */
+.fm-sponsor-fieldset input#fm-sponsor-id,
+.fm-sponsor-native input#SponsorID,
+.fm-sponsor-native .fm-sponsor-row input#SponsorID {
+    text-align: center !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+}
+.fm-sponsor-fieldset input#fm-sponsor-id::placeholder,
+.fm-sponsor-native input#SponsorID::placeholder {
+    text-align: center;
+}
+/* 1.0.98: na úzkých telefonech (320 px) je pole užší než 236 px a maďarská a španělská
+   nápověda se ořezávala o 1 až 8 px, proto menší písmo */
+@media (max-width: 360px) {
+    .fm-sponsor-fieldset input#fm-sponsor-id::placeholder,
+    .fm-sponsor-native input#SponsorID::placeholder {
+        font-size: 12px;
+    }
+}
+/* 1.0.99: hláška o neplatném ID sponzora hned po odchodu z pole */
+.fm-sponsor-native .fm-sponsor-invalid[hidden],
+.fm-sponsor-fieldset .fm-sponsor-invalid[hidden] {
+    display: none !important;
+}
+.fm-sponsor-native .fm-sponsor-invalid {
+    display: block !important;
+    margin: 6px 0 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color: #B91C1C !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+}
+.fm-sponsor-native input#SponsorID[aria-invalid="true"] {
+    border-color: #DC2626 !important;
+}
+/* 1.0.99: jméno poradce jako odkaz na jeho stránku */
+.fm-sponsor-advisor-link {
+    color: #001B54 !important;
+    text-decoration: underline;
+    text-decoration-color: #A6CE38;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+.fm-sponsor-advisor-link::after {
+    content: "\2197";
+    margin-left: 4px;
+    font-size: .8em;
+    color: #6B7280;
+    text-decoration: none;
+    display: inline-block;
+}
+.fm-sponsor-advisor-link:hover,
+.fm-sponsor-advisor-link:focus-visible {
+    color: #0B2E80 !important;
+    text-decoration-color: #001B54;
+}
+/* 1.0.100: nadpis „ID sponzora“ s ikonou (i) na střed nad polem, stejně široký jako pole
+   (236 px), aby nadpis, číslo i nápověda ležely na jedné ose. Bublinka (i) se otevírá
+   pod ikonou na střed. */
+.fm-sponsor-fieldset .fm-sponsor-header {
+    width: 236px;
+    max-width: 100%;
+    justify-content: center !important;
+    box-sizing: border-box;
+}
+.fm-sponsor-fieldset .fm-sponsor-popover {
+    left: 50%;
+    width: max-content;
+    max-width: min(280px, calc(100vw - 40px));
+    transform: translate(-50%, -6px);
+}
+.fm-sponsor-fieldset .fm-sponsor-popover.is-open {
+    transform: translate(-50%, 0);
+}
+.fm-sponsor-fieldset .fm-sponsor-popover::before {
+    left: calc(50% - 6px);
+}
+/* 1.0.102: okno „Doprava a ceny“ z patičky (Footer.cshtml, dialog #fw-doprava) */
+.fw-doprava {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 24px 24px 20px;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    color: #001B54;
+    box-shadow: 0 24px 60px rgba(0, 27, 84, .25);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: auto;
+}
+.fw-doprava::backdrop { background: rgba(0, 27, 84, .45); }
+.fw-doprava__hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.fw-doprava__nadpis { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 1.5rem; line-height: 1.2; color: #001B54; }
+.fw-doprava__zavrit {
+    flex: 0 0 auto; width: 40px; height: 40px; margin: -6px 0 0 0; padding: 8px;
+    border: 0; border-radius: 50%; background: transparent; color: #001B54; cursor: pointer;
+}
+.fw-doprava__zavrit:hover, .fw-doprava__zavrit:focus-visible { background: #F3F4F6; }
+.fw-doprava__zavrit svg { width: 24px; height: 24px; display: block; }
+.fw-doprava__uvod { margin: 8px 0 16px; font-size: .9rem; line-height: 1.5; color: #4B5563; }
+.fw-doprava__zeme { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.fw-doprava__stat {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px 6px 10px;
+    border: 1px solid #E5E7EB; border-radius: 999px; background: #fff; color: #001B54;
+    font: 500 .85rem/1.2 'Inter', system-ui, sans-serif; cursor: pointer;
+}
+.fw-doprava__stat svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); flex: 0 0 auto; }
+.fw-doprava__stat:hover { border-color: #A6CE38; }
+.fw-doprava__stat[aria-selected="true"] { border-color: #001B54; background: #001B54; color: #fff; }
+.fw-doprava__stat:focus-visible { outline: 3px solid rgba(166, 206, 56, .6); outline-offset: 2px; }
+.fw-doprava__seznam { list-style: none; margin: 0; padding: 0; border-top: 1px solid #EDE9E1; }
+.fw-doprava__radek {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 2px;
+    padding: 12px 0; border-bottom: 1px solid #EDE9E1;
+}
+.fw-doprava__zpusob { font-size: .95rem; font-weight: 500; }
+.fw-doprava__cena { font-size: .95rem; font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.fw-doprava__zdarma { grid-column: 1 / -1; font-size: .8rem; color: #4D7C0F; }
+@media (max-width: 480px) {
+    .fw-doprava { padding: 20px 16px 16px; border-radius: 16px; }
+    .fw-doprava__nadpis { font-size: 1.3rem; }
+    .fw-doprava__stat { padding: 6px 12px 6px 8px; }
+}
+/* 1.0.103: okno „Často kladené otázky“ s harmonikou (Footer.cshtml, dialog #fw-faq),
+   rám a hlavička okna jsou společné s oknem Doprava (.fw-doprava) */
+.fw-faq { width: min(680px, calc(100vw - 24px)); }
+.fw-faq__skupina { margin: 18px 0 0; }
+.fw-faq__skupina-nadpis {
+    margin: 0 0 4px; font-family: 'Inter', system-ui, sans-serif; font-size: .75rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: #6B8E23;
+}
+.fw-faq__polozka { border-bottom: 1px solid #EDE9E1; }
+.fw-faq__polozka:first-of-type { border-top: 1px solid #EDE9E1; }
+.fw-faq__otazka {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none;
+    font-size: .95rem; font-weight: 600; line-height: 1.4; color: #001B54;
+}
+.fw-faq__otazka::-webkit-details-marker { display: none; }
+.fw-faq__otazka::marker { content: ""; }
+.fw-faq__otazka svg { flex: 0 0 auto; width: 20px; height: 20px; color: #6B7280; transition: transform .2s ease; }
+.fw-faq__polozka[open] > .fw-faq__otazka svg { transform: rotate(180deg); color: #001B54; }
+.fw-faq__otazka:hover span { text-decoration: underline; text-decoration-color: #A6CE38; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fw-faq__otazka:focus-visible { outline: 3px solid rgba(166, 206, 56, .6); outline-offset: 2px; border-radius: 6px; }
+.fw-faq__odpoved { padding: 0 0 14px; font-size: .9rem; line-height: 1.6; color: #374151; }
+.fw-faq__odpoved p { margin: 0 0 8px; }
+.fw-faq__odpoved p:last-child { margin-bottom: 0; }
+.fw-faq__odpoved ul, .fw-faq__odpoved ol { margin: 4px 0 8px; padding-left: 20px; }
+.fw-faq__odpoved ul { list-style: disc; }
+.fw-faq__odpoved ol { list-style: decimal; }
+.fw-faq__odpoved li { display: list-item; margin: 2px 0; }
+.fw-faq__odpoved li::marker { color: #6B8E23; font-weight: 600; }
+.fw-faq__odpoved a, .fw-faq__vice a {
+    color: #001B54; font-weight: 600; text-decoration: underline;
+    text-decoration-color: #A6CE38; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.fw-faq__polozka[open] .fw-faq__odpoved { animation: fwFaqOdkryt .2s ease; }
+@keyframes fwFaqOdkryt { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .fw-faq__polozka[open] .fw-faq__odpoved { animation: none; }
+    .fw-faq__otazka svg { transition: none; }
+}
+.fw-faq__vice { margin: 18px 0 0; font-size: .9rem; color: #4B5563; }
+/* 1.0.105: informační box v popisu kategorie Akce 3+1 (HTML v navrhy/akce-31/, vkládá se do Popisu kategorie) */
+.category-page .category-description .fw-akce31-info,
+.fw-akce31-info {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 0 4px; padding: 14px 18px;
+    background: #F4F9E6; border: 1px solid #DCEBB4; border-radius: 14px;
+    color: #001B54; text-align: left;
+}
+.fw-akce31-info__znak {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #A6CE38; color: #001B54;
+    font-family: 'Inter', system-ui, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -.02em;
+}
+.fw-akce31-info__text { min-width: 0; }
+html body .category-description .fw-akce31-info p { margin: 0; text-align: left; }
+html body .category-description .fw-akce31-info .fw-akce31-info__nadpis {
+    margin: 0 0 2px; font-size: 16px; font-weight: 700; color: #001B54; line-height: 1.35;
+}
+html body .category-description .fw-akce31-info__text p:not(.fw-akce31-info__nadpis) { font-size: 14px; line-height: 1.55; color: #374151; }
+@media (max-width: 480px) {
+    .fw-akce31-info { gap: 12px; padding: 12px 14px; }
+    .fw-akce31-info__znak { width: 44px; height: 44px; font-size: 15px; }
+}
+
 /* Fermatigo — opravy jen pro variantu 4.80 (build-4.80.py je připojí na konec styles.css) */
 /* ==========================================================================
    INFORMACE O ZÁKAZNÍKOVI — sladění zarovnání (4.80 i 4.90)
@@ -17933,6 +18348,22 @@ html.fw-tmave .opc .use-reward-points label{ color: #fff !important; }
     }
     .master-column-wrapper:has(> .side-2):not(:has(.block-account-navigation)):not(:has(.blog-page)):not(:has(.blogpost-page)) > .center-2{ order: 1; }
     .master-column-wrapper:has(> .side-2):not(:has(.block-account-navigation)):not(:has(.blog-page)):not(:has(.blogpost-page)) > .side-2{ order: 2; margin-top: 24px !important; }
+}
+
+/* Kategorie, štítky, novinky… na mobilu: mezi drobečkovou navigací a nadpisem
+   byla velká mezera. Clearfix ::after se v mřížce choval jako prázdná položka
+   (řádek navíc + 28 px mezera) a mřížka měla na mobilu mezeru 28 px. */
+.master-column-wrapper:has(> .side-2):not(:has(.block-account-navigation)):not(:has(.blog-page)):not(:has(.blogpost-page))::after{
+    content: none !important;
+    display: none !important;
+}
+@media (max-width: 900px){
+    .master-column-wrapper:has(> .side-2):not(:has(.block-account-navigation)):not(:has(.blog-page)):not(:has(.blogpost-page)){
+        gap: 12px;
+    }
+    .master-column-wrapper:has(> .side-2):not(:has(.block-account-navigation)):not(:has(.blog-page)):not(:has(.blogpost-page)) > .breadcrumb{
+        margin: 0 !important;
+    }
 }
 
 /* Karta produktu: 4.80 píše ceny s haléři („300,00 Kč“), takže se stará
@@ -20251,7 +20682,7 @@ footer.footer .follow-us .social .networks{padding:0 18px 4px!important}
 .fw-kv-e__scena{position:relative;height:300px;perspective:1500px;outline:none;touch-action:pan-y}
 .fw-kv-e__item{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:210px;height:250px;padding:20px 16px;box-sizing:border-box;border-radius:20px;background:#fff;border:1px solid #E8ECF3;box-shadow:0 14px 36px rgba(0,27,84,.14);text-align:center;will-change:transform,opacity;backface-visibility:hidden}
 .fw-kv-e__item .fw-kv__ikona{width:118px;height:118px}
-.fw-kv-e__nazev{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;line-height:1.2}
+.fw-kv-e__nazev{font-family:Inter, system-ui, sans-serif;font-size:18px;font-weight:700;line-height:1.2}
 .fw-kv-e__odkaz{font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:600;color:#58780F}
 .fw-kv-e__odkaz::after{content:" \2192"}
 .fw-kv--e .fw-kv-sipka--prev{left:8px}
@@ -20356,7 +20787,7 @@ body footer.footer.fw-footer .fw-footer__nav .footer-menu__item{padding-left:0!i
 
 /* ===== FW-test 1.38.0: body z auditu úvodní stránky ===== */
 /* úvodní text je H1 (pohled TopicBlock), vzhled stejný jako dřívější H2 */
-.topic-block .topic-block-title h1{font-family:'Playfair Display',Georgia,serif!important;font-weight:700!important;font-size:3rem!important;color:#001B54!important;letter-spacing:-0.015em!important;line-height:1.1!important;margin:0 0 8px!important;padding:0!important;border:none!important;text-transform:none!important;background:none!important}
+.topic-block .topic-block-title h1{font-family:Inter, system-ui, sans-serif !important;font-weight:700!important;font-size:3rem!important;color:#001B54!important;letter-spacing:-0.015em!important;line-height:1.1!important;margin:0 0 8px!important;padding:0!important;border:none!important;text-transform:none!important;background:none!important}
 @media (max-width:1000px){.topic-block .topic-block-title h1{font-size:2.2rem!important}}
 /* karusel Oblíbené: tenký ukazatel postupu místo desítek teček */
 .fm-bestsellers-swiper .fm-bsc-pag.swiper-pagination-progressbar{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;display:block!important;width:min(320px,60%)!important;height:4px!important;margin:28px auto 0!important;padding:0!important;border-radius:4px!important;background:#E3E8F0!important;overflow:hidden!important}
@@ -20396,11 +20827,11 @@ body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-item .pi
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .details{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:12px 4px 2px!important;background:transparent!important;text-align:center!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .details::after{display:none!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-title{min-height:40px!important;height:auto!important;margin:0 0 6px!important;padding:0!important;text-align:center!important}
-body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-title a{display:-webkit-box!important;overflow:hidden!important;font-family:'Playfair Display',Georgia,serif!important;font-size:17px!important;line-height:20px!important;font-weight:700!important;color:#001B54!important;text-transform:none!important;letter-spacing:0!important;text-align:center!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-title a{display:-webkit-box!important;overflow:hidden!important;font-family:Inter, system-ui, sans-serif !important;font-size:17px!important;line-height:20px!important;font-weight:700!important;color:#001B54!important;text-transform:none!important;letter-spacing:0!important;text-align:center!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-title::after{display:none!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .product-rating-box,body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .description{display:none!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .prices{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:center!important;gap:2px 8px!important;margin:0!important;text-align:center!important}
-body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .prices .actual-price{font-family:'Playfair Display',Georgia,serif!important;font-size:18px!important;font-weight:700!important;line-height:1.25!important;color:#001B54!important}
+body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .prices .actual-price{font-family:Inter, system-ui, sans-serif !important;font-size:18px!important;font-weight:700!important;line-height:1.25!important;color:#001B54!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .prices .old-price{font-size:13px!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .add-info{width:100%!important;margin-top:auto!important}
 body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .buttons{padding:10px 0 0!important;margin:0!important}
@@ -20444,7 +20875,7 @@ a.fw-vyhody__polozka{text-decoration:underline!important;text-decoration-color:r
 .home-page .fw-obl>.fw-obl__sipka.swiper-button-disabled{opacity:.35!important;cursor:default}
 }
 /* nadpis Oblíbené je teď H2, vzhled jako dřív */
-.home-page .home-page-product-grid>h2.title{margin-top:0;font-family:'Playfair Display',Georgia,serif;color:#001B54}
+.home-page .home-page-product-grid>h2.title{margin-top:0;font-family:Inter, system-ui, sans-serif;color:#001B54}
 /* nadpisy v patičce už nejsou H2 (div), vzhled beze změny */
 footer.fw-footer .footer-menu__title,footer.fw-footer .fw-footer__social .title{display:block}
 
@@ -20701,7 +21132,7 @@ html body .sub-category-grid:has(> .fw-pk){display:block!important}
 .fw-pk__item .fw-kv__ikona{width:96px;height:96px}
 .fw-pk__item .fw-kv__ikona img{display:block;width:100%;height:100%;object-fit:cover}
 .fw-pk__item .fw-kv__ikona.fw-kv__ikona--pikto img{object-fit:contain}
-.fw-pk__nazev{display:flex;align-items:center;justify-content:center;min-height:2.4em;font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;line-height:1.2}
+.fw-pk__nazev{display:flex;align-items:center;justify-content:center;min-height:2.4em;font-family:Inter, system-ui, sans-serif;font-size:18px;font-weight:700;line-height:1.2}
 .fw-pk__odkaz{font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:600;color:#58780F}
 .fw-pk__odkaz::after{content:" \2192"}
 @media (max-width:640px){
@@ -20759,12 +21190,12 @@ html body .shopping-cart-page .fsp-widget:not(:has(.fsp-icon--ok)) .fsp-fill{min
 
 /* 1.61.0: obrazový blok „co je uvnitř“ pod harmonikou na detailu produktu (.fw-slozky) */
 .product-details-page .fw-slozky--karty{margin:40px 0 8px;padding:0}
-.product-details-page .fw-slozky__nadpis{margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;font-size:28px;font-weight:700;line-height:1.2;color:#001b54;text-align:center}
+.product-details-page .fw-slozky__nadpis{margin:0 0 22px;font-family:Inter, system-ui, sans-serif;font-size:28px;font-weight:700;line-height:1.2;color:#001b54;text-align:center}
 .product-details-page .fw-slozky__mrizka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .product-details-page .fw-slozky--karty figure{display:flex;flex-direction:column;margin:0;border:1px solid #E8ECF3;border-radius:18px;background:#fff;box-shadow:0 6px 20px rgba(0,27,84,.07);overflow:hidden}
 .product-details-page .fw-slozky--karty figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;max-width:none;margin:0;border-radius:0}
 .product-details-page .fw-slozky--karty figcaption{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;text-align:left}
-.product-details-page .fw-slozky--karty figcaption strong{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;line-height:1.25;color:#001b54}
+.product-details-page .fw-slozky--karty figcaption strong{font-family:Inter, system-ui, sans-serif;font-size:20px;font-weight:700;line-height:1.25;color:#001b54}
 .product-details-page .fw-slozky--karty figcaption span{font-size:16px;line-height:1.55;color:#4b5563}
 @media (max-width:1100px){
     .product-details-page .fw-slozky__mrizka{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -20949,7 +21380,7 @@ html body .old-product-price.fw-dmoc span:last-child{white-space:nowrap}
 }
 @media (max-width:760px){
     /* poslední položka drobečkové navigace je na mobilu skrytá, lomítko před ní tedy taky */
-    html body .breadcrumb li:nth-last-child(2) .delimiter{display:none}
+    html.html-product-details-page body .breadcrumb li:nth-last-child(2) .delimiter{display:none}
 }
 
 /* 1.71.0: nálezy z testu na telefonech a tabletech */
@@ -21554,7 +21985,7 @@ html.fw-tmave body .current-code *:not(button){ color: #fff !important; }
 html body .product-details-page .prices .product-price,
 html body .product-details-page .prices .product-price span,
 html body .product-details-page .prices [class*="price-value"]{
-    font-family: "Merriweather", "Playfair Display", Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 900 !important;
     letter-spacing: 0;
     font-variant-numeric: lining-nums;
@@ -21644,7 +22075,7 @@ html body .item-box .prices .actual-price:not(#fw-x),
 html body .item-box .prices [class*="price-value"]:not(#fw-x),
 html body .product-item .prices .actual-price:not(#fw-x),
 html body .product-item .prices [class*="price-value"]:not(#fw-x){
-    font-family: "Merriweather", "Playfair Display", Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 900 !important;
     letter-spacing: 0 !important;
     font-variant-numeric: lining-nums;
@@ -22153,7 +22584,7 @@ html body .product-reviews .product-review-helpfulness .result{display:inline-bl
 .fw-dekujeme__zavrit:hover{background:rgba(0,27,84,.12)}
 .fw-dekujeme__ikona{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:rgba(166,206,56,.18);color:#e5b100}
 .fw-dekujeme__ikona svg{width:34px;height:34px}
-html body .fw-dekujeme__nadpis{margin:0 0 10px!important;font-family:var(--fm-font-display,'Playfair Display',Georgia,serif)!important;font-size:1.6rem!important;font-weight:700!important;line-height:1.25!important;color:#001b54!important;text-align:center!important}
+html body .fw-dekujeme__nadpis{margin:0 0 10px!important;font-family:Inter, system-ui, sans-serif !important;font-size:1.6rem!important;font-weight:700!important;line-height:1.25!important;color:#001b54!important;text-align:center!important}
 .fw-dekujeme__text{margin:0 0 10px;font:400 15px/1.6 var(--fm-font-sans,Inter,sans-serif);color:#1f2937}
 .fw-dekujeme__pozn{margin:0 0 6px;font:400 13px/1.5 var(--fm-font-sans,Inter,sans-serif);color:#6b7280}
 html body .fw-dekujeme__tlacitko{display:inline-block;margin:16px 0 0!important;padding:14px 32px!important;border:0!important;border-radius:999px!important;background:#a6ce38!important;color:#001b54!important;font:700 13px/1 var(--fm-font-sans,Inter,sans-serif)!important;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 14px rgba(0,27,84,.10)!important}
@@ -22161,7 +22592,7 @@ html body .fw-dekujeme__tlacitko:hover{filter:brightness(1.05)}
 /* podpis: fotka v kroužku + RNDr. Petr Ryšávka, Ph.D. a tým Fermatigo World */
 .fw-dekujeme__podpis{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;text-align:left}
 .fw-dekujeme__foto{width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover;border:2px solid #a6ce38;box-shadow:0 2px 8px rgba(0,27,84,.12)}
-.fw-dekujeme__podpis strong{display:block;font-family:var(--fm-font-display,'Playfair Display',Georgia,serif);font-size:15px;font-weight:700;color:#001b54;line-height:1.3}
+.fw-dekujeme__podpis strong{display:block;font-family:Inter, system-ui, sans-serif;font-size:15px;font-weight:700;color:#001b54;line-height:1.3}
 .fw-dekujeme__tym{display:block;font:400 13px/1.4 var(--fm-font-sans,Inter,sans-serif);color:#6b7280}
 @media (max-width:480px){.fw-dekujeme__karta{padding:32px 20px 22px}html body .fw-dekujeme__nadpis{font-size:1.35rem!important}}
 
@@ -22309,7 +22740,7 @@ html body .product-details-page .prices .product-price label:not(#fw-x){ letter-
 }
 html body .product-details-page .product-name h1:not(#fw-x),
 html body .fm-sticky-cta-title:not(#fw-x){
-    font-family: "DM Serif Display", "Playfair Display", Georgia, serif !important;
+    font-family: Inter, system-ui, sans-serif !important;
     font-weight: 400 !important;
     font-synthesis: none;
     letter-spacing: 0 !important;
@@ -22648,6 +23079,541 @@ html body #cookie-consent-overlay .cookie-btn-secondary:hover,html body #cookie-
 
 /* podnázev na tmavé hlavní dlaždici Zrovna v akci: šedý text nebyl na modré vidět */
 html body .fm-bento__tile--hlavni .fw-podnazev{color:#C9D1E0!important}
+
+/* 1.0.106: cookie okno na malých telefonech. Okno bylo vyšší než obrazovka, nadpis byl uříznutý nahoře
+   a tlačítko Přijmout vše leželo pod spodním okrajem. Překryv teď roluje, okno je nahoře a dole má místo
+   pro bublinu chatu, aby nezakrývala tlačítka. margin:auto ho drží uprostřed, když se vejde. */
+html body #cookie-consent-overlay{align-items:flex-start!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 0 calc(96px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+html body #cookie-consent-overlay #cookie-consent-dialog{margin:auto!important;max-height:none!important;box-sizing:border-box}
+@media (max-width:480px){html body #cookie-consent-overlay{padding-top:12px!important}}
+
+/* 1.0.106: okénko Potřebujete poradit (vlastní tagy v hlavičce) se nesmí ukázat přes otevřené mobilní menu */
+html.fw-menu-otevreno #fw-pomoc{display:none!important}
+
+/* 1.0.106: spodní lišta KOUPIT na mobilu: bublina chatu Tawk (vpravo dole, 67 px + 20 px okraj) zakrývala
+   konec tlačítka a částku do dopravy zdarma. Když je chat na stránce, lišta nechá vpravo místo. */
+@media (max-width:760px){
+html:has(#min-widget) .fm-sticky-cta .fm-sticky-cta-inner{padding-right:96px!important}
+html:has(#min-widget) .fm-sticky-cta .fw-sticky-doprava{padding-right:96px!important}
+}
+
+/* 1.0.107: při načtení stránky se na chvíli ukazovala původní mřížka kategorií se zelenými obrázky
+   z administrace, než ji skript nahradil karuselem (úvod) nebo kartami (podkategorie). Původní mřížku
+   proto skryjeme hned; kdyby skript neproběhl, po 3 s se ukáže, aby kategorie nezmizely úplně. */
+@keyframes fw-mrizka-zaloha{to{visibility:visible;max-height:none}}
+.home-page-category-grid>.item-grid,
+.sub-category-grid>.item-grid{visibility:hidden;max-height:0;overflow:hidden;animation:fw-mrizka-zaloha 0s 3s forwards}
+
+/* 1.0.108 / 1.0.109: délka kúry („3měsíční kúra“, „6měsíční kúra“, Individual care).
+   1.0.108 měl limetkový štítek na fotce, ten ale měl stejnou barvu jako tlačítko KOUPIT a byl skoro
+   na každé kartě, takže stránka splývala do zelené. Od 1.0.109 je na kartě řádek pod názvem
+   (přesouvá ho fermatigo-header-480.js) v neutrálních barvách: 3 měsíce světle šedomodrý ovál
+   s tmavě modrou číslicí, 6 měsíců plný tmavě modrý ovál s bílým kolečkem. Limetková zůstává jen
+   tlačítku. Na detailu produktu zůstává štítek na fotce ve stejných barvách. */
+html body .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x),
+html body .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x){gap:6px;padding:3px 12px 3px 3px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:none}
+html body .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x){background:#EEF1F7;color:#001B54}
+html body .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x){background:#001B54;color:#fff}
+html body .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x)::before,
+html body .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x)::before{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:800;line-height:1}
+html body .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x)::before{content:"3";background:#001B54;color:#fff}
+html body .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x)::before{content:"6";background:#fff;color:#001B54}
+/* na fotce (detail produktu) potřebuje štítek stín, aby se oddělil od obrázku */
+html body .fm-stitky .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x),
+html body .fm-stitky .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x){box-shadow:0 4px 14px rgba(0,27,84,.18)}
+html body .fm-stitky--detail .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x),
+html body .fm-stitky--detail .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x){padding:4px 16px 4px 4px;font-size:15px}
+html body .fm-stitky--detail .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x)::before,
+html body .fm-stitky--detail .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x)::before{flex-basis:28px;width:28px;height:28px;font-size:16px}
+/* karta: do přesunu pod název štítek na fotce neukazovat (bez probliknutí) */
+html body .product-item .fm-stitky--box .fm-stitek--3mesicni-kura,
+html body .product-item .fm-stitky--box .fm-stitek--6mesicni-kura{display:none!important}
+html body .product-item .fw-kura{display:flex;justify-content:center;align-self:stretch;margin:6px 0 2px}
+html body .product-item .fw-kura .fm-stitek{white-space:nowrap}
+@media (max-width:640px){
+    html body .product-item .fw-kura .fm-stitek:not(#fw-x){gap:5px;padding:2px 10px 2px 2px;font-size:12px}
+    html body .product-item .fw-kura .fm-stitek:not(#fw-x)::before{flex-basis:20px;width:20px;height:20px;font-size:12px}
+    html body .fm-stitky--detail .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x),
+    html body .fm-stitky--detail .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x){padding:3px 12px 3px 3px;font-size:13px}
+    html body .fm-stitky--detail .fm-stitek.fm-stitek--3mesicni-kura:not(#fw-x)::before,
+    html body .fm-stitky--detail .fm-stitek.fm-stitek--6mesicni-kura:not(#fw-x)::before{flex-basis:22px;width:22px;height:22px;font-size:14px}
+}
+/* úzký telefon (karta kolem 140 px): řádek kúry smí zasáhnout do vnitřního okraje karty,
+   menší kolečko a těsnější písmo, aby se vešel i nejdelší překlad (ES „Plan de 6 meses“) */
+@media (max-width:400px){
+    html body .product-item .fw-kura{margin-left:-7px;margin-right:-7px;width:calc(100% + 14px)}
+    html body .product-item .fw-kura .fm-stitek:not(#fw-x){gap:4px;padding:2px 8px 2px 2px;letter-spacing:-.01em}
+    html body .product-item .fw-kura .fm-stitek:not(#fw-x)::before{flex-basis:18px;width:18px;height:18px;font-size:11px}
+}
+/* 1.0.111: položka v košíku jako karta (do 1000 px). Výchozí styl nopCommerce mezi 481 a 1000 px
+   zužuje řádek košíku na 46 % nebo 31 % šířky (float), takže karta měla kolem 250 px a celková
+   cena přejela přes ovládání množství. Karta má vždy celou šířku. Na úzkém telefonu (do 400 px)
+   se množství nevejde do prostředního sloupce vedle ceny: dáme ho pod obrázek přes dva sloupce. */
+/* 901 až 1000 px: karta platila jen do 900 px, tady se vracela úzká tabulka nopCommerce (31 % šířky) */
+@media (min-width:901px) and (max-width:1000px){
+    .shopping-cart-page table.cart{
+        display:block !important;
+        width:100% !important;
+        border:0 !important;
+    }
+    .shopping-cart-page table.cart thead{ display:none !important; }
+    .shopping-cart-page table.cart tbody{ display:block !important; width:100% !important; }
+
+    .shopping-cart-page table.cart tbody tr{
+        display:grid !important;
+        grid-template-columns:76px minmax(0,1fr) auto !important;
+        grid-template-areas:
+            "obrazek nazev     odstranit"
+            "obrazek cena      cena"
+            "obrazek mnozstvi  celkem" !important;
+        column-gap:12px !important;
+        row-gap:6px !important;
+        align-items:center !important;
+        padding:14px !important;
+        margin-bottom:12px !important;
+        background:#fff !important;
+        border-radius:14px !important;
+        box-shadow:0 1px 3px rgba(0,27,84,.06), 0 4px 20px rgba(0,27,84,.06) !important;
+    }
+    .shopping-cart-page table.cart tbody td{
+        display:block !important;
+        border:0 !important;
+        padding:0 !important;
+        text-align:left !important;
+        width:auto !important;
+    }
+
+    .shopping-cart-page table.cart td.product-picture{ grid-area:obrazek !important; align-self:start !important; }
+    .shopping-cart-page table.cart td.product-picture img{
+        width:76px !important; height:76px !important;
+        object-fit:cover !important; border-radius:10px !important; display:block !important;
+    }
+
+    .shopping-cart-page table.cart td.product{ grid-area:nazev !important; }
+    .shopping-cart-page table.cart td.product .product-name{
+        font-size:15px !important; font-weight:700 !important; line-height:1.25 !important;
+        display:block !important; word-break:normal !important; overflow-wrap:anywhere !important;
+    }
+
+    .shopping-cart-page table.cart td.unit-price{ grid-area:cena !important; font-size:13px !important; color:#6B7280 !important; }
+    .shopping-cart-page table.cart td.quantity{ grid-area:mnozstvi !important; }
+    .shopping-cart-page table.cart td.subtotal{ grid-area:celkem !important; text-align:right !important; }
+    .shopping-cart-page table.cart td.subtotal .product-subtotal{
+        font-size:16px !important; font-weight:700 !important; color:#001B54 !important; white-space:nowrap !important;
+    }
+    .shopping-cart-page table.cart td.remove-from-cart{ grid-area:odstranit !important; text-align:right !important; align-self:start !important; }
+
+    /* Popisky sloupců: "Kusů:" je u ovladače zbytečné, ostatní zmenšit. */
+    .shopping-cart-page table.cart td.quantity .td-title{ display:none !important; }
+    .shopping-cart-page table.cart td .td-title{
+        font-size:12px !important; color:#9CA3AF !important; font-weight:400 !important; margin-right:4px !important;
+    }
+}
+@media (max-width:1000px){
+    html body .shopping-cart-page table.cart tbody tr:not(#fw-x){width:100% !important;float:none !important;margin-left:0 !important;margin-right:0 !important;box-sizing:border-box !important}
+}
+@media (max-width:400px){
+    html body .shopping-cart-page table.cart tbody tr:not(#fw-x){
+        grid-template-areas:"obrazek nazev odstranit" "obrazek cena cena" "mnozstvi mnozstvi celkem" !important;
+        row-gap:10px !important}
+    html body .shopping-cart-page table.cart td.quantity:not(#fw-x){justify-self:start !important}
+    html body .shopping-cart-page table.cart td.subtotal:not(#fw-x){justify-self:end !important;align-self:center !important}
+}
+
+/* 1.0.112: celková cena položky v košíku vždy uprostřed vedle tlačítek +/-, na mobilu, tabletu i PC.
+   Na tabletu a PC byly množství i cena zarovnané dolů (align-self:end), takže cena bez slevy (jeden
+   řádek) seděla níž než +/- a cena se slevou (dva řádky) výš. */
+html body .shopping-cart-page table.cart td.quantity:not(#fw-x),
+html body .shopping-cart-page table.cart td.subtotal:not(#fw-x){align-self:center !important}
+
+/* 1.0.113: telefon do 400 px: text „Ušetřili jste: 1 622,50 Kč“ pod cenou byl na jednom řádku, roztáhl
+   poslední sloupec karty a zasahoval pod tlačítka +/-. Text slevy se teď zalomí na dva řádky. */
+@media (max-width:400px){
+    html body .shopping-cart-page table.cart td.subtotal:not(#fw-x){white-space:normal !important;min-width:0 !important}
+    html body .shopping-cart-page table.cart td.subtotal .discount:not(#fw-x){white-space:normal !important;line-height:1.3 !important;max-width:8em !important;margin-left:auto !important}
+}
+
+/* 1.0.114: telefon do 480 px: „Seřadit podle“ na seznamu produktů přetékalo přes pravý okraj rámečku
+   (blok řazení měl min-width:auto a pole pevnou šířku). Bloky řazení i počtu na stránce se teď vejdou. */
+@media (max-width:480px){
+    html body .product-selectors .product-sorting:not(#fw-x),
+    html body .product-selectors .product-page-size:not(#fw-x){min-width:0 !important;max-width:100% !important;flex:1 1 100% !important;box-sizing:border-box}
+    html body .product-selectors .product-sorting select:not(#fw-x),
+    html body .product-selectors .product-page-size select:not(#fw-x){min-width:0 !important;flex:1 1 auto !important;width:auto !important;max-width:100% !important}
+}
+/* 1.0.114: košík do 400 px: název produktu měl jen ~54 px (třetí sloupec byl široký jako cena, i když
+   v horním řádku v něm je jen křížek), dlouhé názvy měly 6 až 7 řádků. Čtyři sloupce: název zabírá
+   i místo nad cenou, křížek má vlastní úzký sloupec, množství a cena zůstávají vedle sebe. */
+@media (max-width:400px){
+    html body .shopping-cart-page table.cart tbody tr:not(#fw-x){grid-template-columns:64px 48px minmax(0,1fr) 32px !important;grid-template-areas:"obrazek nazev nazev odstranit" "obrazek cena cena cena" "mnozstvi mnozstvi celkem celkem" !important}
+}
+
+/* 1.0.115: zalomení slevy z 1.0.113 platilo jen do 400 px. Na 401 až 429 px (Galaxy S, Pixel, 412 px)
+   text „Ušetřili jste: 997,50 Kč“ zasahoval o 10 až 21 px do tlačítka +. Zalomení teď platí do 480 px. */
+@media (min-width:401px) and (max-width:480px){
+    html body .shopping-cart-page table.cart td.subtotal:not(#fw-x){white-space:normal !important;min-width:0 !important}
+    html body .shopping-cart-page table.cart td.subtotal .discount:not(#fw-x){white-space:normal !important;line-height:1.3 !important;max-width:8em !important;margin-left:auto !important}
+}
+
+/* 1.0.116: košík 401–480 px: název produktu měl jen ~130 px (užší než na 360 px), protože třetí sloupec
+   byl široký jako cena, i když v horním řádku v něm je jen křížek. Stejně jako v 1.0.114 do 400 px:
+   čtvrtý úzký sloupec pro křížek, název zabírá i místo nad cenou. Množství zůstává pod názvem vedle obrázku. */
+@media (min-width:401px) and (max-width:480px){
+    html body .shopping-cart-page table.cart tbody tr:not(#fw-x){grid-template-columns:76px 126px minmax(0,1fr) 32px !important;grid-template-areas:"obrazek nazev nazev odstranit" "obrazek cena cena cena" "obrazek mnozstvi celkem celkem" !important}
+}
+
+/* 1.0.117: souhlas s obchodními podmínkami v košíku a pokladně. Zaškrtávátko mělo 22 px, odkaz „(zobrazit)“ 16 px
+   a popisek na širších displejích 18 px, prstem se špatně trefuje. Všechny tři prvky mají teď aspoň 24 px (WCAG 2.5.8). */
+html body .terms-of-service:not(#fw-x) input#termsofservice{width:24px !important;height:24px !important;min-width:24px !important;flex:0 0 24px !important;margin:0 !important;cursor:pointer}
+html body .terms-of-service:not(#fw-x) label[for="termsofservice"]{display:flex !important;align-items:center !important;min-height:24px !important;flex:1 1 auto !important;min-width:0 !important;cursor:pointer}
+html body .terms-of-service:not(#fw-x) #read-terms{display:inline-flex !important;align-items:center !important;min-height:24px !important;padding:0 4px !important}
+/* 1.0.117: od 901 px má křížek pro odebrání položky z košíku jen 11 × 11 px a název produktu 19 až 21 px na výšku.
+   Klikací plocha křížku je teď 32 × 32 px (ikona zůstává na stejném místě díky zápornému okraji), název má aspoň 24 px. */
+@media (min-width:901px){
+    html body .shopping-cart-page table.cart td.remove-from-cart button.remove-btn:not(#fw-x){width:32px !important;height:32px !important;min-width:32px !important;margin:-10.5px !important;background-position:center !important;background-repeat:no-repeat !important}
+    html body .shopping-cart-page table.cart td.product a.product-name:not(#fw-x){min-height:24px !important}
+    html body .shopping-cart-page .totals .terms-of-service:not(#fw-x){padding-left:4px !important;padding-right:4px !important}
+}
+
+/* 1.0.118: pokladna podle testu MobilXone na 32 zařízeních.
+   Souhrn objednávky do 900 px: cena za kus a celková cena se nevešly vedle sebe, „Ušetřili jste“
+   přesahovalo kartu až o 42 px. Celková cena se slevou má teď vlastní řádek zarovnaný doprava. */
+@media (max-width:900px){
+    html body .opc table.cart tr:not(#fw-x){grid-template-columns:56px max-content minmax(0,1fr) !important;grid-template-areas:"pic name name" "pic qty price" "pic total total" !important}
+    html body .opc table.cart td.unit-price:not(#fw-x){text-align:left !important;white-space:nowrap !important}
+    html body .opc table.cart td.quantity:not(#fw-x){white-space:nowrap !important;text-align:left !important;min-width:0 !important;width:auto !important}
+    html body .opc table.cart td.quantity *:not(#fw-x){min-width:0 !important;width:auto !important}
+    html body .opc table.cart td.subtotal:not(#fw-x){text-align:right !important;min-width:0 !important;white-space:normal !important}
+    html body .opc table.cart td.subtotal .discount:not(#fw-x){white-space:normal !important;text-align:right !important}
+    /* název aktivního kroku pod číslem: u prvního kroku od levého okraje, u posledního od pravého,
+       a nesmí být omezený šířkou sloupce kroku (na 320 px přesahoval o 24 px) */
+    html body .opc > .tab-section.active > .step-title .title:not(#fw-x){max-width:none !important;width:max-content !important}
+    html body .opc > #opc-billing.active > .step-title .title:not(#fw-x),
+    html body .opc > #opc-shipping_method.active > .step-title .title:not(#fw-x){left:0 !important;right:auto !important;transform:none !important;text-align:left !important}
+    html body .opc > #opc-confirm_order.active > .step-title .title:not(#fw-x){left:auto !important;right:0 !important;transform:none !important;text-align:right !important}
+}
+/* Souhrn: „Způsob dodání:“ se lepil na hodnotu („Výdejní místo: …“) a zalomená hodnota překrývala popisek.
+   Hodnota se teď zalomí celá na další řádek. */
+html body .opc .order-review-data .info-list li.shipping-method:not(#fw-x),
+html body .opc .order-review-data .info-list li.payment-method:not(#fw-x){display:flex !important;flex-wrap:wrap !important;column-gap:.35em !important}
+/* Hlavička tabulky v souhrnu na PC měla 11 px. */
+html body .opc table.cart th:not(#fw-x){font-size:12px !important}
+/* Dotykové plochy aspoň 24 px: „Fakturační adresa se liší“, výběr platby, PV body. Dlouhý popis platby se zalomí. */
+html body .opc #fm-billing-differs:not(#fw-x){width:24px !important;height:24px !important;min-width:24px !important}
+html body .opc .fm-billing-differs label:not(#fw-x),
+html body .opc .use-reward-points label:not(#fw-x),
+html body .opc .payment-method .payment-details label:not(#fw-x){min-height:24px !important;display:inline-flex !important;align-items:center !important}
+html body .opc .section.payment-method input[type="radio"]:not(#fw-x){width:24px !important;height:24px !important;min-width:24px !important}
+html body .opc .payment-method .payment-details:not(#fw-x),
+html body .opc .payment-method .payment-details *:not(#fw-x){min-width:0;overflow-wrap:anywhere}
+/* Popisky polí v pokladně měly 16 px na výšku (pod 24 px). Přidaná výška jde z okrajů, rozložení zůstává stejné. */
+html body .opc .edit-address .inputs > label:not(#fw-x){padding-top:4px !important;padding-bottom:4px !important;margin-top:-4px !important;margin-bottom:2px !important}
+html body .opc .select-billing-address > label:not(#fw-x),
+html body .opc .select-shipping-address > label:not(#fw-x){padding-top:4px !important;padding-bottom:4px !important;margin-top:-4px !important;margin-bottom:4px !important}
+
+/* 1.0.119: tlačítko Přihlásit během odesílání (formulář je zamčený proti druhému odeslání) */
+html body .login-page .returning-wrapper .login-button.fw-odesilam:not(#fw-x){opacity:.6 !important;cursor:progress !important}
+
+/* 1.0.120: značka v popisu produktu, která vypne cenu za dávku; sama se nezobrazuje */
+.fw-bez-ceny-za-davku { display: none !important; }
+
+/* Řazení a počet produktů na telefonu (do 600 px): dřív tři řádky přes celou
+   šířku, pole „Zobrazit“ s číslem 12 bylo široké jako řazení a popisky
+   nebyly zarovnané. Teď mřížka: popisky v jednom sloupci, řazení přes zbytek
+   šířky, počet produktů jen tak široký jako nejdelší číslo a vedle něj
+   přepínač zobrazení. Popisky jsou ve svém sloupci vystředěné. */
+@media (max-width: 600px){
+    html body .product-selectors{
+        display: grid !important;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 12px;
+        row-gap: 12px;
+        padding: 14px 16px !important;
+    }
+    html body .product-selectors > .product-sorting,
+    html body .product-selectors > .product-page-size{ display: contents !important; }
+    html body .product-selectors .product-sorting > span,
+    html body .product-selectors .product-page-size > span{
+        grid-column: 1;
+        justify-self: center;
+        margin: 0 !important;
+        text-align: center !important;
+        white-space: nowrap;
+    }
+    html body .product-selectors .product-sorting > select#products-orderby{
+        grid-column: 2 / -1;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+    html body .product-selectors .product-page-size > select#products-pagesize{
+        grid-column: 2;
+        justify-self: start;
+        width: auto !important;
+        min-width: 68px !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 34px 0 14px !important;
+        background-position: calc(100% - 12px) 50% !important;
+    }
+    html body .product-selectors > .product-viewmode{
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        margin: 0 !important;
+    }
+    html body .product-selectors:not(:has(.product-page-size)) > .product-viewmode{ grid-column: 1 / -1; }
+}
+@media (max-width: 374px){
+    html body .product-selectors{ column-gap: 8px; padding: 12px !important; }
+    html body .product-selectors .product-viewmode a.viewmode-icon{ width: 34px !important; }
+}
+@media (max-width: 340px){
+    html body .product-selectors .product-sorting > span,
+    html body .product-selectors .product-page-size > span{ white-space: normal; max-width: 92px; line-height: 1.25; }
+    html body .product-selectors .product-page-size > select#products-pagesize{
+        min-width: 60px !important;
+        padding: 0 28px 0 12px !important;
+        background-position: calc(100% - 10px) 50% !important;
+    }
+}
+
+
+/* 1.0.127: názvy produktů všude stejným písmem jako na kartách (Inter tučně, na přání uživatele):
+   nadpis na detailu produktu a lepicí lišta (dřív DM Serif Display z 1.150.0). Ruské názvy Inter umí. */
+html body .product-details-page .product-name h1:not(#fw-x):not(#fw-y),
+html body .fm-sticky-cta-title:not(#fw-x):not(#fw-y){
+    font-family: Inter, system-ui, sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em !important;
+    font-style: normal !important;
+}
+
+/* 1.0.125: karty „Co najdete v každé kapsli/dávce“ na detailu produktu vystředěné (nadpis i popisek) */
+html body .product-details-page .fw-slozky figcaption:not(#fw-x){ text-align: center !important; align-items: center; }
+
+/* 1.0.126: náhledy produktů v košíku, mini košíku a souhrnu objednávky v pokladně zaoblené 12 px.
+   Na PC dřív zaobloval jen obal td, buňka tabulky obrázek neořízla a rohy zůstaly ostré. */
+html body table.cart td.product-picture:not(#fw-x),
+html body table.cart td.product-picture a:not(#fw-x),
+html body table.cart td.product-picture img:not(#fw-x),
+html body .mini-shopping-cart .picture a:not(#fw-x),
+html body .mini-shopping-cart .picture img:not(#fw-x),
+html body .fm-mini-cart .picture a:not(#fw-x),
+html body .fm-mini-cart .picture img:not(#fw-x){
+    border-radius: 12px !important;
+}
+html body table.cart td.product-picture a:not(#fw-x),
+html body .mini-shopping-cart .picture a:not(#fw-x),
+html body .fm-mini-cart .picture a:not(#fw-x){
+    display: block;
+    overflow: hidden !important;
+}
+
+/* 1.0.127: všude jedno písmo Inter (na přání uživatele, podle karet produktů na betě).
+   Nadpisy z pluginů s vlastním vloženým stylem (karusel akcí, vstupenky) přebíjí tady. */
+html body .fm-deals__title:not(#fw-x),
+html body .fm-bento__vse-nadpis:not(#fw-x),
+html body .fm-head h1:not(#fw-x){font-family:Inter,system-ui,sans-serif !important;font-style:normal !important}
+/* Texty z administrace (např. HomepageText) s vloženým stylem Playfair nebo DM Serif */
+html body [style*="Playfair"],
+html body [style*="DM Serif"]{font-family:Inter,system-ui,sans-serif !important}
+
+/* 1.0.128: karty „Co najdete v každé…“ jsou vždy tři, proto tři stejné sloupce přes celou šířku
+   (dřív mřížka na 4 sloupce a vpravo zůstávalo prázdné místo). Na užší obrazovce karty pod sebou
+   s omezenou šířkou na střed, na telefonu přes celou šířku. */
+html body .product-details-page .fw-slozky__mrizka:not(#fw-x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media (max-width:900px){
+    html body .product-details-page .fw-slozky__mrizka:not(#fw-x){grid-template-columns:minmax(0,560px);justify-content:center;gap:16px}
+}
+
+/* 1.0.129: velká kontrola vzhledu na telefonech a tabletech (MobilXone) */
+/* Drobečková navigace: stejné mezery kolem lomítek, zalomený řádek začíná pod prvním */
+html body .breadcrumb li:not(#fw-x) > span:not(.delimiter),
+html body .breadcrumb li:not(#fw-x) a,
+html body .breadcrumb li:not(#fw-x) a span,
+html body .breadcrumb li:not(#fw-x) .current-item{margin-left:0 !important;margin-right:0 !important}
+html body .breadcrumb li:not(#fw-x) .delimiter{margin:0 8px !important}
+@media (max-width:1024px){
+    html body .breadcrumb:not(#fw-x){padding-left:16px !important;padding-right:16px !important}
+    html.html-product-details-page body .breadcrumb:not(#fw-x){padding-left:24px !important;padding-right:24px !important}
+    html body .breadcrumb li:not(#fw-x) :is(a,span,strong){line-height:26px !important}
+    /* Volné místo pod obsahem před patičkou */
+    html body .master-wrapper-content .center-1:not(#fw-x),
+    html body .master-wrapper-content:not(#fw-x){margin-bottom:24px !important}
+    html body .master-wrapper-content .center-1:not(#fw-x){margin-bottom:0 !important}
+    html body .shopping-cart-page:not(#fw-x){padding-bottom:16px !important}
+}
+/* Karta produktu ve výpisu: bez osamocené zelené čárky pod tlačítkem */
+html body .product-item .details:not(#fw-x)::after{display:none !important}
+/* Boční bloky pod výpisem: na tabletu přes celou šířku, nadpis ukazuje, že se dá rozbalit */
+@media (max-width:1000px){
+    html body .side-2 > .block:not(#fw-x){max-width:none !important;width:auto !important}
+    html body .side-2 > .block:not(.product-filters):not(#fw-x) > .title{position:relative;cursor:pointer;margin:0 !important;padding:0 28px 0 0 !important;border-bottom:0 !important}
+    html body .side-2 > .block:not(.product-filters):not(#fw-x) > .title::after{content:"" !important;display:block !important;position:absolute;right:6px;top:4px;left:auto;width:8px;height:8px;border:solid #001b54;border-width:0 2px 2px 0;background:none;transform:rotate(45deg)}
+    html body .side-2 > .block:not(.product-filters):not(#fw-x) > .listbox{margin-top:12px}
+}
+/* Řazení výpisu: přepínač zobrazení na jednom řádku s počtem, popisky vlevo */
+@media (min-width:641px) and (max-width:1000px){
+    html body .product-selectors:not(#fw-x){flex-wrap:nowrap !important;gap:16px !important}
+    html body .product-selectors:not(#fw-x)::before,
+    html body .product-selectors:not(#fw-x)::after{display:none !important}
+    html body .product-selectors .product-viewmode:not(#fw-x){margin:0 0 0 auto !important;flex:0 0 auto !important}
+    html body .product-selectors .product-page-size:not(#fw-x) > span:last-child{display:none !important}
+    html body .product-selectors select#products-orderby{min-width:0 !important}
+}
+@media (max-width:640px){
+    html body .product-selectors :is(.product-sorting,.product-page-size):not(#fw-x) > span{text-align:left !important;justify-self:start !important}
+    html body .page-title:not(#fw-x):has(+ .page-body .product-selectors){padding-left:0 !important;padding-right:0 !important}
+}
+/* Úvod: karty na nejužších telefonech, hlavní dlaždice a odkaz „Zobrazit všechny“ */
+@media (max-width:340px){
+    html body .home-page .fm-bestsellers-swiper .swiper-slide .item-box .prices .old-price:not(#fw-x){font-size:11.5px !important}
+}
+@media (min-width:641px) and (max-width:1024px){
+    html body .fm-bento__tile--hlavni .product-title a:not(#fw-x){font-size:22px !important;line-height:1.2 !important;overflow-wrap:normal !important;word-break:normal !important}
+}
+html body .fm-bento__vse-text:not(#fw-x){align-items:flex-start !important;text-align:left !important}
+/* Detail produktu: dárek s ikonou u textu na středu, popis bez dvojité mezery, sdílení v jednom řádku */
+@media (max-width:1024px){
+    html body .product-details-page .overview > .fm-gift-banner.fw-darek:not(.fw-darek--pruh):not(#fw-x) .fm-gift-banner-inner{justify-content:center !important}
+    html body .product-details-page .overview > .fm-gift-banner.fw-darek:not(.fw-darek--pruh):not(#fw-x) .fm-gift-banner-callout{flex:0 1 auto !important;width:auto !important;text-align:left !important}
+    html body .product-details-page .overview > .fm-gift-banner.fw-darek:not(.fw-darek--pruh):not(#fw-x) .fm-gift-name-row{display:inline-block !important;text-align:left !important}
+    html body .product-details-page .fm-accordion-content > .full-description:not(#fw-x){margin-top:0 !important}
+}
+@media (max-width:420px){
+    html body .product-details-page .fw-sdilet:not(#fw-x):not(#fw-y){gap:12px 7px}
+}
+/* Košík: mezery, tlačítko na jeden řádek, kroky akce na střed, souhrn zarovnaný k okrajům */
+@media (max-width:768px){
+    html body .shopping-cart-page table.cart tbody tr:not(#fw-x){margin-top:12px !important}
+    html body .shopping-cart-page .continue-shopping-button:not(#fw-x){font-size:14.5px !important;letter-spacing:0 !important;padding:13px 14px !important}
+    html body .shopping-cart-page .tpo-widget .tpo-steps:not(#fw-x){justify-content:center !important}
+    html body .shopping-cart-page .totals .terms-of-service:not(#fw-x){padding-left:0 !important;padding-right:0 !important}
+    html body .shopping-cart-page .totals .terms-of-service:not(#fw-x) #read-terms{margin-left:0 !important;padding-left:0 !important}
+    html body .shopping-cart-page .fm-gift-timeline .fm-gift-cp .fm-gift-cp-amount:not(#fw-x){font-size:12px !important}
+}
+html body .shopping-cart-page .fm-coupon-details summary:not(#fw-x)::before{transform:none !important}
+html body .shopping-cart-page .totals tr.order-total:not(#fw-x){border-top:1px solid #e5dfcf !important}
+html body .shopping-cart-page .totals tr.order-total:not(#fw-x) > td{border-top:0 !important}
+html body .shopping-cart-page .totals tr.shipping-cost:not(#fw-x) > .cart-total-left{flex:0 0 auto !important;width:auto !important;min-width:0 !important}
+html body .shopping-cart-page .totals tr.shipping-cost:not(#fw-x) > .cart-total-right{flex:0 1 auto !important;width:auto !important;min-width:0 !important;margin-left:auto !important;text-align:right !important}
+html body .shopping-cart-page .totals tr.shipping-cost:not(#fw-x) > .cart-total-right span{font-size:13px !important;letter-spacing:0 !important}
+@media (min-width:641px) and (max-width:1199px){
+    html body .home-page .fw-obl .fm-bestsellers-swiper:not(#fw-x){width:auto !important;margin:0 16px !important}
+}
+@media (max-width:1024px){
+    html body .master-wrapper-content .master-column-wrapper:not(#fw-x){margin-bottom:0 !important}
+    html body .category-page .product-grid:not(#fw-x){margin-bottom:8px !important}
+    /* Řádky s ikonou: text začíná hned vedle ikony, ne na středu zbylého místa */
+    html body .product-details-page .overview > .fm-gift-banner.fw-darek:not(.fw-darek--pruh):not(#fw-x) .fm-gift-banner-inner{flex-wrap:nowrap !important;gap:10px !important}
+    html body .product-details-page .overview > .fm-gift-banner.fw-darek:not(.fw-darek--pruh):not(#fw-x) .fm-gift-banner-callout{min-width:0 !important}
+    html body .product-details-page .overview .fw-autor:not(#fw-x),
+    html body .product-details-page .overview > .tpo-widget .tpo-text:not(#fw-x) > span:last-child,
+    html body .shopping-cart-page .tpo-widget .tpo-text:not(#fw-x) > span:last-child,
+    html body .shopping-cart-page .fsp-widget .fsp-text:not(#fw-x) > span:last-child{text-align:left !important}
+}
+html body .shopping-cart-page .totals tr.shipping-cost:not(#fw-x) > .cart-total-right{max-width:none !important}
+html body [id^="fw-home-banner"] .fw-items .fw-item{min-height:24px !important}
+html body .product-details-page .short-description .fw-claim:not(#fw-x){text-wrap:balance}
+@media (max-width:420px){
+    html body .product-details-page .fm-product-meta-line:not(#fw-x),
+    html body .product-details-page .fm-product-meta-line:not(#fw-x) *{letter-spacing:.06em !important}
+}
+@media (min-width:641px) and (max-width:760px){
+    html body .fm-blog__card .fm-blog__nazev:not(#fw-x){font-size:16px !important}
+}
+/* Šipky karuselu Oblíbené na tabletu ve výšce obrázků, ať nezakrývají štítky, a menší mezera pod ním */
+@media (min-width:641px) and (max-width:1199px){
+    html body .home-page .fw-obl > .fw-obl__sipka:not(#fw-x){margin-top:-180px !important}
+    html body .home-page .fw-obl .fm-bestsellers-swiper:not(#fw-x){padding-bottom:12px !important}
+}
+/* Blog: nadpis článku zarovnaný stejně jako datum a text, odkaz s dostatečnou plochou pro prst */
+@media (max-width:1024px){
+    html body .blog-page .post .post-head:not(#fw-x),
+    html body .blog-page .post .post-head:not(#fw-x) *{text-align:left !important}
+    html body .blog-page .post .fm-post-more:not(#fw-x){min-height:28px !important;display:inline-flex !important;align-items:center !important}
+    /* Přihlášení: odkaz bez odsazení, menší prázdná místa, texty vlevo */
+    html body .login-page .inputs.reversed .forgot-password:not(#fw-x){margin-left:0 !important;padding-left:0 !important}
+    html body .login-page .inputs.reversed .forgot-password:not(#fw-x) a{display:inline-flex !important;align-items:center !important;min-height:28px !important;margin-left:0 !important;padding-left:0 !important}
+    html body .login-page .inputs.reversed label:not(#fw-x){min-height:24px !important;line-height:24px !important}
+    html body .login-page .new-wrapper .text:not(#fw-x),
+    html body .login-page .new-wrapper .text:not(#fw-x) *{text-align:left !important}
+}
+@media (max-width:1024px){
+    html body .login-page .returning-wrapper .inputs.reversed:not(#fw-x){margin-bottom:0 !important}
+    html body .login-page .returning-wrapper .buttons:not(#fw-x){margin-top:8px !important;padding:18px 0 6px !important}
+}
+
+/* 1.0.130: stejný text akce 3+1 od pluginu IT („AKCE 3 + 1 nejlevnější ZDARMA…“) skrytý i na detailu
+   produktu pod tlačítkem Koupit (v košíku a souhrnu je skrytý od 1.0.66) */
+html body .product-essential .add-to-cart > p:not([class]):has(> b):not(#fw-x){display:none !important}
+
+/* ===== 1.0.131: kontrola na počítači a ve 12 jazycích ===== */
+/* Zkratka doporučené ceny na kartách v jazyce stránky (stejná jako vysvětlivka v patičce) */
+html:lang(en) body .prices .price.old-price::before{content:"RRP " !important}
+html:lang(de) body .prices .price.old-price::before{content:"UVP " !important}
+html:lang(pl) body .prices .price.old-price::before{content:"SCD " !important}
+html:lang(ru) body .prices .price.old-price::before{content:"РРЦ " !important}
+html:lang(ro) body .prices .price.old-price::before{content:"PVR " !important}
+html:lang(fr) body .prices .price.old-price::before{content:"PVC " !important}
+html:lang(es) body .prices .price.old-price::before{content:"PVPR " !important}
+html:lang(hu) body .prices .price.old-price::before{content:"Ajánlott ár " !important}
+html:lang(it) body .prices .price.old-price::before{content:"Consigliato " !important}
+/* Košík: popisek se neláme uprostřed slova, dlouhý text dopravy se zalomí v pravém sloupci */
+html body .totals table.cart-total:not(#fw-x) td.cart-total-left{overflow-wrap:normal !important;word-break:normal !important;hyphens:none !important}
+html body .shopping-cart-page .totals table.cart-total:not(#fw-x) tr.shipping-cost > .cart-total-right{white-space:normal !important;text-wrap:balance}
+html body .shopping-cart-page .totals table.cart-total:not(#fw-x) tr.shipping-cost > .cart-total-right *{white-space:normal !important}
+@media (min-width:1025px){
+    html body .shopping-cart-page .totals table.cart-total:not(#fw-x) tr.shipping-cost > .cart-total-right{max-width:190px !important}
+}
+@media (min-width:1025px){
+    html body .shopping-cart-page .fm-coupon-details summary:not(#fw-x)::before{top:50% !important;margin-top:-9px !important;line-height:17px !important}
+}
+/* Dlouhé tlačítko na kartě (němčina) na jednom řádku */
+html:lang(de) body .fm-qty-buy-row .product-box-add-to-cart-button:not(#fw-x){padding-left:3px !important;padding-right:3px !important;letter-spacing:0 !important;font-size:11px !important;white-space:nowrap !important}
+/* Dlouhý název na úzké kartě nepřetéká, dlouhá německá slova se dělí spojovníkem (1.0.132: jen němčina, české názvy se nelámou) */
+html body .item-box .product-title a:not(#fw-x){overflow-wrap:break-word}
+html:lang(de) body .item-box .product-title a:not(#fw-x){hyphens:auto;hyphenate-limit-chars:14 5 5}
+/* Vyhledávání: názvy produktů stejně velké jako v kategorii */
+html body .search-page .product-grid .item-box .product-title a:not(#fw-x){font-size:16px !important;line-height:1.25 !important}
+/* Nadpisy stránek zarovnané s obsahem pod nimi */
+html body .search-page .page-title:not(#fw-x),
+html body .category-page .page-title:not(#fw-x),
+html body .blog-page .page-title:not(#fw-x){padding-left:0 !important;padding-right:0 !important}
+html body .blog-page .post .post-head:not(#fw-x) .post-title{padding-left:0 !important;padding-right:0 !important}
+html body .blogpost-page .tags:not(#fw-x) ul{gap:8px !important}
+html body .blogpost-page .tags:not(#fw-x) ul li{margin:0 !important}
+/* Registrace: sekce nepřečnívají přes kartu, popisek sponzora vlevo, dlouhý souhlas se zalomí */
+@media (min-width:1001px){
+    html body .registration-page form > .fieldset:not(.fm-sponsor-fieldset):not(#fw-x){margin-left:24px !important;margin-right:24px !important;border-radius:16px !important;padding-left:24px !important;padding-right:24px !important}
+}
+html body .registration-page .fieldset .form-fields:not(#fw-x){background:transparent !important}
+html body .registration-page .fm-sponsor-header:not(#fw-x){justify-content:flex-start !important}
+html body .registration-page .fm-sponsor-fieldset:not(#fw-x) input{text-align:left !important;padding-left:16px !important}
+html body .registration-page .fm-sponsor-fieldset:not(#fw-x) input::placeholder{text-align:left !important}
+html body .registration-page label[for="Newsletter"]:not(#fw-x){white-space:normal !important;flex:0 1 auto !important;min-width:0 !important;line-height:1.35 !important}
+/* Přihlášení na počítači: menší prázdná místa kolem tlačítka */
+@media (min-width:1025px){
+    html body .login-page .returning-wrapper .inputs.reversed:not(#fw-x){margin-bottom:0 !important}
+    html body .login-page .returning-wrapper .buttons:not(#fw-x){margin-top:16px !important;padding:22px 0 4px !important}
+}
+@media (max-width:480px){
+    html body .page-title h1:not(#fw-x){overflow-wrap:break-word;hyphens:auto}
+    html:lang(ru) body .login-page .page-title h1:not(#fw-x),
+    html:lang(ru) body .registration-page .page-title h1:not(#fw-x){font-size:26px !important}
+    /* Štítek balení nepřesahuje obrázek velké dlaždice */
+    html body .fm-bento__tile:first-child .fm-stitky--box:not(#fw-x){max-width:128px !important}
+    html body .fm-bento__tile:first-child .fm-stitek--vyhodne-baleni:not(#fw-x){white-space:normal !important;font-size:10px !important;line-height:1.15 !important;letter-spacing:0 !important;max-width:100% !important;box-sizing:border-box !important}
+}
+/* Naposledy navštívené: obrázek a název vedle sebe */
+html body .block-recently-viewed-products .listbox li:not(#fw-x){display:flex !important;align-items:center !important;gap:10px !important}
+/* Velké monitory: produkt se neroztahuje přes celou obrazovku */
+@media (min-width:1600px){
+    html body .product-details-page .product-essential:not(#fw-x),
+    html body .product-details-page .fw-slozky:not(#fw-x){max-width:1440px !important;margin-left:auto !important;margin-right:auto !important}
+}
 
 /* Tablety: mobilni hlavicka (vygenerovano pri sestaveni z pravidel pro max-width:760px) */
 @media (min-width:761px) and (max-width:1100px){

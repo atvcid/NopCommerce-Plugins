@@ -20,6 +20,22 @@
 @inject Nop.Core.Domain.Customers.RewardPointsSettings fwRewardPointsSettings
 @inject Nop.Services.Common.IGenericAttributeService fwGenericAttributeService
 @inject Nop.Services.Configuration.ISettingService fwSettingService
+@inject Nop.Services.Localization.ILocalizationService fwTxtLoc
+@inject Nop.Services.Localization.ILanguageService fwTxtJazyky
+@inject Nop.Core.IWorkContext fwTxtWork
+@{
+    // Texty šablony: textové zdroje Fermatigo.Theme.* (Jazyky → Textové zdroje). Bez překladu
+    // v jazyce stránky platí čeština (jazyk s LanguageCulture cs-*), bez obou název zdroje.
+    var fwTxtJazyk = await fwTxtWork.GetWorkingLanguageAsync();
+    var fwTxtCs = (await fwTxtJazyky.GetAllLanguagesAsync(true)).FirstOrDefault(l => (l.LanguageCulture ?? "").StartsWith("cs", System.StringComparison.OrdinalIgnoreCase));
+    async System.Threading.Tasks.Task<string> FwText(string klic)
+    {
+        var v = await fwTxtLoc.GetResourceAsync(klic, fwTxtJazyk.Id, false, "", true);
+        if (string.IsNullOrEmpty(v) && fwTxtCs != null && fwTxtCs.Id != fwTxtJazyk.Id)
+            v = await fwTxtLoc.GetResourceAsync(klic, fwTxtCs.Id, false, "", true);
+        return string.IsNullOrEmpty(v) ? klic : v;
+    }
+}
 
 @{
     // Plugin nemusi byt na teto instanci nainstalovany; pak jeho view komponenta
@@ -594,20 +610,32 @@
 @if (fwPvShow)
 {
     /* 1.0.74: nejdřív částka v měně zákazníka, PV body v závorce */
-    var fwPvTpl = "Zůstatek {0} ({1} PV). Na tuto objednávku můžete použít {2} ({3} PV).";
+    // texty karty PV: textové zdroje Fermatigo.Theme.* (data-fw-t nese klíč, skript pokladny text po změně překreslí)
+    var fwPvTpl = "Fermatigo.Theme.BalancePVCanUsePV";
+    var fwPvPoznKlic = fwPvOn ? "Fermatigo.Theme.DiscountDeductedSummaryPointsDeducted" : "Fermatigo.Theme.PointsDeductedFromAccountOnly";
+    var fwPvHodnoty = new[] { fwPvBalanceAmount, fwPvBalance.ToString(), fwPvAmount, fwPvToUse.ToString() };
+    var fwPvPopis = new System.Text.StringBuilder();
+    foreach (var fwCast in System.Text.RegularExpressions.Regex.Split(await FwText(fwPvTpl), "(\\{\\d\\})"))
+    {
+        var fwZn = System.Text.RegularExpressions.Regex.Match(fwCast, "^\\{(\\d)\\}$");
+        if (!fwZn.Success) { fwPvPopis.Append(System.Net.WebUtility.HtmlEncode(fwCast)); continue; }
+        var fwIdx = fwZn.Groups[1].Value[0] - '0';
+        var fwHod = System.Net.WebUtility.HtmlEncode(fwIdx < fwPvHodnoty.Length ? fwPvHodnoty[fwIdx] : fwCast);
+        fwPvPopis.Append(fwIdx == 0 || fwIdx == 2 ? "<strong class=\"fw-pv-castka\">" + fwHod + "</strong>" : fwHod);
+    }
     <div class="fw-pv@(fwPvOn ? " fw-pv--on" : "")" data-pv-on="@(fwPvOn ? "1" : "0")" data-fw-row="@fwPvRowHtml" data-pv-puvodni="@fwPvPuvodni" data-pv-celkem="@fwPvCelkem">
         <label class="fw-pv-hlava" for="UseRewardPointsCart">
             <span class="fw-pv-ikona" aria-hidden="true">PV</span>
             <span class="fw-pv-texty">
-                <span class="fw-pv-nadpis" data-fw-t="Zaplatit PV body">Zaplatit PV body</span>
-                <span class="fw-pv-popis" data-fw-t="@fwPvTpl" data-fw-a="@fwPvBalanceAmount|@fwPvBalance|@fwPvAmount|@fwPvToUse" data-fw-b="0,2">Zůstatek <strong class="fw-pv-castka">@fwPvBalanceAmount</strong> (@fwPvBalance PV). Na tuto objednávku můžete použít <strong class="fw-pv-castka">@fwPvAmount</strong> (@fwPvToUse PV).</span>
+                <span class="fw-pv-nadpis" data-fw-t="Fermatigo.Theme.PayPVPoints">@await FwText("Fermatigo.Theme.PayPVPoints")</span>
+                <span class="fw-pv-popis" data-fw-t="@fwPvTpl" data-fw-a="@fwPvBalanceAmount|@fwPvBalance|@fwPvAmount|@fwPvToUse" data-fw-b="0,2">@Html.Raw(fwPvPopis.ToString())</span>
             </span>
             <span class="fw-pv-prepinac">
                 <input type="checkbox" id="UseRewardPointsCart" value="true" @(fwPvOn ? "checked" : "") />
                 <span class="fw-pv-jezdec" aria-hidden="true"></span>
             </span>
         </label>
-        <p class="fw-pv-pozn" data-fw-t="@(fwPvOn ? "Sleva je odečtená v souhrnu. Body se z účtu odečtou až po dokončení objednávky." : "Body se z účtu odečtou až po dokončení objednávky.")">@(fwPvOn ? "Sleva je odečtená v souhrnu. Body se z účtu odečtou až po dokončení objednávky." : "Body se z účtu odečtou až po dokončení objednávky.")</p>
+        <p class="fw-pv-pozn" data-fw-t="@fwPvPoznKlic">@await FwText(fwPvPoznKlic)</p>
     </div>
 }
                     @if (Model.IsEditable)

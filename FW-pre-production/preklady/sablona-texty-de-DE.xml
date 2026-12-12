@@ -1,0 +1,735 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Language Name="Deutsch" SupportedVersion="4.80">
+  <LocaleResource Name="fermatigo.theme.myaccount">
+    <Value>Mein Konto</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.myorders">
+    <Value>Meine Bestellungen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addresses">
+    <Value>Adressen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepassword">
+    <Value>Passwort ändern</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logout">
+    <Value>Abmelden</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.login">
+    <Value>Anmelden</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.subscribeournewsletter">
+    <Value>Newsletter abonnieren</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.iagreereceivenewsspecial">
+    <Value>Ich stimme dem Erhalt von Neuigkeiten und Aktionen zu</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.createcustomeraccount">
+    <Value>Kundenkonto erstellen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.decrease">
+    <Value>Weniger</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.increase">
+    <Value>Mehr</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.calculatednextstep">
+    <Value>Wird im nächsten Schritt berechnet</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.securepayment">
+    <Value>Sichere Zahlung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.card">
+    <Value>Karte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.close">
+    <Value>Schließen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourrating">
+    <Value>Ihre Bewertung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.clickrate">
+    <Value>Zum Bewerten klicken</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.poor">
+    <Value>Schlecht</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.belowaverage">
+    <Value>Unterdurchschnittlich</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.good">
+    <Value>Gut</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.verygood">
+    <Value>Sehr gut</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.excellent">
+    <Value>Ausgezeichnet</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.registration">
+    <Value>Registrierung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.favorites">
+    <Value>Wunschliste</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.goeswellthisproduct">
+    <Value>Dazu empfehlen wir</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorid">
+    <Value>Sponsor-ID</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorsidnicknameoptional">
+    <Value>Geben Sie die ID oder den Spitznamen des Sponsors ein (optional)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ifsomeonerecommendedusplease">
+    <Value>Wenn Sie jemand empfohlen hat, geben Sie bitte dessen ID an.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.whatsponsor">
+    <Value>Was ist ein Sponsor</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sponsorpersonwhointroducedfermatigo">
+    <Value>Der Sponsor ist die Person, die Sie mit den Produkten von &lt;strong&gt;Fermatigo World&lt;/strong&gt; bekannt gemacht hat.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavediscountcode">
+    <Value>Ich habe einen Rabattcode</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ihavegiftcard">
+    <Value>Ich habe einen Geschenkgutschein</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.free">
+    <Value>Kostenlos</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.plusshipping">
+    <Value>+ Versand</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsvalue">
+    <Value>Wert der PV-Punkte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logregister">
+    <Value>Melden Sie sich an oder registrieren Sie sich</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loginregistration">
+    <Value>Anmeldung und Registrierung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.logemailpasswordenteredwhen">
+    <Value>Melden Sie sich mit der E-Mail-Adresse und dem Passwort an, die Sie bei der Registrierung angegeben haben. Sie haben noch kein Konto? Registrieren Sie sich, das dauert nur einen Moment.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.onlyregisteredcustomerscanshop">
+    <Value>Im Fermatigo World Shop können nur registrierte Kunden einkaufen. Mit einer Registrierung können Sie:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buybetterprices">
+    <Value>zu günstigen Preisen einkaufen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.takeadvantagevariousdiscountsoffers">
+    <Value>verschiedene Rabatte und Angebote nutzen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.trackstatushistoryorders">
+    <Value>den Status und Verlauf Ihrer Bestellungen verfolgen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canchangepersonaldetailsaddresses">
+    <Value>Ihre persönlichen Daten, Adressen und Ihr Passwort können Sie jederzeit ändern unter</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.redeemedpvpoints">
+    <Value>Eingelöste PV-Punkte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppoint">
+    <Value>Abholstelle</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discount3plus1">
+    <Value>Rabatt 3+1</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.orderpvpoints">
+    <Value>PV-Punkte der Bestellung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.playvideo">
+    <Value>Video abspielen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pause">
+    <Value>Pausieren</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.play">
+    <Value>Abspielen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.unmute">
+    <Value>Ton einschalten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.mute">
+    <Value>Stummschalten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.replay">
+    <Value>Erneut abspielen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.seek">
+    <Value>Position</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryaddress">
+    <Value>Lieferadresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddress">
+    <Value>Rechnungsadresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectaddressfromaddressbook">
+    <Value>Wählen Sie eine Adresse aus dem Adressbuch oder geben Sie eine neue ein.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.selectbillingaddressfromaddress">
+    <Value>Wählen Sie eine Rechnungsadresse aus dem Adressbuch oder geben Sie eine neue ein.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.billingaddressdifferentfromdelivery">
+    <Value>Die Rechnungsadresse weicht von der Lieferadresse ab</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.search">
+    <Value>Suchen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.browse">
+    <Value>Ansehen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.offer3plus1">
+    <Value>Aktion 3+1: günstigstes Stück gratis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliver8countries">
+    <Value>Wir liefern in 8 Länder</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returns14days">
+    <Value>Rückgabe innerhalb von 14 Tagen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.madeczechrepublic">
+    <Value>Hergestellt in Tschechien</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.benefitsshoppingus">
+    <Value>Vorteile beim Einkauf</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fullingredientslist">
+    <Value>Alle Zutaten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.servingsperpack">
+    <Value>Portionen pro Packung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.perserving">
+    <Value>pro Portion</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery13workingdays">
+    <Value>Lieferung in 1–3 Werktagen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.delivery35workingdays">
+    <Value>Lieferung in 3–5 Werktagen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14days">
+    <Value>14 Tage Rückgaberecht</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliveryreturns">
+    <Value>Lieferung und Rückgabe</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnswithin14dayswithout">
+    <Value>Rückgabe innerhalb von 14 Tagen ohne Angabe von Gründen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommendedretailpricerrp">
+    <Value>Unverbindliche Preisempfehlung (UVP):</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.yourprice">
+    <Value>Ihr Preis:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.rrprecommendedretailpriceset">
+    <Value>UVP ist die unverbindliche Preisempfehlung der Fermatigo World s.r.o.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.previous">
+    <Value>Zurück</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.next">
+    <Value>Weiter</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.chooseaccordingneeds">
+    <Value>Wählen Sie nach Bedarf</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readarticle">
+    <Value>Artikel lesen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fromourblog">
+    <Value>Aus unserem Blog</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.allarticles">
+    <Value>Alle Artikel</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readthearticle">
+    <Value>Artikel lesen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftremaining">
+    <Value>Noch {0} bis zum Geschenk {1}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.haveunlockedtopgift">
+    <Value>Sie haben die höchste Geschenkstufe erreicht: {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.addproductsgetfirstfree">
+    <Value>Legen Sie Produkte in den Warenkorb und sichern Sie sich Ihr erstes Geschenk.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.getgift">
+    <Value>Geschenk sichern</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.customerschoosetheseproductsmost">
+    <Value>Diese Produkte wählen Kunden am häufigsten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.productdescription">
+    <Value>Produktbeschreibung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.howuse">
+    <Value>Anwendung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ingredients">
+    <Value>Zusammensetzung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.ordersummary">
+    <Value>Bestellübersicht</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharelabel">
+    <Value>Teilen:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharefacebook">
+    <Value>Auf Facebook teilen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.sharextwitter">
+    <Value>Auf X (Twitter) teilen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareviaemail">
+    <Value>Per E-Mail teilen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.enterdistributorid">
+    <Value>Geben Sie Ihre Vertriebspartner-ID ein</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedshare">
+    <Value>Nach dem Ausfüllen wird Ihre ID zu den Links zum Teilen hinzugefügt.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.qrcodelink">
+    <Value>QR-Code mit Ihrem Link</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.oncefilledidaddedlink">
+    <Value>Nach dem Ausfüllen wird Ihre ID zum Link hinzugefügt und der QR-Code neu erstellt.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.scanphonedownloadpasslink">
+    <Value>Mit dem Handy scannen oder herunterladen und weitergeben. Der Link enthält Ihre ID.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.downloadqrcode">
+    <Value>QR-Code herunterladen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.confirmid">
+    <Value>ID bestätigen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.distributoridaddedsharedlink">
+    <Value>Ihre Vertriebspartner-ID, wird dem geteilten Link hinzugefügt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.copylink">
+    <Value>Link kopieren</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shareproduct">
+    <Value>Produkt teilen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.linkcopiedclipboard">
+    <Value>Link in die Zwischenablage kopiert</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showpassword">
+    <Value>Passwort anzeigen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.hidepassword">
+    <Value>Passwort verbergen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pointsdeductedfromaccountonly">
+    <Value>Die Punkte werden erst nach Abschluss der Bestellung von Ihrem Konto abgezogen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.paypvpoints">
+    <Value>Mit PV-Punkten bezahlen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.balancepvcanusepv">
+    <Value>Guthaben {0} ({1} PV). Für diese Bestellung können Sie {2} ({3} PV) verwenden.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountdeductedsummarypointsdeducted">
+    <Value>Der Rabatt ist in der Übersicht abgezogen. Die Punkte werden erst nach Abschluss der Bestellung von Ihrem Konto abgezogen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.thankreview">
+    <Value>Vielen Dank für Ihre Bewertung!</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.reallyappreciatesharingexperiencereview">
+    <Value>Wir schätzen es sehr, dass Sie Ihre Erfahrung mit uns teilen. Ihre Bewertung hilft anderen bei der Auswahl.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.continueshopping">
+    <Value>Weiter einkaufen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.fermatigoworldteam">
+    <Value>und das Team von Fermatigo World</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showmorereviews">
+    <Value>Weitere Bewertungen anzeigen ({0})</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.readmore">
+    <Value>Weiterlesen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.showless">
+    <Value>Weniger anzeigen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discountproducts">
+    <Value>Rabatt auf Produkte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.code">
+    <Value>Code</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.deliverytoaddress">
+    <Value>Lieferung an Ihre Adresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pickuppointparcellocker">
+    <Value>Abholstelle oder Paketbox</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.recommended">
+    <Value>Empfohlen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glshomedelivery">
+    <Value>GLS - An die Adresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.data.glspickuppoints">
+    <Value>GLS - Paketshops inkl. Paketstationen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleaving">
+    <Value>Von Ihrem Konto werden {0} PV abgezogen, nach der Bestellung bleiben Ihnen {1} PV.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvdeductedfromaccountleavingamount">
+    <Value>Von Ihrem Konto werden {0} ({1} PV) abgezogen, nach der Bestellung bleiben Ihnen {2} ({3} PV).</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.entersponsorid">
+    <Value>Sponsor-ID eingeben</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.signin">
+    <Value>Anmelden</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.startshopping">
+    <Value>Jetzt einkaufen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.contactus">
+    <Value>Schreiben Sie uns</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.canstartshoppingnowlog">
+    <Value>Sie können jetzt einkaufen. Melden Sie sich mit der E-Mail-Adresse und dem Passwort an, die Sie bei der Registrierung angegeben haben, und wählen Sie aus unserem Angebot.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.activationlinkinvalidhasalready">
+    <Value>Der Aktivierungslink ist ungültig oder wurde bereits verwendet. Versuchen Sie, sich anzumelden, und schreiben Sie uns, falls es nicht klappt.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.changepickuppoint">
+    <Value>Abholstelle ändern</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.choosepickuppoint">
+    <Value>Abholstelle wählen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.lasttimechose">
+    <Value>Zuletzt gewählt: {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletbalance">
+    <Value>Guthaben</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointshistory">
+    <Value>PV-Punkteverlauf</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.pvpointsunit">
+    <Value>PV-Punkte</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.loading">
+    <Value>Wird geladen…</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailedlogin">
+    <Value>Das Guthaben konnte nicht geladen werden. Bitte melden Sie sich erneut an.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.walletloadfailed">
+    <Value>Das Guthaben konnte nicht geladen werden.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.totaldiscount">
+    <Value>Rabatt gesamt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.change">
+    <Value>Ändern</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.partnerzone">
+    <Value>Partnerbereich</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.menu">
+    <Value>Menü</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.giftbadge">
+    <Value>GESCHENK</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.freeitemscheapest">
+    <Value>{0} Stk. gratis (das günstigste)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfieldbeforebuy">
+    <Value>Füllen Sie das Feld „{0}“ aus, dann können Sie das Produkt kaufen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.requiredfielddone">
+    <Value>Fertig, Sie können das Produkt jetzt kaufen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.wedeliverto">
+    <Value>Wir liefern nach</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.cz">
+    <Value>Tschechien</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.sk">
+    <Value>Slowakei</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.at">
+    <Value>Österreich</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.de">
+    <Value>Deutschland</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.pl">
+    <Value>Polen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.lt">
+    <Value>Litauen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.it">
+    <Value>Italien</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.footer.country.ro">
+    <Value>Rumänien</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytitle">
+    <Value>Sie haben noch keine Rücksendeanfragen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.returnrequests.emptytext">
+    <Value>Eine Rücksendung beantragen Sie in den Bestelldetails.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.blog">
+    <Value>Blog</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buyingascompany">
+    <Value>Ich kaufe als Unternehmen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.vatnumberhint">
+    <Value>(USt-IdNr., VAT number)</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.buy">
+    <Value>Kaufen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.explore">
+    <Value>Entdecken</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.discoverfermea">
+    <Value>FERMEA entdecken</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.newslettersubscribefailed">
+    <Value>Die Anmeldung ist fehlgeschlagen.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.ingredients">
+    <Value>zusammensetzung|inhaltsstoffe|zutaten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manual">
+    <Value>handbuch</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.warnings">
+    <Value>hinweis|warnhinweis</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.storage">
+    <Value>lagerung|aufbewahrung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.manufacturer">
+    <Value>hersteller|vertrieb</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.dosage">
+    <Value>dosierung|verzehr</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.producttype">
+    <Value>nahrungsergänzungsmittel|kosmetisches mittel</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.developedby">
+    <Value>entwickelt von</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.netcontent">
+    <Value>nettofüllmenge|füllmenge</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perserving">
+    <Value>portion</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.packcount">
+    <Value>Kapseln|Tabletten|Brausetabletten</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.perpiece">
+    <Value>1 Kapsel|1 Tablette</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.pickuppoint">
+    <Value>abholstelle|abholpunkt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.legacypickup">
+    <Value>Abholung in</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.recommended">
+    <Value>empfohlen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.companyid">
+    <Value>Firmennummer</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.match.vatid">
+    <Value>Steuernummer</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.youradvisor">
+    <Value>Ihr Berater bei Fermatigo World:</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.invalidsponsorid">
+    <Value>Diese Sponsor-ID gibt es nicht. Bitte prüfen Sie sie.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.link">
+    <Value>Versand</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.title">
+    <Value>Versand und Preise</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.intro">
+    <Value>Wählen Sie das Lieferland. Die Versandart wählen Sie an der Kasse.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.country">
+    <Value>Lieferland</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.freefrom">
+    <Value>kostenlos ab {0}</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.gls">
+    <Value>GLS, Lieferung an die Adresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.glsps">
+    <Value>GLS, Paketshops und Paketstationen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.packeta">
+    <Value>Packeta, Abholstellen und Paketboxen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.shipping.method.dpd">
+    <Value>DPD, Lieferung an die Adresse</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.link">
+    <Value>Häufig gestellte Fragen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.title">
+    <Value>Häufig gestellte Fragen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.more">
+    <Value>Keine Antwort gefunden? Schreiben Sie uns an &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.order">
+    <Value>Bestellung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.shipping">
+    <Value>Versand und Lieferung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.payment">
+    <Value>Zahlung</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.discounts">
+    <Value>Rabatte und Aktionen</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.returns">
+    <Value>Reklamation und Rückgabe</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.group.contact">
+    <Value>Kontakt</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q01">
+    <Value>Wie kann ich bei Ihnen einkaufen?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a01">
+    <Value>&lt;p&gt;Am günstigsten kaufen Sie als registrierter Kunde ein. Bei der Registrierung geben Sie die Sponsor-ID ein, also die ID der Person, die Ihnen unsere Produkte empfohlen hat. Mit Ihrem Kundenkonto kaufen Sie dann zu Mitgliederpreisen und können attraktive Aktionen nutzen, zum Beispiel 3+1 gratis.&lt;/p&gt;&lt;p&gt;Sie haben keine Sponsor-ID? Schreiben Sie uns an &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; oder rufen Sie uns an unter &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q02">
+    <Value>Kann ich meine Bestellung nach dem Absenden noch ändern oder stornieren?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a02">
+    <Value>&lt;p&gt;Eine bereits bearbeitete Bestellung kann nicht mehr geändert werden. Wurde sie noch nicht versandt, können wir sie auf Ihren Wunsch stornieren. Wenden Sie sich bitte so schnell wie möglich an unseren Kundenservice unter &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q03">
+    <Value>Was tun, wenn keine Bestätigungs-E-Mail angekommen ist?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a03">
+    <Value>&lt;p&gt;Sehen Sie bitte im Ordner Spam, Massenmails oder Werbung nach. Wenn die Bestätigung dort nicht ist, schreiben Sie uns an &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;. Wir prüfen Ihre Bestellung und senden Ihnen die Bestätigung erneut zu.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q04">
+    <Value>Kann ich als Firma einkaufen (mit Firmen- und USt-IdNr.)?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a04">
+    <Value>&lt;p&gt;Ja. Sie können als Verbraucher und auch als Unternehmer oder Firma einkaufen. Geben Sie einfach Ihre Firmen- und USt-IdNr. an, dann stellen wir die Rechnung auf Ihre Firmendaten aus.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q05">
+    <Value>Welche Versandarten gibt es und was kosten sie?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a05">
+    <Value>&lt;p&gt;Wir liefern per Kurier an Ihre Adresse (GLS, DPD) sowie an Abholstellen und Paketboxen (GLS, Packeta). Die Versandkosten für jedes Land finden Sie in der Übersicht &lt;a href="#fw-doprava" data-fw-doprava&gt;Versand und Preise&lt;/a&gt;. Den genauen Preis sehen Sie außerdem im Warenkorb, nachdem Sie die Lieferadresse eingegeben haben.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q06">
+    <Value>Ab welchem Betrag ist der Versand kostenlos?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a06">
+    <Value>&lt;p&gt;Die Grenze für kostenlosen Versand hängt vom Land und von der Versandart ab. Für jedes Land finden Sie sie in der Übersicht &lt;a href="#fw-doprava" data-fw-doprava&gt;Versand und Preise&lt;/a&gt;.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q07">
+    <Value>Wie lange dauert die Lieferung?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a07">
+    <Value>&lt;p&gt;Wir versenden die Ware spätestens innerhalb von 7 Werktagen nach der Bestellung. Bei Kundinnen und Kunden in Tschechien kommt das Paket in der Regel am dritten Werktag nach der Bestellung an (ausgenommen Wochenenden und Feiertage).&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q08">
+    <Value>Liefern Sie auch in die Slowakei und in andere Länder?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a08">
+    <Value>&lt;p&gt;Ja. Neben Tschechien liefern wir in die Slowakei sowie nach Polen, Deutschland, Österreich, Italien, Litauen und Rumänien.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q09">
+    <Value>Wie erfahre ich, wo meine Sendung ist?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a09">
+    <Value>&lt;p&gt;Nach dem Versand Ihrer Bestellung schickt Ihnen der Paketdienst eine Nachricht mit einem Link, über den Sie Ihre Sendung laufend verfolgen können.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q10">
+    <Value>Welche Zahlungsmethoden akzeptieren Sie?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a10">
+    <Value>&lt;p&gt;Zahlungen wickeln wir über die Zahlungsgateways Comgate und Stripe ab. Sie können bezahlen:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;per Zahlungskarte,&lt;/li&gt;&lt;li&gt;per Banküberweisung,&lt;/li&gt;&lt;li&gt;per QR-Zahlung,&lt;/li&gt;&lt;li&gt;über Google Pay,&lt;/li&gt;&lt;li&gt;über Apple Pay.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q11">
+    <Value>Kann ich per Nachnahme bezahlen?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a11">
+    <Value>&lt;p&gt;Zahlung per Nachnahme bieten wir derzeit nicht an.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q12">
+    <Value>Wie bezahle ich per Banküberweisung?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a12">
+    <Value>&lt;p&gt;Gehen Sie beim Abschluss der Bestellung wie folgt vor:&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Wählen Sie das Zahlungsgateway Comgate.&lt;/li&gt;&lt;li&gt;Wählen Sie Banküberweisung.&lt;/li&gt;&lt;li&gt;Wenn Sie klassisch mit Kontonummer und Variabelsymbol bezahlen möchten, wählen Sie „Andere Banken“.&lt;/li&gt;&lt;li&gt;Es werden die Zahlungsdaten angezeigt: QR-Code, Betrag, Kontonummer und Variabelsymbol.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;strong&gt;Wichtig:&lt;/strong&gt; Geben Sie immer das richtige Variabelsymbol an. Ohne dieses können wir die Zahlung nicht Ihrer Bestellung zuordnen und die Bearbeitung verzögert sich.&lt;/p&gt;&lt;p&gt;Die Gutschrift der Zahlung kann je nach Bank bis zu 3 Werktage dauern. Sobald die Zahlung eingegangen ist, bearbeiten wir Ihre Bestellung sofort.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q13">
+    <Value>Wie löse ich einen Rabattcode ein?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a13">
+    <Value>&lt;p&gt;Geben Sie den Rabattcode im Warenkorb in das Feld für den Rabattcode ein und bestätigen Sie ihn mit der Schaltfläche neben dem Feld. Der Rabatt wird sofort vom Bestellwert abgezogen.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q14">
+    <Value>Wie funktioniert die Aktion 3+1 gratis?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a14">
+    <Value>&lt;p&gt;Legen Sie 4 Produkte mit der Kennzeichnung „3+1“ in den Warenkorb, Sie können sie beliebig kombinieren. Den Preis des günstigsten Produkts zieht das System automatisch ab, Sie erhalten es also gratis.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q15">
+    <Value>Bis wann kann ich Ware ohne Angabe von Gründen zurückgeben und wie gehe ich vor?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a15">
+    <Value>&lt;p&gt;Wenn Sie als Verbraucher einkaufen, können Sie die Ware innerhalb von 14 Tagen nach Erhalt ohne Angabe von Gründen zurückgeben. Die Ware muss unbeschädigt, ungeöffnet und unbenutzt sein, am besten in der Originalverpackung.&lt;/p&gt;&lt;p&gt;Den Widerruf erklären Sie über den Link zum Widerruf in der Fußzeile der Website. Einzelheiten, auch zu den Fällen, in denen kein Widerruf möglich ist, finden Sie in den Geschäfts- und Reklamationsbedingungen.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q16">
+    <Value>Was tun, wenn das Paket beschädigt oder unvollständig angekommen ist?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a16">
+    <Value>&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Beschädigte Ware:&lt;/strong&gt; Schreiben Sie uns an &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt; und fügen Sie Fotos der beschädigten Produkte und der Verpackung bei. Wir teilen Ihnen umgehend mit, wie Sie vorgehen sollen.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Fehlende Ware:&lt;/strong&gt; Schreiben Sie uns so bald wie möglich. Wir prüfen die Situation und teilen Ihnen mit, wie wir sie lösen.&lt;/li&gt;&lt;/ul&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q17">
+    <Value>Wie und wann kann ich Sie kontaktieren?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a17">
+    <Value>&lt;p&gt;&lt;strong&gt;Sendungen und Versand&lt;/strong&gt;&lt;br&gt;Telefon: &lt;a href="tel:+420778477250"&gt;+420 778 477 250&lt;/a&gt;&lt;br&gt;E-Mail: &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Produkte und Fachberatung&lt;/strong&gt;&lt;br&gt;Telefon: &lt;a href="tel:+420778477232"&gt;+420 778 477 232&lt;/a&gt;&lt;br&gt;E-Mail: &lt;a href="mailto:poradna@fermatigo.world"&gt;poradna@fermatigo.world&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Der Support ist werktags von 8:00 bis 17:00 Uhr erreichbar.&lt;/p&gt;</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.q18">
+    <Value>Kann ich auch ohne Registrierung einkaufen?</Value>
+  </LocaleResource>
+  <LocaleResource Name="fermatigo.theme.faq.a18">
+    <Value>&lt;p&gt;Ja. Ohne Registrierung kaufen Sie zu den &lt;strong&gt;unverbindlichen Preisempfehlungen, die wir im Shop anzeigen&lt;/strong&gt;. Schreiben Sie uns einfach an &lt;a href="mailto:support@fermatigo.world"&gt;support@fermatigo.world&lt;/a&gt;, welche Produkte Sie wünschen, und geben Sie Ihre Lieferadresse an. Wir bearbeiten Ihre Bestellung gern für Sie.&lt;/p&gt;&lt;p&gt;Mitgliederpreise und Aktionen wie 3+1 gratis erhalten Sie nach der Registrierung mit der ID Ihres Sponsors.&lt;/p&gt;</Value>
+  </LocaleResource>
+</Language>

@@ -22,7 +22,7 @@
         var odkaz = polozka.querySelector('a');
         if (!odkaz) return;
         odkaz.setAttribute('href', '/blog');
-        odkaz.textContent = 'Blog';
+        odkaz.textContent = window.fwT('Fermatigo.Theme.Blog');
         polozka.classList.remove('active');
 
         /* Před Kontakt, jinak na konec. */

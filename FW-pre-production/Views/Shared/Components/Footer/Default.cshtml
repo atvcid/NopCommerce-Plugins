@@ -24,6 +24,24 @@
 @inject IStoreContext storeContext
 @inject Nop.Web.Factories.ICommonModelFactory commonModelFactory
 @inject Nop.Services.Configuration.ISettingService fwSettingService
+@inject Nop.Services.Localization.ILocalizationService fwTxtLoc
+@inject Nop.Services.Localization.ILanguageService fwTxtJazyky
+@inject Nop.Core.IWorkContext fwTxtWork
+@inject Nop.Services.Directory.ICurrencyService fwMeny
+@inject Nop.Services.Catalog.IPriceFormatter fwCeny
+@{
+    // Texty šablony: textové zdroje Fermatigo.Theme.* (Jazyky → Textové zdroje). Bez překladu
+    // v jazyce stránky platí čeština (jazyk s LanguageCulture cs-*), bez obou název zdroje.
+    var fwTxtJazyk = await fwTxtWork.GetWorkingLanguageAsync();
+    var fwTxtCs = (await fwTxtJazyky.GetAllLanguagesAsync(true)).FirstOrDefault(l => (l.LanguageCulture ?? "").StartsWith("cs", System.StringComparison.OrdinalIgnoreCase));
+    async System.Threading.Tasks.Task<string> FwText(string klic)
+    {
+        var v = await fwTxtLoc.GetResourceAsync(klic, fwTxtJazyk.Id, false, "", true);
+        if (string.IsNullOrEmpty(v) && fwTxtCs != null && fwTxtCs.Id != fwTxtJazyk.Id)
+            v = await fwTxtLoc.GetResourceAsync(klic, fwTxtCs.Id, false, "", true);
+        return string.IsNullOrEmpty(v) ? klic : v;
+    }
+}
 
 @{
     // Tlačítko Odstoupit od smlouvy (§ 1830a OZ) jen při zapnutém pluginu Fermatigo.Withdrawal,
@@ -31,6 +49,67 @@
     var fwOdstoupeni = false;
     try { fwOdstoupeni = await fwSettingService.GetSettingByKeyAsync<bool>("withdrawalsettings.enabled", false); } catch (System.Exception) { }
     var fwOdstoupeniUrl = Url.Content("~/odstoupeni-od-smlouvy");
+}
+
+@{
+    /* 1.0.102: položka „Doprava“ v Informacích s oknem cen dopravy podle zemí. Ceny se čtou
+       za běhu z nastavení pluginů dopravy od IT (Telephoneware.Shipping.*), takže změna ceny
+       v administraci se v okně projeví hned. Bere se jen dopravce, který je zapnutý
+       (shippingsettings.activeshippingratecomputationmethodsystemnames) a má nastavené ceny.
+       Klíče: <prefix>.standardshippingrate<země> a <prefix>.freeshippingthreshold<země>,
+       Zásilkovna místo země podle měny (czk, eur, pln). Bez dat se položka nezobrazí. */
+    var fwDopravaStore = (await storeContext.GetCurrentStoreAsync()).Id;
+    async System.Threading.Tasks.Task<string> FwNast(string klic)
+    {
+        try { return (await fwSettingService.GetSettingByKeyAsync<string>(klic, "", fwDopravaStore, true) ?? "").Trim(); }
+        catch (System.Exception) { return ""; }
+    }
+    decimal? FwCislo(string v)
+    {
+        if (string.IsNullOrWhiteSpace(v)) return null;
+        return decimal.TryParse(v.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : (decimal?)null;
+    }
+    var fwMenaZeme = new Dictionary<string, string> { ["CZ"] = "CZK", ["PL"] = "PLN", ["SK"] = "EUR", ["AT"] = "EUR", ["DE"] = "EUR", ["LT"] = "EUR", ["IT"] = "EUR", ["RO"] = "EUR" };
+    var fwDopravci = new[] {
+        new { Sys = "Telephoneware.Shipping.GLS", Prefix = "glssettings", Text = "Fermatigo.Theme.Shipping.Method.GLS", PodleMeny = false },
+        new { Sys = "Telephoneware.Shipping.GLSPS", Prefix = "glspssettings", Text = "Fermatigo.Theme.Shipping.Method.GLSPS", PodleMeny = false },
+        new { Sys = "Telephoneware.Shipping.Packeta", Prefix = "packetasettings", Text = "Fermatigo.Theme.Shipping.Method.Packeta", PodleMeny = true },
+        new { Sys = "Telephoneware.Shipping.DPD", Prefix = "dpdsettings", Text = "Fermatigo.Theme.Shipping.Method.DPD", PodleMeny = false } };
+    var fwAktivni = (await FwNast("shippingsettings.activeshippingratecomputationmethodsystemnames"))
+        .Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+    // zeme -> seznam (dopravce, cena, zdarma od)
+    var fwDoprava = new Dictionary<string, List<(string Nazev, string Cena, string Zdarma)>>();
+    foreach (var d in fwDopravci)
+    {
+        if (!fwAktivni.Contains(d.Sys, System.StringComparer.OrdinalIgnoreCase)) continue;
+        var zeme = (await FwNast(d.Prefix + ".supportedcountries")).ToUpperInvariant()
+            .Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+        var nazev = await FwText(d.Text);
+        if (nazev == d.Text) { var n = await FwNast(d.Prefix + ".name"); nazev = string.IsNullOrEmpty(n) ? d.Text : n; }
+        foreach (var z in zeme)
+        {
+            if (!fwMenaZeme.TryGetValue(z, out var mena)) continue;
+            var pripona = (d.PodleMeny ? mena : z).ToLowerInvariant();
+            var cena = FwCislo(await FwNast(d.Prefix + ".standardshippingrate" + pripona));
+            if (cena == null) continue;
+            var zdarma = FwCislo(await FwNast(d.Prefix + ".freeshippingthreshold" + pripona));
+            var menaObj = await fwMeny.GetCurrencyByCodeAsync(mena);
+            async System.Threading.Tasks.Task<string> Fmt(decimal c)
+            {
+                var t = menaObj != null
+                    ? await fwCeny.FormatPriceAsync(c, true, menaObj)
+                    : c.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " " + mena;
+                // celé částky bez haléřů: 99 Kč, 347 €, ale 5,50 € zůstává
+                return c == decimal.Truncate(c) ? System.Text.RegularExpressions.Regex.Replace(t, "[.,]00(?!\\d)", "") : t;
+            }
+            if (!fwDoprava.ContainsKey(z)) fwDoprava[z] = new List<(string, string, string)>();
+            fwDoprava[z].Add((nazev, await Fmt(cena.Value), zdarma > 0 ? await Fmt(zdarma.Value) : ""));
+        }
+    }
+    // výchozí země podle jazyka stránky, jinak Česko
+    var fwJazykZeme = new Dictionary<string, string> { ["cs"] = "CZ", ["sk"] = "SK", ["pl"] = "PL", ["de"] = "DE", ["lt"] = "LT", ["it"] = "IT", ["ro"] = "RO" };
+    var fwJazykKod = (fwTxtJazyk.LanguageCulture ?? "cs").Split('-')[0].ToLowerInvariant();
+    var fwVychoziZeme = fwJazykZeme.TryGetValue(fwJazykKod, out var fwZj) && fwDoprava.ContainsKey(fwZj) ? fwZj : "CZ";
 }
 
 @functions {
@@ -138,9 +217,36 @@
                     @T("Footer.Information")
                 </div>
                 <div class="footer-menu__list" role="menu" aria-labelledby="footer-menu-1">
+                    @{
+                        /* 1.0.103: stránka „Často kladené otázky“ (slug faq…, casto-kladene-otazky…, caste-otazky…)
+                           se otevírá jako okno s harmonikou (#fw-faq níže). Adresa stránky zůstává v odkazu
+                           pro případ, že JavaScript neběží. Bez takové stránky přidáme odkaz na začátek. */
+                        var fwFaqRe = new System.Text.RegularExpressions.Regex("^(faq|casto-kladene-otazky|caste-otazky)(-\\d+)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                        var fwFaqText = await FwText("Fermatigo.Theme.Faq.Link");
+                        var fwFaqTopic = Model.Topics.Where(x => x.IncludeInFooterColumn1).FirstOrDefault(x => fwFaqRe.IsMatch(x.SeName ?? ""));
+                    }
+                    @if (fwFaqTopic == null)
+                    {
+                        <div class="footer-menu__item" role="menuitem">
+                            <a href="#fw-faq" class="footer-menu__link" data-fw-faq aria-haspopup="dialog">@fwFaqText</a>
+                        </div>
+                    }
                     @foreach (var topic in Model.Topics.Where(x => x.IncludeInFooterColumn1).ToList())
                     {
+                        if (topic == fwFaqTopic)
+                        {
+                            <div class="footer-menu__item" role="menuitem">
+                                <a href="@(Url.RouteUrl<Topic>(new { SeName = topic.SeName }))" class="footer-menu__link" data-fw-faq aria-haspopup="dialog">@fwFaqText</a>
+                            </div>
+                            continue;
+                        }
                         MenuItem(Url.RouteUrl<Topic>(new { SeName = topic.SeName }), topic.Name);
+                    }
+                    @if (fwDoprava.Count > 0)
+                    {
+                        <div class="footer-menu__item" role="menuitem">
+                            <a href="#fw-doprava" class="footer-menu__link" data-fw-doprava aria-haspopup="dialog">@(await FwText("Fermatigo.Theme.Shipping.Link"))</a>
+                        </div>
                     }
                     @if (Model.DisplayContactUsFooterItem)
                     {
@@ -165,10 +271,7 @@
                     {
                         MenuItem(Url.RouteUrl("Blog"), T("Blog").Text);
                     }
-                    @if (Model.NewsEnabled && Model.DisplayNewsFooterItem)
-                    {
-                        MenuItem(Url.RouteUrl("NewsArchive"), T("News").Text);
-                    }
+                    @* 1.0.105: položka Novinky v patičce vypuštěna (zůstávají Nové produkty) *@
                     @if (Model.NewProductsEnabled && Model.DisplayNewProductsFooterItem)
                     {
                         MenuItem(Url.RouteUrl("NewProducts"), T("Products.NewProducts").Text);
@@ -247,27 +350,12 @@
             <li title="Visa">@* 1.155.0: oficiální Visa Brand Mark modrá (visa-brandmark-blue, PNG 240 px, zdroj Content/images/platby/visa.png) *@<svg viewBox="0 0 64 36" role="img" aria-label="Visa"><image x="10" y="11" width="44" height="14" href="data:image/png;base64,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"/></svg></li>
             <li title="Mastercard">@* 1.155.0: oficiální Mastercard Symbol (ma_symbol.svg z Mastercard Brand Center, zdroj Content/images/platby/mastercard.svg) *@<svg viewBox="0 0 64 36" role="img" aria-label="Mastercard"><g transform="translate(4.87 -1.44) scale(.36)"><rect x="60.4" y="25.7" fill="#FF5F00" width="31.5" height="56.6"/><path fill="#EB001B" d="M62.4,54c0-11,5.1-21.5,13.7-28.3c-15.6-12.3-38.3-9.6-50.6,6.1C13.3,47.4,16,70,31.7,82.3c13.1,10.3,31.4,10.3,44.5,0C67.5,75.5,62.4,65,62.4,54z"/><path fill="#F79E1B" d="M134.4,54c0,19.9-16.1,36-36,36c-8.1,0-15.9-2.7-22.2-7.7c15.6-12.3,18.3-34.9,6-50.6c-1.8-2.2-3.8-4.3-6-6c15.6-12.3,38.3-9.6,50.5,6.1C131.7,38.1,134.4,45.9,134.4,54z"/></g></svg></li>
         </ul>
-        @* 1.103.0: státy, kam doručujeme (vlajky pod platebními metodami), texty podle jazyka obchodu *@
+        @* 1.103.0: státy, kam doručujeme (vlajky pod platebními metodami), texty z textových zdrojů Fermatigo.Theme.Footer.* *@
         @{
-            var fwJazyk = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode?.ToLowerInvariant() ?? "cs";
-            var fwDoruceniNadpis = new Dictionary<string, string> {
-                ["cs"] = "Doručujeme do", ["sk"] = "Doručujeme do", ["en"] = "We deliver to", ["de"] = "Wir liefern nach",
-                ["pl"] = "Dostarczamy do", ["ru"] = "Доставляем в", ["lt"] = "Pristatome į", ["it"] = "Consegniamo in",
-                ["ro"] = "Livrăm în", ["hu"] = "Szállítási országok", ["fr"] = "Nous livrons en", ["es"] = "Enviamos a" };
-            var fwStaty = new Dictionary<string, string[]> {
-                ["cs"] = new[] { "Česko", "Slovensko", "Rakousko", "Německo", "Polsko", "Litva", "Itálie", "Rumunsko" },
-                ["sk"] = new[] { "Česko", "Slovensko", "Rakúsko", "Nemecko", "Poľsko", "Litva", "Taliansko", "Rumunsko" },
-                ["en"] = new[] { "Czechia", "Slovakia", "Austria", "Germany", "Poland", "Lithuania", "Italy", "Romania" },
-                ["de"] = new[] { "Tschechien", "Slowakei", "Österreich", "Deutschland", "Polen", "Litauen", "Italien", "Rumänien" },
-                ["pl"] = new[] { "Czechy", "Słowacja", "Austria", "Niemcy", "Polska", "Litwa", "Włochy", "Rumunia" },
-                ["ru"] = new[] { "Чехия", "Словакия", "Австрия", "Германия", "Польша", "Литва", "Италия", "Румыния" },
-                ["lt"] = new[] { "Čekija", "Slovakija", "Austrija", "Vokietija", "Lenkija", "Lietuva", "Italija", "Rumunija" },
-                ["it"] = new[] { "Repubblica Ceca", "Slovacchia", "Austria", "Germania", "Polonia", "Lituania", "Italia", "Romania" },
-                ["ro"] = new[] { "Cehia", "Slovacia", "Austria", "Germania", "Polonia", "Lituania", "Italia", "România" },
-                ["hu"] = new[] { "Csehország", "Szlovákia", "Ausztria", "Németország", "Lengyelország", "Litvánia", "Olaszország", "Románia" },
-                ["fr"] = new[] { "Tchéquie", "Slovaquie", "Autriche", "Allemagne", "Pologne", "Lituanie", "Italie", "Roumanie" },
-                ["es"] = new[] { "Chequia", "Eslovaquia", "Austria", "Alemania", "Polonia", "Lituania", "Italia", "Rumanía" } };
-            if (!fwStaty.ContainsKey(fwJazyk)) { fwJazyk = "en"; }
+            var fwDoruceniNadpis = await FwText("Fermatigo.Theme.Footer.WeDeliverTo");
+            var fwStaty = new List<string>();
+            foreach (var fwKod in new[] { "CZ", "SK", "AT", "DE", "PL", "LT", "IT", "RO" })
+                fwStaty.Add(await FwText("Fermatigo.Theme.Footer.Country." + fwKod));
             var fwVlajky = new[] {
                 // CZ, SK, AT, DE, PL, LT, IT, RO; vlajky 3 : 2 jako SVG, bez externích obrázků
                 "<rect width='30' height='20' fill='#fff'/><rect y='10' width='30' height='10' fill='#D7141A'/><path d='M0 0l15 10L0 20z' fill='#11457E'/>",
@@ -280,11 +368,11 @@
                 "<rect width='30' height='20' fill='#FCD116'/><rect width='10' height='20' fill='#002B7F'/><rect x='20' width='10' height='20' fill='#CE1126'/>" };
         }
         <div class="fw-doruceni">
-            <span class="fw-doruceni__nadpis">@fwDoruceniNadpis[fwJazyk]:</span>
-            <ul class="fw-vlajky" aria-label="@fwDoruceniNadpis[fwJazyk]">
+            <span class="fw-doruceni__nadpis">@fwDoruceniNadpis:</span>
+            <ul class="fw-vlajky" aria-label="@fwDoruceniNadpis">
                 @for (var i = 0; i < fwVlajky.Length; i++)
                 {
-                    <li tabindex="0" data-stat="@fwStaty[fwJazyk][i]"><svg viewBox="0 0 30 20" role="img" aria-label="@fwStaty[fwJazyk][i]">@Html.Raw(fwVlajky[i])</svg></li>
+                    <li tabindex="0" data-stat="@fwStaty[i]"><svg viewBox="0 0 30 20" role="img" aria-label="@fwStaty[i]">@Html.Raw(fwVlajky[i])</svg></li>
                 }
             </ul>
         </div>
@@ -309,6 +397,158 @@
         @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
     </section>
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+    @{
+        /* 1.0.103: okno „Často kladené otázky“ s harmonikou. Texty Fermatigo.Theme.Faq.* (otázky Qnn,
+           odpovědi Ann jako HTML z textových zdrojů šablony), skupiny a pořadí určuje tento seznam.
+           Otázka bez překladu ve zdrojích se vynechá. */
+        var fwFaqSkupiny = new[] {
+            ("Order", new[] { "01", "18", "02", "03", "04" }),
+            ("Shipping", new[] { "05", "06", "07", "08", "09" }),
+            ("Payment", new[] { "10", "11", "12" }),
+            ("Discounts", new[] { "13", "14" }),
+            ("Returns", new[] { "15", "16" }),
+            ("Contact", new[] { "17" }) };
+        var fwFaqZavrit = await FwText("Fermatigo.Theme.Close");
+    }
+    <dialog id="fw-faq" class="fw-doprava fw-faq" aria-labelledby="fw-faq-nadpis">
+        <div class="fw-doprava__hlava">
+            <h2 id="fw-faq-nadpis" class="fw-doprava__nadpis">@(await FwText("Fermatigo.Theme.Faq.Title"))</h2>
+            <button type="button" class="fw-doprava__zavrit" data-fw-dialog-zavrit aria-label="@fwFaqZavrit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        @foreach (var (sk, otazky) in fwFaqSkupiny)
+        {
+            var polozky = new List<(string Q, string A)>();
+            foreach (var n in otazky)
+            {
+                var q = await FwText("Fermatigo.Theme.Faq.Q" + n);
+                var odp = await FwText("Fermatigo.Theme.Faq.A" + n);
+                if (q.StartsWith("Fermatigo.Theme.") || odp.StartsWith("Fermatigo.Theme.")) { continue; }
+                polozky.Add((q, odp));
+            }
+            if (polozky.Count == 0) { continue; }
+            <section class="fw-faq__skupina">
+                <h3 class="fw-faq__skupina-nadpis">@(await FwText("Fermatigo.Theme.Faq.Group." + sk))</h3>
+                @foreach (var (q, odp) in polozky)
+                {
+                    <details class="fw-faq__polozka" name="fw-faq">
+                        <summary class="fw-faq__otazka"><span>@q</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+                        @* odpověď je HTML z textového zdroje šablony (spravuje jen administrátor) *@
+                        <div class="fw-faq__odpoved">@Html.Raw(odp)</div>
+                    </details>
+                }
+            </section>
+        }
+        <p class="fw-faq__vice">@Html.Raw(await FwText("Fermatigo.Theme.Faq.More"))</p>
+    </dialog>
+    <script asp-location="Footer">
+        (function () {
+            var d = document.getElementById('fw-faq');
+            if (!d || d.dataset.fwInit) return;
+            d.dataset.fwInit = '1';
+            document.body.appendChild(d);
+            function otevri(e) {
+                if (e) e.preventDefault();
+                if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+            }
+            function zavri() { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+            document.querySelectorAll('[data-fw-faq]').forEach(function (a) { a.addEventListener('click', otevri); });
+            d.querySelector('[data-fw-dialog-zavrit]').addEventListener('click', zavri);
+            d.addEventListener('click', function (e) { if (e.target === d) zavri(); });
+            /* starší prohlížeče bez atributu name u <details>: otevřená zůstane vždy jen jedna odpověď */
+            var polozky = Array.prototype.slice.call(d.querySelectorAll('details.fw-faq__polozka'));
+            polozky.forEach(function (p) {
+                p.addEventListener('toggle', function () {
+                    if (p.open) polozky.forEach(function (x) { if (x !== p) x.open = false; });
+                });
+            });
+            if (location.hash === '#fw-faq') otevri();
+        })();
+    </script>
+    @if (fwDoprava.Count > 0)
+    {
+        var fwKody = new[] { "CZ", "SK", "AT", "DE", "PL", "LT", "IT", "RO" };
+        var fwZavrit = await FwText("Fermatigo.Theme.Close");
+        <dialog id="fw-doprava" class="fw-doprava" aria-labelledby="fw-doprava-nadpis">
+            <div class="fw-doprava__hlava">
+                <h2 id="fw-doprava-nadpis" class="fw-doprava__nadpis">@(await FwText("Fermatigo.Theme.Shipping.Title"))</h2>
+                <button type="button" class="fw-doprava__zavrit" data-fw-doprava-zavrit aria-label="@fwZavrit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <p class="fw-doprava__uvod">@(await FwText("Fermatigo.Theme.Shipping.Intro"))</p>
+            <div class="fw-doprava__zeme" role="tablist" aria-label="@(await FwText("Fermatigo.Theme.Shipping.Country"))">
+                @for (var i = 0; i < fwKody.Length; i++)
+                {
+                    if (!fwDoprava.ContainsKey(fwKody[i])) { continue; }
+                    var vybrana = fwKody[i] == fwVychoziZeme;
+                    <button type="button" role="tab" id="fw-doprava-tab-@fwKody[i]" aria-controls="fw-doprava-panel-@fwKody[i]" aria-selected="@(vybrana ? "true" : "false")" tabindex="@(vybrana ? "0" : "-1")" class="fw-doprava__stat" data-zeme="@fwKody[i]">
+                        <svg viewBox="0 0 30 20" aria-hidden="true">@Html.Raw(fwVlajky[i])</svg>
+                        <span>@fwStaty[i]</span>
+                    </button>
+                }
+            </div>
+            @for (var i = 0; i < fwKody.Length; i++)
+            {
+                if (!fwDoprava.ContainsKey(fwKody[i])) { continue; }
+                <div class="fw-doprava__panel" role="tabpanel" id="fw-doprava-panel-@fwKody[i]" aria-labelledby="fw-doprava-tab-@fwKody[i]" hidden="@(fwKody[i] != fwVychoziZeme)">
+                    <ul class="fw-doprava__seznam">
+                        @foreach (var r in fwDoprava[fwKody[i]])
+                        {
+                            <li class="fw-doprava__radek">
+                                <span class="fw-doprava__zpusob">@r.Nazev</span>
+                                <span class="fw-doprava__cena">@r.Cena</span>
+                                @if (!string.IsNullOrEmpty(r.Zdarma))
+                                {
+                                    <span class="fw-doprava__zdarma">@(string.Format(await FwText("Fermatigo.Theme.Shipping.FreeFrom"), r.Zdarma))</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </dialog>
+        <script asp-location="Footer">
+            (function () {
+                var d = document.getElementById('fw-doprava');
+                if (!d || d.dataset.fwInit) return;
+                d.dataset.fwInit = '1';
+                /* okno mimo patičku, jinak dědí její bílé písmo a další styly */
+                document.body.appendChild(d);
+                function otevri(e) {
+                    if (e) e.preventDefault();
+                    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+                }
+                function zavri() { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+                document.querySelectorAll('[data-fw-doprava]').forEach(function (a) { a.addEventListener('click', otevri); });
+                d.querySelector('[data-fw-doprava-zavrit]').addEventListener('click', zavri);
+                /* klik mimo okno (na pozadí) zavře */
+                d.addEventListener('click', function (e) { if (e.target === d) zavri(); });
+                var taby = Array.prototype.slice.call(d.querySelectorAll('.fw-doprava__stat'));
+                function vyber(t, fokus) {
+                    taby.forEach(function (x) {
+                        var on = x === t;
+                        x.setAttribute('aria-selected', on ? 'true' : 'false');
+                        x.tabIndex = on ? 0 : -1;
+                        var p = document.getElementById(x.getAttribute('aria-controls'));
+                        if (p) p.hidden = !on;
+                    });
+                    if (fokus) t.focus();
+                }
+                taby.forEach(function (t, i) {
+                    t.addEventListener('click', function () { vyber(t, false); });
+                    t.addEventListener('keydown', function (e) {
+                        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? taby.length - 1 : null;
+                        if (j === null) return;
+                        e.preventDefault();
+                        vyber(taby[(j + taby.length) % taby.length], true);
+                    });
+                });
+                if (location.hash === '#fw-doprava') otevri();
+            })();
+        </script>
+    }
 </footer>
 
 <script asp-location="Footer">

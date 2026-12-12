@@ -4,7 +4,22 @@
 @using Nop.Core.Domain.Catalog
 
 @inject Nop.Services.Html.IHtmlFormatter htmlFormatter
-@inject Nop.Core.IWorkContext fwWorkContext
+@inject Nop.Services.Localization.ILocalizationService fwTxtLoc
+@inject Nop.Services.Localization.ILanguageService fwTxtJazyky
+@inject Nop.Core.IWorkContext fwTxtWork
+@{
+    // Texty šablony: textové zdroje Fermatigo.Theme.* (Jazyky → Textové zdroje). Bez překladu
+    // v jazyce stránky platí čeština (jazyk s LanguageCulture cs-*), bez obou název zdroje.
+    var fwTxtJazyk = await fwTxtWork.GetWorkingLanguageAsync();
+    var fwTxtCs = (await fwTxtJazyky.GetAllLanguagesAsync(true)).FirstOrDefault(l => (l.LanguageCulture ?? "").StartsWith("cs", System.StringComparison.OrdinalIgnoreCase));
+    async System.Threading.Tasks.Task<string> FwText(string klic)
+    {
+        var v = await fwTxtLoc.GetResourceAsync(klic, fwTxtJazyk.Id, false, "", true);
+        if (string.IsNullOrEmpty(v) && fwTxtCs != null && fwTxtCs.Id != fwTxtJazyk.Id)
+            v = await fwTxtLoc.GetResourceAsync(klic, fwTxtCs.Id, false, "", true);
+        return string.IsNullOrEmpty(v) ? klic : v;
+    }
+}
 
 @{
     Layout = "_ColumnsTwo";
@@ -27,25 +42,9 @@
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerReturnRequestsTop, additionalData = Model })
         @if (!Model.Items.Any())
         {
-            var fwJazyk = (await fwWorkContext.GetWorkingLanguageAsync()).UniqueSeoCode?.ToLowerInvariant() ?? "cs";
-            var fwPrazdne = new Dictionary<string, string[]> {
-                ["cs"] = new[] { "Zatím nemáte žádnou žádost o vrácení zboží.", "Žádost podáte v detailu objednávky." },
-                ["sk"] = new[] { "Zatiaľ nemáte žiadnu žiadosť o vrátenie tovaru.", "Žiadosť podáte v detaile objednávky." },
-                ["en"] = new[] { "You have no return requests yet.", "You can request a return from the order details." },
-                ["pl"] = new[] { "Nie masz jeszcze żadnych zgłoszeń zwrotu.", "Zwrot zgłosisz w szczegółach zamówienia." },
-                ["de"] = new[] { "Sie haben noch keine Rücksendeanfragen.", "Eine Rücksendung beantragen Sie in den Bestelldetails." },
-                ["ru"] = new[] { "У вас пока нет запросов на возврат.", "Оформить возврат можно в подробностях заказа." },
-                ["ro"] = new[] { "Nu aveți încă nicio cerere de retur.", "Puteți solicita returul din detaliile comenzii." },
-                ["hu"] = new[] { "Még nincs visszaküldési kérelme.", "A visszaküldést a rendelés részleteinél kérheti." },
-                ["fr"] = new[] { "Vous n'avez encore aucune demande de retour.", "Vous pouvez demander un retour depuis le détail de la commande." },
-                ["it"] = new[] { "Non hai ancora richieste di reso.", "Puoi richiedere un reso dai dettagli dell'ordine." },
-                ["es"] = new[] { "Todavía no tiene ninguna solicitud de devolución.", "Puede solicitar una devolución desde el detalle del pedido." },
-                ["lt"] = new[] { "Kol kas neturite grąžinimo prašymų.", "Grąžinimo prašymą pateiksite užsakymo informacijoje." },
-            };
-            if (!fwPrazdne.ContainsKey(fwJazyk)) { fwJazyk = "en"; }
             <div class="fw-return-empty">
-                <p class="fw-return-empty-title">@fwPrazdne[fwJazyk][0]</p>
-                <p class="fw-return-empty-text">@fwPrazdne[fwJazyk][1]</p>
+                <p class="fw-return-empty-title">@await FwText("Fermatigo.Theme.ReturnRequests.EmptyTitle")</p>
+                <p class="fw-return-empty-text">@await FwText("Fermatigo.Theme.ReturnRequests.EmptyText")</p>
                 <a class="button-1 fw-return-empty-button" href="@Url.RouteUrl("CustomerOrders")">@T("Account.CustomerOrders")</a>
             </div>
         }

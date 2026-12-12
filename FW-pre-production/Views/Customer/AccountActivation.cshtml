@@ -1,8 +1,24 @@
 @model AccountActivationModel
+@inject Nop.Services.Localization.ILocalizationService fwTxtLoc
+@inject Nop.Services.Localization.ILanguageService fwTxtJazyky
+@inject Nop.Core.IWorkContext fwTxtWork
+@{
+    // Texty šablony: textové zdroje Fermatigo.Theme.* (Jazyky → Textové zdroje). Bez překladu
+    // v jazyce stránky platí čeština (jazyk s LanguageCulture cs-*), bez obou název zdroje.
+    var fwTxtJazyk = await fwTxtWork.GetWorkingLanguageAsync();
+    var fwTxtCs = (await fwTxtJazyky.GetAllLanguagesAsync(true)).FirstOrDefault(l => (l.LanguageCulture ?? "").StartsWith("cs", System.StringComparison.OrdinalIgnoreCase));
+    async System.Threading.Tasks.Task<string> FwText(string klic)
+    {
+        var v = await fwTxtLoc.GetResourceAsync(klic, fwTxtJazyk.Id, false, "", true);
+        if (string.IsNullOrEmpty(v) && fwTxtCs != null && fwTxtCs.Id != fwTxtJazyk.Id)
+            v = await fwTxtLoc.GetResourceAsync(klic, fwTxtCs.Id, false, "", true);
+        return string.IsNullOrEmpty(v) ? klic : v;
+    }
+}
 @* Fermatigo 1.0.38: stránka Aktivace účtu v designu šablony.
    Úspěch (účet aktivován nebo už aktivní) ukáže zelenou kartu s textem, že zákazník může nakupovat,
    a tlačítka Přihlásit se / Začít nakupovat. Neplatný odkaz ukáže upozornění a cestu dál.
-   Vlastní texty šablony se překládají slovníkem šablony (fwT) přes data-fw-t. *@
+   Vlastní texty šablony jsou textové zdroje Fermatigo.Theme.* (FwText, bez překladu čeština). *@
 @{
     Layout = "_ColumnsOne";
 
@@ -17,8 +33,8 @@
     var fmPokracovat = string.IsNullOrEmpty(Model.ReturnUrl) ? Url.RouteUrl("Homepage") : Model.ReturnUrl;
     var fmPrihlaseni = Url.RouteUrl("Login");
     var fmKontakt = Url.RouteUrl("ContactUs");
-    const string fmTextOk = "Teď už můžete nakupovat. Přihlaste se e-mailem a heslem, které jste zadali při registraci, a vyberte si z naší nabídky.";
-    const string fmTextChyba = "Odkaz pro aktivaci je neplatný nebo už byl použit. Zkuste se přihlásit, a pokud to nepůjde, napište nám.";
+    var fmTextOk = await FwText("Fermatigo.Theme.CanStartShoppingNowLog");
+    var fmTextChyba = await FwText("Fermatigo.Theme.ActivationLinkInvalidHasAlready");
 }
 <div class="page account-activation-page fm-activation @(fmUspech ? "fm-activation-ok" : "fm-activation-err")">
     <div class="fm-activation-card">
@@ -37,26 +53,18 @@
         </div>
         <div class="page-body">
             <p class="result">@fmVysledek</p>
-            <p class="fm-activation-text" data-fw-t="@(fmUspech ? fmTextOk : fmTextChyba)">@(fmUspech ? fmTextOk : fmTextChyba)</p>
+            <p class="fm-activation-text">@(fmUspech ? fmTextOk : fmTextChyba)</p>
             <div class="buttons fm-activation-buttons">
-                <a href="@fmPrihlaseni" class="button-1 fm-activation-primary" data-fw-t="Přihlásit se">Přihlásit se</a>
+                <a href="@fmPrihlaseni" class="button-1 fm-activation-primary">@await FwText("Fermatigo.Theme.SignIn")</a>
                 @if (fmUspech)
                 {
-                    <a href="@fmPokracovat" class="fm-activation-secondary" data-fw-t="Začít nakupovat">Začít nakupovat</a>
+                    <a href="@fmPokracovat" class="fm-activation-secondary">@await FwText("Fermatigo.Theme.StartShopping")</a>
                 }
                 else
                 {
-                    <a href="@fmKontakt" class="fm-activation-secondary" data-fw-t="Napsat nám">Napsat nám</a>
+                    <a href="@fmKontakt" class="fm-activation-secondary">@await FwText("Fermatigo.Theme.ContactUs")</a>
                 }
             </div>
         </div>
     </div>
 </div>
-<script>
-(function(){
-    if (typeof window.fwT !== 'function') return;
-    document.querySelectorAll('.fm-activation [data-fw-t]').forEach(function(el){
-        el.textContent = window.fwT(el.getAttribute('data-fw-t'));
-    });
-})();
-</script>

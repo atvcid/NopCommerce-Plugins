@@ -8,7 +8,7 @@
     if (window.__fmBlogKarty) return;
     window.__fmBlogKarty = true;
 
-    var POPISEK = fwT('Přečíst článek');
+    var POPISEK = fwT('Fermatigo.Theme.ReadTheArticle');
 
     function uprav() {
         var vypis = document.querySelector('.blog-page .blog-posts');

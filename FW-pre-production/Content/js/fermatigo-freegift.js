@@ -88,13 +88,13 @@
         var callout;
         if (status.Next){
             var missing = '<strong>' + esc(status.MissingFormatted || fmtFallback(status.Missing || 0)) + '</strong>';
-            callout = fill(txt(status, 'Missing', fwT('Ještě zbývá {0} pro dárek {1}')), missing, giftRow(status.Next));
+            callout = fill(txt(status, 'Missing', fwT('Fermatigo.Theme.GiftRemaining')), missing, giftRow(status.Next));
         } else if (status.Current){
-            callout = fill(txt(status, 'HighestReached', fwT('Získali jste nejvyšší dárek {0}')), giftRow(status.Current));
+            callout = fill(txt(status, 'HighestReached', fwT('Fermatigo.Theme.HaveUnlockedTopGift')), giftRow(status.Current));
         } else {
-            callout = esc(txt(status, 'AddProducts', fwT('Přidejte produkty pro první dárek zdarma.')));
+            callout = esc(txt(status, 'AddProducts', fwT('Fermatigo.Theme.AddProductsGetFirstFree')));
         }
-        return '<div class="fm-gift-banner-inner"><div class="fm-gift-banner-header"><span class="fm-gift-banner-icon">'+GIFT_SVG+'</span><span class="fm-gift-banner-title">'+esc(txt(status,'BannerTitle',fwT('Získejte dárek')))+'</span></div><div class="fm-gift-banner-callout">'+callout+'</div><div class="fm-gift-timeline"><div class="fm-gift-track"><div class="fm-gift-track-fill" style="width:'+fillPct.toFixed(2)+'%"></div></div><div class="fm-gift-cps">'+checkpointsHTML+'</div></div></div>';
+        return '<div class="fm-gift-banner-inner"><div class="fm-gift-banner-header"><span class="fm-gift-banner-icon">'+GIFT_SVG+'</span><span class="fm-gift-banner-title">'+esc(txt(status,'BannerTitle',fwT('Fermatigo.Theme.GetGift')))+'</span></div><div class="fm-gift-banner-callout">'+callout+'</div><div class="fm-gift-timeline"><div class="fm-gift-track"><div class="fm-gift-track-fill" style="width:'+fillPct.toFixed(2)+'%"></div></div><div class="fm-gift-cps">'+checkpointsHTML+'</div></div></div>';
     }
 
     function insertCartBanner(html){
@@ -134,7 +134,7 @@
         return [...document.querySelectorAll('input[name="removefromcart"]')].map(i=>parseInt(i.value,10)).filter(n=>!isNaN(n));
     }
     function markGiftLinesInCart(giftIds, giftBadgeText){
-        giftBadgeText = giftBadgeText || 'DÁREK';
+        giftBadgeText = giftBadgeText || window.fwT('Fermatigo.Theme.GiftBadge');
         (giftIds||[]).forEach(function(id){
             var input = document.querySelector('input[name="removefromcart"][value="'+id+'"]');
             if (!input) return;
@@ -192,7 +192,7 @@
         if (isProduct) insertProductBanner(html);
 
         if (isCart) {
-            markGiftLinesInCart(status.GiftCartItemIds, txt(status, 'GiftBadge', 'DÁREK'));
+            markGiftLinesInCart(status.GiftCartItemIds, txt(status, 'GiftBadge', window.fwT('Fermatigo.Theme.GiftBadge')));
             maybeReloadForCartDiff(status);
         }
     }
@@ -244,20 +244,16 @@
 (function(){
     if (window.__fmRelatedTitle) return;
     window.__fmRelatedTitle = true;
-    var NEW_TEXT = fwT('Zákazníci nejvíc volí tyto produkty');
-    var PATTERNS = [
-        /na\s*z[áa]klad[eě]?\s*va[šs]eho\s*v[ýy]b[ěe]ru[^.!?]*/i,
-        /va[šs]eho\s*v[ýy]b[ěe]ru\s*v[áa]s\s*mo[žz]n[áa]\s*budou\s*zaj[íi]mat[^.!?]*/i,
-        /mo[žz]n[áa]\s*budou\s*zaj[íi]mat\s*n[áa]sleduj[íi]c[íi]\s*polo[žz]ky[^.!?]*/i
-    ];
+    var NEW_TEXT = fwT('Fermatigo.Theme.CustomersChooseTheseProductsMost');
+    /* nadpis doporučených produktů v košíku je text nopCommerce ShoppingCart.CrossSells v jazyce stránky */
+    function bez(t){ return String(t || '').replace(/\s+/g, ' ').replace(/[:\s]+$/, '').trim().toLowerCase(); }
+    var PUVODNI = bez(window.fwNop ? window.fwNop('ShoppingCart.CrossSells') : '');
     function replace(el){
         var t = el.textContent;
-        if (!t) return false;
-        for (var i=0;i<PATTERNS.length;i++){
-            if (PATTERNS[i].test(t)){
-                el.textContent = NEW_TEXT;
-                return true;
-            }
+        if (!t || !PUVODNI || el.children.length > 1) return false;
+        if (bez(t) === PUVODNI){
+            el.textContent = NEW_TEXT;
+            return true;
         }
         return false;
     }
